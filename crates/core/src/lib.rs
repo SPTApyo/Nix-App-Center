@@ -133,7 +133,7 @@ pub use updates::{
 pub use user_profile::{
     nix_env_names, nix_env_remove, profile_add, profile_elements, profile_remove, ProfileElement,
 };
-pub use util::now_unix;
+pub use util::{is_root, now_unix, ROOT_REFUSAL};
 pub use versions::{versions, VersionChoice};
 pub use why::{why, Keeper};
 
