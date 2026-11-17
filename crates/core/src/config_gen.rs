@@ -750,7 +750,9 @@ fn rebuild_reviewed<F: Fn(crate::progress::StreamEvent) + Send + Sync + 'static>
             other => return Ok(other),
         }
     }
-    let outcome = match build_then_activate(build, action, shared) {
+    let outcome = match build_result(build, shared) {
+        Ok(Ok(out)) => activate(&out, action, shared),
+        Ok(Err(outcome)) => Ok(outcome),
         // Some files of the configuration only root reads.
         Err(e) if e.to_string().contains("Permission denied") => {
             (shared.on_event)(crate::progress::StreamEvent::Line(
@@ -761,7 +763,7 @@ fn rebuild_reviewed<F: Fn(crate::progress::StreamEvent) + Send + Sync + 'static>
             step.retain(|a| a != "--upgrade");
             run_step(&step, shared)
         }
-        other => other,
+        Err(e) => Err(e),
     };
     if upgrade && matches!(outcome, Ok(ApplyOutcome::Cancelled)) {
         run_step(&channels("--rollback"), shared)?;
@@ -770,20 +772,16 @@ fn rebuild_reviewed<F: Fn(crate::progress::StreamEvent) + Send + Sync + 'static>
     outcome
 }
 
-/// Builds as the user, shows the changes, then activates the result as root.
-fn build_then_activate<F: Fn(crate::progress::StreamEvent) + Send + Sync + 'static>(
-    build: &[String],
+/// Shows what the built system `out` changes, then activates it as root.
+fn activate<F: Fn(crate::progress::StreamEvent) + Send + Sync + 'static>(
+    out: &str,
     action: &str,
     shared: &Shared<F>,
 ) -> std::io::Result<ApplyOutcome> {
-    let out = match build_result(build, shared)? {
-        Ok(out) => out,
-        Err(outcome) => return Ok(outcome),
-    };
     if !reviewed(
         shared,
         std::path::Path::new("/run/current-system"),
-        &out,
+        out,
         true,
     ) {
         return Ok(ApplyOutcome::Cancelled);
