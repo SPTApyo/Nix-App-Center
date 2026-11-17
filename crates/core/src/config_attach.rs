@@ -187,10 +187,16 @@ fn list_keys(site: &Path) -> &'static [&'static str] {
 }
 
 /// `src` with `lines` inserted before the `]` of the first list named by
-/// `keys`. `None` without one.
+/// `keys`. `None` without one, or with several `modules` lists: which host
+/// is meant is unknown.
 fn splice_imports(src: &str, keys: &[&str], lines: &[String]) -> Option<String> {
-    let open = keys.iter().find_map(|key| find_list_bracket(src, key))?;
+    let (key, open) = keys
+        .iter()
+        .find_map(|key| find_list_bracket(src, key).map(|open| (*key, open)))?;
     let close = matching_bracket(src, open)?;
+    if key == "modules" && find_list_bracket(&src[close..], "modules").is_some() {
+        return None;
+    }
 
     // Indent like the last entry.
     let inner = &src[open + 1..close];
@@ -358,6 +364,12 @@ mod tests {
             patched.contains("        ./custom.nix\n        ./nix-app-center-system.nix\n      ];"),
             "{patched}"
         );
+    }
+
+    #[test]
+    fn several_hosts_leave_the_flake_to_the_user() {
+        let flake = "{ outputs = { c, ... }: {\n  nixosConfigurations.a = c { modules = [ ./a.nix ]; };\n  nixosConfigurations.b = c { modules = [ ./b.nix ]; };\n}; }\n";
+        assert!(splice_imports(flake, &["modules"], &["./x.nix".to_string()]).is_none());
     }
     use crate::config_layout::{LayoutKind, ScopeTarget};
 
