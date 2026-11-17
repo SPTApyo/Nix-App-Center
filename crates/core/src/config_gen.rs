@@ -640,12 +640,22 @@ fn split_home_switch(step: &[String]) -> Option<Vec<String>> {
     Some(build)
 }
 
+/// A build folder whose `./result` keeps the build from the garbage
+/// collector until it is dropped.
+struct BuildRoot(std::path::PathBuf);
+
+impl Drop for BuildRoot {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
 /// Builds `build` as the user in a fresh folder: the store path of
-/// `./result`, checked to be a plain one.
+/// `./result`, checked to be a plain one, and its folder.
 fn build_result<F: Fn(crate::progress::StreamEvent) + Send + Sync + 'static>(
     build: &[String],
     shared: &Shared<F>,
-) -> std::io::Result<Result<String, ApplyOutcome>> {
+) -> std::io::Result<Result<(String, BuildRoot), ApplyOutcome>> {
     use std::os::unix::fs::DirBuilderExt;
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -655,9 +665,9 @@ fn build_result<F: Fn(crate::progress::StreamEvent) + Send + Sync + 'static>(
         std::process::id()
     ));
     std::fs::DirBuilder::new().mode(0o700).create(&dir)?;
-    let built = run_in(build, &dir, shared);
-    let out = std::fs::canonicalize(dir.join("result"));
-    let _ = std::fs::remove_dir_all(&dir);
+    let root = BuildRoot(dir);
+    let built = run_in(build, &root.0, shared);
+    let out = std::fs::canonicalize(root.0.join("result"));
     match built {
         Ok(ApplyOutcome::Done(_)) => {}
         Ok(other) => return Ok(Err(other)),
@@ -669,7 +679,7 @@ fn build_result<F: Fn(crate::progress::StreamEvent) + Send + Sync + 'static>(
             "The build gave an unexpected result.",
         )));
     }
-    Ok(Ok(out))
+    Ok(Ok((out, root)))
 }
 
 /// True unless the user saw what `new` changes over `old` and declined.
@@ -701,8 +711,8 @@ fn build_then_activate_home<F: Fn(crate::progress::StreamEvent) + Send + Sync + 
     build: &[String],
     shared: &Shared<F>,
 ) -> std::io::Result<ApplyOutcome> {
-    let out = match build_result(build, shared)? {
-        Ok(out) => out,
+    let (out, _root) = match build_result(build, shared)? {
+        Ok(built) => built,
         Err(outcome) => return Ok(outcome),
     };
     if let Some(old) = home_profile() {
@@ -751,7 +761,7 @@ fn rebuild_reviewed<F: Fn(crate::progress::StreamEvent) + Send + Sync + 'static>
         }
     }
     let outcome = match build_result(build, shared) {
-        Ok(Ok(out)) => activate(&out, action, shared),
+        Ok(Ok((out, _root))) => activate(&out, action, shared),
         Ok(Err(outcome)) => Ok(outcome),
         // Some files of the configuration only root reads.
         Err(e) if e.to_string().contains("Permission denied") => {
@@ -983,6 +993,16 @@ pub(crate) fn run_apply(argv: &[String]) -> std::io::Result<ApplyOutcome> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_build_root_lives_until_dropped() {
+        let dir = std::env::temp_dir().join(format!("nix-app-center-root-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let root = BuildRoot(dir.clone());
+        assert!(dir.exists());
+        drop(root);
+        assert!(!dir.exists());
+    }
 
     fn argv(script: &str) -> Vec<String> {
         vec!["sh".into(), "-c".into(), script.into()]
