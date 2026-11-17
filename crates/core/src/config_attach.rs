@@ -18,6 +18,8 @@ pub enum AttachPlan {
         added: Vec<String>,
         /// Unified diff shown to the user.
         diff: String,
+        /// The content the patch was computed from.
+        original: String,
         /// The patched content.
         patched: String,
     },
@@ -112,6 +114,7 @@ fn plan_for(layout: &Layout, needed: &[(PathBuf, String)]) -> AttachPlan {
             diff: unified_diff(&site, &src, &patched),
             added: missing,
             site,
+            original: src,
             patched,
         },
         None => AttachPlan::Manual {
@@ -135,13 +138,19 @@ pub fn commit(p: &AttachPlan) -> std::io::Result<()> {
         AttachPlan::Patch {
             site,
             backup,
+            original,
             patched,
             ..
         } => {
+            // Changed since the diff was shown: never lose the edit.
+            if std::fs::read_to_string(site)? != *original {
+                return Err(std::io::Error::other(crate::util::n_(
+                    "The file changed since the change was shown. Look at it again, then retry.",
+                )));
+            }
             // Backup first: a failed write keeps the original.
-            let original = std::fs::read(site)?;
             crate::paths::write_files(&[
-                (backup.clone(), original),
+                (backup.clone(), original.clone().into_bytes()),
                 (site.clone(), patched.clone().into_bytes()),
             ])
         }
@@ -457,6 +466,18 @@ mod tests {
         let backup =
             std::fs::read_to_string(dir.join("configuration.nix.nix-app-center-bak")).unwrap();
         assert_eq!(backup, CONFIG, "the backup must come before the change");
+    }
+
+    #[test]
+    fn an_edit_made_after_the_plan_is_never_overwritten() {
+        let dir = fixture("edited");
+        let layout = layout_for(&dir);
+        let p = plan(&layout);
+        let edited = CONFIG.replace("services.foo.enable", "services.bar.enable");
+        std::fs::write(dir.join("configuration.nix"), &edited).unwrap();
+        assert!(commit(&p).is_err());
+        let now = std::fs::read_to_string(dir.join("configuration.nix")).unwrap();
+        assert_eq!(now, edited);
     }
 
     #[test]
