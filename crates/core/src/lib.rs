@@ -83,9 +83,10 @@ pub use installed::{find as find_installed, installed_index, Installed, Origin};
 pub use launch::{run, run_command, run_failure, shell, shell_command, ShellOutcome};
 pub use locate::{download_locate_db, locate_binary, locate_ready};
 pub use manifest::{
-    allow, applied, apply_pending, import_flake_module, keep, keep_allowing, load_manifest, pin_at,
-    pin_current, set_blocks, set_flags, set_mode, set_option, set_pin, trust_cache, unkeep,
-    unset_option, Allowance, InstallMode, KeptEntry, Manifest, Pin,
+    allow, applied, applied_since, apply_pending, import_flake_module, keep, keep_allowing,
+    load_manifest, pin_at, pin_current, set_blocks, set_flags, set_mode, set_option, set_options,
+    set_pin, trust_cache, unkeep, unset_option, unset_options, Allowance, InstallMode, KeptEntry,
+    Manifest, Pin,
 };
 pub use nix_check::{dry_build, parse_block, DryRun};
 pub use nixsoftware::similar_apps;
