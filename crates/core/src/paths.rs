@@ -96,9 +96,16 @@ fn root_write_script(files: &[&(PathBuf, Vec<u8>)]) -> String {
                 .unwrap_or(std::path::Path::new("/"))
                 .to_string_lossy(),
         );
-        // mktemp: unguessable name, no link followed.
+        let name = sh_quote(
+            &dest
+                .file_name()
+                .map(|n| n.to_string_lossy())
+                .unwrap_or_default(),
+        );
+        // mktemp: unguessable name, no link followed. A flake sees only
+        // tracked files, and the user cannot add one to root's repository.
         parts.push(format!(
-            "tmp=$(mktemp {dir}/.nix-app-center-XXXXXX)\ncat <<'{mark}' | head -c -1 > \"$tmp\"\n{text}\n{mark}\nchmod 644 \"$tmp\" && mv \"$tmp\" {}",
+            "tmp=$(mktemp {dir}/.nix-app-center-XXXXXX)\ncat <<'{mark}' | head -c -1 > \"$tmp\"\n{text}\n{mark}\nchmod 644 \"$tmp\" && mv \"$tmp\" {}\ngit -c core.fsmonitor=false -C {dir} add --intent-to-add -- {name} >/dev/null 2>&1 || true",
             sh_quote(&dest.to_string_lossy())
         ));
     }
