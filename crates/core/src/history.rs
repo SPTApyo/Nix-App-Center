@@ -231,11 +231,8 @@ pub fn go_back_steps(point: &Point) -> Option<Vec<Vec<String>>> {
         Scope::Home => {
             let target = std::fs::canonicalize(&link).ok()?;
             let target = target.to_str()?;
-            let safe = target.starts_with("/nix/store/")
-                && target[11..]
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b"+-._".contains(&b));
-            safe.then(|| vec![vec![format!("{target}/activate")]])
+            crate::paths::is_plain_store_path(target)
+                .then(|| vec![vec![format!("{target}/activate")]])
         }
     }
 }

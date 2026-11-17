@@ -664,11 +664,7 @@ fn build_result<F: Fn(crate::progress::StreamEvent) + Send + Sync + 'static>(
         Err(e) => return Err(e),
     }
     let out = out?.to_string_lossy().to_string();
-    let safe = out.starts_with("/nix/store/")
-        && out[11..]
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b"+-._".contains(&b));
-    if !safe {
+    if !crate::paths::is_plain_store_path(&out) {
         return Err(std::io::Error::other(crate::util::n_(
             "The build gave an unexpected result.",
         )));

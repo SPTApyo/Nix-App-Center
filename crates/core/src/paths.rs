@@ -113,6 +113,16 @@ pub(crate) fn root_tool(name: &str) -> Option<PathBuf> {
         .find(|p| p.is_file())
 }
 
+/// True for `/nix/store/<name>` with a plain name: safe to run as root.
+pub(crate) fn is_plain_store_path(path: &str) -> bool {
+    path.strip_prefix("/nix/store/").is_some_and(|name| {
+        !name.is_empty()
+            && name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"+-._".contains(&b))
+    })
+}
+
 /// Single-quotes `s` for `sh`.
 pub(crate) fn sh_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', r"'\''"))
