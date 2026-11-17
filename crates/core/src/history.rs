@@ -173,13 +173,12 @@ pub fn record() {
     if let Some(current) = points.iter().find(|p| p.current) {
         let dir = snapshot_dir(scope, current.number);
         if std::fs::create_dir_all(&dir).is_ok() {
-            let _ = std::fs::write(
-                dir.join("kept.json"),
-                serde_json::to_vec_pretty(&crate::load_manifest()).unwrap_or_default(),
-            );
-            match flake_lock() {
+            if let Ok(json) = serde_json::to_vec_pretty(&crate::load_manifest()) {
+                let _ = crate::paths::write_atomic(&dir.join("kept.json"), &json);
+            }
+            match flake_lock().and_then(|lock| std::fs::read(lock).ok()) {
                 Some(lock) => {
-                    let _ = std::fs::copy(lock, dir.join("flake.lock"));
+                    let _ = crate::paths::write_atomic(&dir.join("flake.lock"), &lock);
                 }
                 None => {
                     let _ = std::fs::remove_file(dir.join("flake.lock"));
