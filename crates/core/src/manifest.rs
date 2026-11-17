@@ -130,8 +130,11 @@ fn save_manifest(m: &Manifest) -> std::io::Result<()> {
 /// Writes the Nix files, then the manifest: a failed write keeps it unchanged.
 /// Refuses while kept.json is unreadable, since `m` then lost its apps.
 pub(crate) fn commit(m: &Manifest) -> std::io::Result<()> {
-    let damaged = std::fs::read(manifest_path())
-        .is_ok_and(|b| serde_json::from_slice::<Manifest>(&b).is_err());
+    // Unreadable is as unknown as damaged: never replace it.
+    let damaged = match std::fs::read(manifest_path()) {
+        Ok(b) => serde_json::from_slice::<Manifest>(&b).is_err(),
+        Err(e) => e.kind() != std::io::ErrorKind::NotFound,
+    };
     if damaged {
         return Err(std::io::Error::other(crate::util::n_(
             "The list of your apps (kept.json) is damaged. Fix or remove it, then try again.",
@@ -545,6 +548,16 @@ mod tests {
     fn cleanup() {
         std::env::remove_var("XDG_DATA_HOME");
         std::env::remove_var("NIX_APP_CENTER_CONFIG_DIR");
+    }
+
+    #[test]
+    fn an_unreadable_manifest_is_never_overwritten() {
+        let _g = crate::env_lock();
+        sandbox("unreadable");
+        std::fs::create_dir_all(manifest_path()).unwrap();
+        assert!(keep(&Package::from_attr("hello")).is_err());
+        assert!(manifest_path().is_dir(), "kept.json must stay as it is");
+        cleanup();
     }
 
     #[test]
