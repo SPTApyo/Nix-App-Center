@@ -30,7 +30,8 @@ pub struct AppModel {
     _gallery: Controller<crate::views::gallery::GalleryModel>,
     stack: gtk::Stack,          // home / results (Explore tab)
     view_stack: adw::ViewStack, // Explore / Installed / Updates
-    updates_page: adw::ViewStackPage,
+    /// The count of pending updates beside Updates in the sidebar.
+    updates_count: gtk::Label,
     nav: adw::NavigationView, // "main" root + pushed pages
     search_entry: gtk::SearchEntry,
     search_btn: gtk::ToggleButton,
@@ -230,7 +231,7 @@ impl SimpleComponent for AppModel {
             }
         });
         app.add_action(&show_task);
-        for (i, tab) in ["explorer", "installed", "updates", "storage"]
+        for (i, tab) in ["explorer", "installed", "updates", "history", "storage"]
             .iter()
             .enumerate()
         {
@@ -245,10 +246,8 @@ impl SimpleComponent for AppModel {
         root.add_action(&shortcuts);
         app.set_accels_for_action("win.shortcuts", &["<Control>question"]);
 
-        let switcher = adw::ViewSwitcher::new();
-        switcher.set_policy(adw::ViewSwitcherPolicy::Wide);
-        switcher.set_stack(Some(&view_stack));
-        header.set_title_widget(Some(&switcher));
+        let page_title = adw::WindowTitle::new("", "");
+        header.set_title_widget(Some(&page_title));
 
         // Sized like GNOME Software's search bar.
         let search_entry = gtk::SearchEntry::builder()
@@ -323,32 +322,18 @@ impl SimpleComponent for AppModel {
         stack.add_named(home.widget(), Some("home"));
         stack.add_named(results.widget(), Some("results"));
         stack.set_visible_child_name("home");
-
-        let explorer_page = view_stack.add_titled(&stack, Some("explorer"), &t("Explore"));
-        explorer_page.set_icon_name(Some("software-explore-symbolic"));
-
-        let installed_page =
-            view_stack.add_titled(installed.widget(), Some("installed"), &t("Installed"));
-        installed_page.set_icon_name(Some("software-installed-symbolic"));
-
-        let updates_page = view_stack.add_titled(updates.widget(), Some("updates"), &t("Updates"));
-        updates_page.set_icon_name(Some("software-updates-symbolic"));
-
-        let history_page = view_stack.add_titled(
+        view_stack.add_titled(&stack, Some("explorer"), &t("Explore"));
+        view_stack.add_titled(installed.widget(), Some("installed"), &t("Installed"));
+        view_stack.add_titled(updates.widget(), Some("updates"), &t("Updates"));
+        view_stack.add_titled(
             &crate::views::history::page(),
             Some("history"),
             &t("History"),
         );
-        history_page.set_icon_name(Some("document-open-recent-symbolic"));
-
-        let storage_page = view_stack.add_titled(storage.widget(), Some("storage"), &t("Storage"));
-        storage_page.set_icon_name(Some("drive-harddisk-symbolic"));
+        view_stack.add_titled(storage.widget(), Some("storage"), &t("Storage"));
 
         #[cfg(feature = "dev-gallery")]
-        {
-            let gallery_page = view_stack.add_titled(gallery.widget(), Some("gallery"), "Gallery");
-            gallery_page.set_icon_name(Some("applications-engineering-symbolic"));
-        }
+        view_stack.add_titled(gallery.widget(), Some("gallery"), "Gallery");
 
         view_stack.connect_visible_child_notify({
             let si = installed.sender().clone();
@@ -381,11 +366,71 @@ impl SimpleComponent for AppModel {
         toolbar_view.add_top_bar(&search_bar);
         toolbar_view.set_content(Some(&view_stack));
 
+        // The pages in a sidebar; it folds away on narrow windows.
+        let mut pages = vec![
+            ("explorer", t("Explore"), "software-explore-symbolic"),
+            ("installed", t("Installed"), "software-installed-symbolic"),
+            ("updates", t("Updates"), "software-updates-symbolic"),
+            ("history", t("History"), "document-open-recent-symbolic"),
+            ("storage", t("Storage"), "drive-harddisk-symbolic"),
+        ];
+        if cfg!(feature = "dev-gallery") {
+            pages.push((
+                "gallery",
+                "Gallery".into(),
+                "applications-engineering-symbolic",
+            ));
+        }
+        let sidebar = crate::components::nav_sidebar::build(&view_stack, &pages);
+        let sidebar_header = adw::HeaderBar::new();
+        sidebar_header.set_show_end_title_buttons(false);
+        sidebar_header.set_title_widget(Some(&adw::WindowTitle::new("Nix App Center", "")));
+        let sidebar_view = adw::ToolbarView::new();
+        sidebar_view.add_top_bar(&sidebar_header);
+        sidebar_view.set_content(Some(&sidebar.widget));
+        let split = adw::OverlaySplitView::builder()
+            .sidebar(&sidebar_view)
+            .content(&toolbar_view)
+            .min_sidebar_width(200.0)
+            .max_sidebar_width(240.0)
+            .build();
+        let show_sidebar = gtk::ToggleButton::builder()
+            .icon_name("sidebar-show-symbolic")
+            .tooltip_text(t("Show Pages"))
+            .build();
+        split
+            .bind_property("collapsed", &show_sidebar, "visible")
+            .sync_create()
+            .build();
+        split
+            .bind_property("show-sidebar", &show_sidebar, "active")
+            .sync_create()
+            .bidirectional()
+            .build();
+        header.pack_start(&show_sidebar);
+        let narrow = adw::Breakpoint::new(
+            adw::BreakpointCondition::parse("max-width: 760sp").expect("a valid condition"),
+        );
+        narrow.add_setter(&split, "collapsed", Some(&true.to_value()));
+        root.add_breakpoint(narrow);
+        let set_title = {
+            let page_title = page_title.clone();
+            move |vs: &adw::ViewStack| {
+                let title = vs
+                    .visible_child()
+                    .and_then(|c| vs.page(&c).title())
+                    .unwrap_or_default();
+                page_title.set_title(&title);
+            }
+        };
+        set_title(&view_stack);
+        view_stack.connect_visible_child_notify(set_title);
+
         let nav = adw::NavigationView::new();
         let root_page = adw::NavigationPage::builder()
             .title("Nix App Center")
             .tag("main")
-            .child(&toolbar_view)
+            .child(&split)
             .build();
         nav.add(&root_page);
 
@@ -423,7 +468,7 @@ impl SimpleComponent for AppModel {
             _gallery: gallery,
             stack: stack.clone(),
             view_stack: view_stack.clone(),
-            updates_page,
+            updates_count: sidebar.updates_count.clone(),
             nav: nav.clone(),
             search_entry: search_entry.clone(),
             search_btn: search_btn.clone(),
@@ -548,8 +593,8 @@ impl SimpleComponent for AppModel {
                 self._installed.emit(InstalledMsg::Reload);
             }
             AppMsg::Updates(UpdatesOutput::Pending { count, notify }) => {
-                self.updates_page.set_badge_number(count as u32);
-                self.updates_page.set_needs_attention(count > 0);
+                self.updates_count.set_text(&count.to_string());
+                self.updates_count.set_visible(count > 0);
                 if notify {
                     let mut s = nix_app_center_core::load_settings();
                     s.last_update_check = nix_app_center_core::now_unix();
@@ -617,7 +662,8 @@ fn shortcuts_dialog() -> adw::Dialog {
                 item(t("Explore"), "<Control>1"),
                 item(t("Installed"), "<Control>2"),
                 item(t("Updates"), "<Control>3"),
-                item(t("Storage"), "<Control>4"),
+                item(t("History"), "<Control>4"),
+                item(t("Storage"), "<Control>5"),
                 item(t("Go Back"), "<Alt>Left"),
                 item(t("Underlined letter of a button"), "Alt_L"),
             ]
