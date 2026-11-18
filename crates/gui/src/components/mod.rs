@@ -5,6 +5,7 @@ pub mod app_list;
 pub mod app_tile;
 pub mod apply_dialog;
 pub mod cache_dialog;
+pub mod config_panel;
 pub mod consent_dialog;
 pub mod details;
 pub mod featured_carousel;

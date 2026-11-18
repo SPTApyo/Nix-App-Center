@@ -70,7 +70,7 @@ fn lane_x(lane: usize) -> f64 {
 }
 
 /// What a generation shows: an app or part of the system that changed.
-struct Card {
+pub(crate) struct Card {
     icon: Option<gtk::gio::Icon>,
     icon_name: &'static str,
     name: String,
@@ -80,14 +80,14 @@ struct Card {
 }
 
 /// The installed apps, by lowercase name, with their desktop file.
-fn desktop_files() -> HashMap<String, PathBuf> {
+pub(crate) fn desktop_files() -> HashMap<String, PathBuf> {
     nix_app_center_core::profile_apps()
         .into_iter()
         .map(|a| (a.pname.to_lowercase(), a.desktop_file))
         .collect()
 }
 
-fn app_card(
+pub(crate) fn app_card(
     attr: &str,
     detail: String,
     tone: &'static str,
@@ -160,7 +160,7 @@ fn short_version(version: &str) -> String {
     first.split('.').take(3).collect::<Vec<_>>().join(".")
 }
 
-fn card_widget(card: &Card) -> gtk::Box {
+pub(crate) fn card_widget(card: &Card) -> gtk::Box {
     let b = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     b.add_css_class("history-card");
     let image = match &card.icon {

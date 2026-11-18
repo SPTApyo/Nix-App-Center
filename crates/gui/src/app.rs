@@ -160,17 +160,7 @@ impl SimpleComponent for AppModel {
             .visible(nix_app_center_core::apply_pending())
             .build();
         apply.add_css_class("suggested-action");
-        apply.connect_clicked(|btn| {
-            let Some(argv) = nix_app_center_core::apply_argv() else {
-                return;
-            };
-            crate::components::apply_dialog::present(
-                btn,
-                &t("Applying Configuration"),
-                vec![argv],
-                |_| {},
-            );
-        });
+        apply.connect_clicked(crate::components::apply_dialog::apply_now);
         crate::components::apply_dialog::guard(&apply);
         gtk::glib::timeout_add_seconds_local(2, {
             let apply = apply.clone();
@@ -322,7 +312,15 @@ impl SimpleComponent for AppModel {
         stack.add_named(home.widget(), Some("home"));
         stack.add_named(results.widget(), Some("results"));
         stack.set_visible_child_name("home");
-        view_stack.add_titled(&stack, Some("explorer"), &t("Explore"));
+        // Explore, with the configuration panel on its right.
+        let explore = adw::OverlaySplitView::builder()
+            .sidebar_position(gtk::PackType::End)
+            .sidebar(&crate::components::config_panel::build())
+            .content(&stack)
+            .min_sidebar_width(280.0)
+            .max_sidebar_width(320.0)
+            .build();
+        view_stack.add_titled(&explore, Some("explorer"), &t("Explore"));
         view_stack.add_titled(installed.widget(), Some("installed"), &t("Installed"));
         view_stack.add_titled(updates.widget(), Some("updates"), &t("Updates"));
         view_stack.add_titled(
@@ -408,10 +406,40 @@ impl SimpleComponent for AppModel {
             .bidirectional()
             .build();
         header.pack_start(&show_sidebar);
+        let show_config = gtk::ToggleButton::builder()
+            .icon_name("sidebar-show-right-symbolic")
+            .tooltip_text(t("Your Configuration"))
+            .build();
+        explore
+            .bind_property("show-sidebar", &show_config, "active")
+            .sync_create()
+            .bidirectional()
+            .build();
+        header.pack_end(&show_config);
+        let config_button = {
+            let (explore, show_config) = (explore.clone(), show_config.clone());
+            move |vs: &adw::ViewStack| {
+                let on_explore = vs.visible_child_name().as_deref() == Some("explorer");
+                show_config.set_visible(on_explore && explore.is_collapsed());
+            }
+        };
+        config_button(&view_stack);
+        view_stack.connect_visible_child_notify(config_button.clone());
+        explore.connect_collapsed_notify({
+            let view_stack = view_stack.clone();
+            move |_| config_button(&view_stack)
+        });
+        // One breakpoint applies at a time: the narrow one folds both.
+        let medium = adw::Breakpoint::new(
+            adw::BreakpointCondition::parse("max-width: 1100sp").expect("a valid condition"),
+        );
+        medium.add_setter(&explore, "collapsed", Some(&true.to_value()));
+        root.add_breakpoint(medium);
         let narrow = adw::Breakpoint::new(
             adw::BreakpointCondition::parse("max-width: 760sp").expect("a valid condition"),
         );
         narrow.add_setter(&split, "collapsed", Some(&true.to_value()));
+        narrow.add_setter(&explore, "collapsed", Some(&true.to_value()));
         root.add_breakpoint(narrow);
         let set_title = {
             let page_title = page_title.clone();
