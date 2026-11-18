@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-11-18 22:55+0100\n"
+"POT-Creation-Date: 2026-11-18 23:09+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -15,20 +15,20 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: crates/core/src/config_gen.rs:621
+#: crates/core/src/config_gen.rs:659
 msgid "The build gave an unexpected result."
 msgstr "A compilação deu um resultado inesperado."
 
-#: crates/core/src/config_gen.rs:709
+#: crates/core/src/config_gen.rs:747
 msgid "Building as administrator: the changes cannot be shown first."
 msgstr ""
 "Compilando como administrador: as mudanças não podem ser mostradas antes."
 
-#: crates/core/src/config_gen.rs:888 crates/core/src/paths.rs:67
+#: crates/core/src/config_gen.rs:926 crates/core/src/paths.rs:67
 msgid "Authentication was cancelled."
 msgstr "A autenticação foi cancelada."
 
-#: crates/core/src/config_gen.rs:891 crates/core/src/paths.rs:71
+#: crates/core/src/config_gen.rs:929 crates/core/src/paths.rs:71
 msgid "Administrator rights were refused."
 msgstr "As permissões de administrador foram recusadas."
 
@@ -386,141 +386,148 @@ msgstr "O ODRS não aceitou este aplicativo."
 msgid "System settings need a NixOS configuration."
 msgstr "As configurações do sistema precisam de uma configuração do NixOS."
 
-#: crates/gui/src/app.rs:129 crates/gui/src/app.rs:608
+#: crates/gui/src/app.rs:130 crates/gui/src/app.rs:681
 #: crates/gui/src/views/preferences.rs:367
 #: crates/gui/src/views/preferences.rs:370
 msgid "Search"
 msgstr "Pesquisar"
 
-#: crates/gui/src/app.rs:134
+#: crates/gui/src/app.rs:135
 msgid "_Welcome Tour"
 msgstr "_Tour de boas-vindas"
 
-#: crates/gui/src/app.rs:135
+#: crates/gui/src/app.rs:136
 msgid "_Keyboard Shortcuts"
 msgstr "_Atalhos de teclado"
 
-#: crates/gui/src/app.rs:136
+#: crates/gui/src/app.rs:137
 #, fuzzy
 msgid "_System Settings"
 msgstr "_Parar de definir"
 
-#: crates/gui/src/app.rs:137
+#: crates/gui/src/app.rs:138
 msgid "_Preferences"
 msgstr "_Preferências"
 
-#: crates/gui/src/app.rs:138
+#: crates/gui/src/app.rs:139
 msgid "_About Nix App Center"
 msgstr "_Sobre o Nix App Center"
 
-#: crates/gui/src/app.rs:143
+#: crates/gui/src/app.rs:144
 msgid "Main Menu"
 msgstr "Menu principal"
 
-#: crates/gui/src/app.rs:146
+#: crates/gui/src/app.rs:147
 msgid "Beta"
 msgstr "Beta"
 
-#: crates/gui/src/app.rs:150
+#: crates/gui/src/app.rs:151
 msgid "Nix App Center is still young: report what goes wrong."
 msgstr "O Nix App Center ainda é novo: relate o que der errado."
 
-#: crates/gui/src/app.rs:154 crates/gui/src/views/installed.rs:154
+#: crates/gui/src/app.rs:155 crates/gui/src/components/config_panel.rs:128
+#: crates/gui/src/views/installed.rs:154
 msgid "_Apply"
 msgstr "_Aplicar"
 
-#: crates/gui/src/app.rs:157 crates/gui/src/app.rs:660
+#: crates/gui/src/app.rs:158 crates/gui/src/app.rs:734
+#: crates/gui/src/components/config_panel.rs:132
 msgid "Your configuration changed: rebuild it to install or remove the apps."
 msgstr ""
 "Sua configuração mudou: reconstrua-a para instalar ou remover os aplicativos."
 
-#: crates/gui/src/app.rs:168 crates/gui/src/components/apply_dialog.rs:823
-#: crates/gui/src/views/detail.rs:1956 crates/gui/src/views/installed.rs:326
-msgid "Applying Configuration"
-msgstr "Aplicando a configuração"
-
-#: crates/gui/src/app.rs:255
+#: crates/gui/src/app.rs:244
 msgid "Search Nix packages…"
 msgstr "Pesquisar pacotes do Nix…"
 
-#: crates/gui/src/app.rs:327 crates/gui/src/app.rs:617
+#: crates/gui/src/app.rs:323 crates/gui/src/app.rs:369
+#: crates/gui/src/app.rs:690
 msgid "Explore"
 msgstr "Explorar"
 
-#: crates/gui/src/app.rs:331 crates/gui/src/app.rs:618
-#: crates/gui/src/components/app_list.rs:527
+#: crates/gui/src/app.rs:324 crates/gui/src/app.rs:370
+#: crates/gui/src/app.rs:691 crates/gui/src/components/app_list.rs:527
 msgid "Installed"
 msgstr "Instalados"
 
-#: crates/gui/src/app.rs:334 crates/gui/src/app.rs:619
-#: crates/gui/src/views/preferences.rs:344
+#: crates/gui/src/app.rs:325 crates/gui/src/app.rs:371
+#: crates/gui/src/app.rs:692 crates/gui/src/views/preferences.rs:344
 #: crates/gui/src/views/preferences.rs:347
 msgid "Updates"
 msgstr "Atualizações"
 
-#: crates/gui/src/app.rs:340 crates/gui/src/views/history.rs:223
+#: crates/gui/src/app.rs:329 crates/gui/src/app.rs:372
+#: crates/gui/src/app.rs:693 crates/gui/src/views/history.rs:223
 msgid "History"
 msgstr "Histórico"
 
-#: crates/gui/src/app.rs:344 crates/gui/src/app.rs:620
-#: crates/gui/src/views/preferences.rs:356
+#: crates/gui/src/app.rs:331 crates/gui/src/app.rs:373
+#: crates/gui/src/app.rs:694 crates/gui/src/views/preferences.rs:356
 #: crates/gui/src/views/preferences.rs:359
 msgid "Storage"
 msgstr "Armazenamento"
 
-#: crates/gui/src/app.rs:559
+#: crates/gui/src/app.rs:397
+msgid "Show Pages"
+msgstr "Mostrar páginas"
+
+#: crates/gui/src/app.rs:411 crates/gui/src/components/welcome.rs:152
+msgid "Your Configuration"
+msgstr "Sua configuração"
+
+#: crates/gui/src/app.rs:632
 msgid "Updates Available"
 msgstr "Atualizações disponíveis"
 
-#: crates/gui/src/app.rs:561
+#: crates/gui/src/app.rs:634
 #, rust-format
 msgid "{} app can be updated."
 msgid_plural "{} apps can be updated."
 msgstr[0] "{} aplicativo pode ser atualizado."
 msgstr[1] "{} aplicativos podem ser atualizados."
 
-#: crates/gui/src/app.rs:606 crates/gui/src/views/system_settings.rs:263
+#: crates/gui/src/app.rs:679 crates/gui/src/views/system_settings.rs:263
 msgid "General"
 msgstr "Geral"
 
-#: crates/gui/src/app.rs:609 crates/gui/src/views/preferences.rs:15
+#: crates/gui/src/app.rs:682 crates/gui/src/views/preferences.rs:15
 msgid "Preferences"
 msgstr "Preferências"
 
-#: crates/gui/src/app.rs:610
+#: crates/gui/src/app.rs:683
 msgid "Keyboard Shortcuts"
 msgstr "Atalhos de teclado"
 
-#: crates/gui/src/app.rs:611
+#: crates/gui/src/app.rs:684
 msgid "Quit"
 msgstr "Sair"
 
-#: crates/gui/src/app.rs:615
+#: crates/gui/src/app.rs:688
 msgid "Navigation"
 msgstr "Navegação"
 
-#: crates/gui/src/app.rs:621
+#: crates/gui/src/app.rs:695
 msgid "Go Back"
 msgstr "Voltar"
 
-#: crates/gui/src/app.rs:622
+#: crates/gui/src/app.rs:696
 msgid "Underlined letter of a button"
 msgstr "Letra sublinhada de um botão"
 
-#: crates/gui/src/app.rs:644
+#: crates/gui/src/app.rs:718
 msgid "Icon"
 msgstr "Ícone"
 
-#: crates/gui/src/app.rs:651
+#: crates/gui/src/app.rs:725
 msgid "translator-credits"
 msgstr "SPTApyo"
 
-#: crates/gui/src/app.rs:666
+#: crates/gui/src/app.rs:740
 #, fuzzy, rust-format
 msgid "Adds: {}"
 msgstr "Adicionado: {}"
 
-#: crates/gui/src/app.rs:669
+#: crates/gui/src/app.rs:743
 #, fuzzy, rust-format
 msgid "Removes: {}"
 msgstr "Removido: {}"
@@ -742,11 +749,17 @@ msgstr "concluído"
 msgid "Failed"
 msgstr "Falhou"
 
-#: crates/gui/src/components/apply_dialog.rs:720
+#: crates/gui/src/components/apply_dialog.rs:678
+#: crates/gui/src/components/apply_dialog.rs:831
+#: crates/gui/src/views/detail.rs:1956 crates/gui/src/views/installed.rs:326
+msgid "Applying Configuration"
+msgstr "Aplicando a configuração"
+
+#: crates/gui/src/components/apply_dialog.rs:728
 msgid "Logs"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:735
+#: crates/gui/src/components/apply_dialog.rs:743
 #, rust-format
 msgid ""
 "The package needs {} and nixpkgs may not download it, often because of a "
@@ -754,51 +767,51 @@ msgid ""
 "apply goes on with it."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:744
+#: crates/gui/src/components/apply_dialog.rs:752
 #, fuzzy
 msgid "_Open the Download Page"
 msgstr "_Página de download"
 
-#: crates/gui/src/components/apply_dialog.rs:748
+#: crates/gui/src/components/apply_dialog.rs:756
 #, fuzzy
 msgid "_Choose the File…"
 msgstr "Escolher uma versão…"
 
-#: crates/gui/src/components/apply_dialog.rs:756
+#: crates/gui/src/components/apply_dialog.rs:764
 #, rust-format
 msgid "Choose {}"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:766
+#: crates/gui/src/components/apply_dialog.rs:774
 msgid "Adding it to the Nix store…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:775
+#: crates/gui/src/components/apply_dialog.rs:783
 #, fuzzy
 msgid "Added. Apply again to install it."
 msgstr "Adicionado à sua configuração. Aplique-a para instalar."
 
-#: crates/gui/src/components/apply_dialog.rs:790
+#: crates/gui/src/components/apply_dialog.rs:798
 msgid "_Undo"
 msgstr "_Desfazer"
 
-#: crates/gui/src/components/apply_dialog.rs:792
+#: crates/gui/src/components/apply_dialog.rs:800
 msgid "Go back to the version running before."
 msgstr "Voltar à versão que rodava antes."
 
-#: crates/gui/src/components/apply_dialog.rs:840
+#: crates/gui/src/components/apply_dialog.rs:848
 msgid "Review the Changes"
 msgstr "Revisar as alterações"
 
-#: crates/gui/src/components/apply_dialog.rs:847
+#: crates/gui/src/components/apply_dialog.rs:855
 msgid "The kernel changes: restart the computer to use the new one."
 msgstr "O kernel muda: reinicie o computador para usar o novo."
 
-#: crates/gui/src/components/apply_dialog.rs:852
+#: crates/gui/src/components/apply_dialog.rs:860
 msgid "These changes apply to every user of this computer."
 msgstr "Estas alterações valem para todos os usuários deste computador."
 
-#: crates/gui/src/components/apply_dialog.rs:892
+#: crates/gui/src/components/apply_dialog.rs:900
 #: crates/gui/src/components/cache_dialog.rs:63
 #: crates/gui/src/components/consent_dialog.rs:26
 #: crates/gui/src/components/consent_dialog.rs:40
@@ -810,52 +823,52 @@ msgstr "Estas alterações valem para todos os usuários deste computador."
 msgid "_Cancel"
 msgstr "_Cancelar"
 
-#: crates/gui/src/components/apply_dialog.rs:893
+#: crates/gui/src/components/apply_dialog.rs:901
 msgid "_Apply Changes"
 msgstr "_Aplicar as alterações"
 
-#: crates/gui/src/components/apply_dialog.rs:918
+#: crates/gui/src/components/apply_dialog.rs:926
 #, rust-format
 msgid "{} updated"
 msgid_plural "{} updated"
 msgstr[0] "{} atualizado"
 msgstr[1] "{} atualizados"
 
-#: crates/gui/src/components/apply_dialog.rs:922
+#: crates/gui/src/components/apply_dialog.rs:930
 #, rust-format
 msgid "{} added"
 msgid_plural "{} added"
 msgstr[0] "{} adicionado"
 msgstr[1] "{} adicionados"
 
-#: crates/gui/src/components/apply_dialog.rs:926
+#: crates/gui/src/components/apply_dialog.rs:934
 #, rust-format
 msgid "{} removed"
 msgid_plural "{} removed"
 msgstr[0] "{} removido"
 msgstr[1] "{} removidos"
 
-#: crates/gui/src/components/apply_dialog.rs:930
+#: crates/gui/src/components/apply_dialog.rs:938
 #, rust-format
 msgid "{} rebuilt"
 msgid_plural "{} rebuilt"
 msgstr[0] "{} recompilado"
 msgstr[1] "{} recompilados"
 
-#: crates/gui/src/components/apply_dialog.rs:938
+#: crates/gui/src/components/apply_dialog.rs:946
 msgid "No package changes, only settings."
 msgstr "Nenhum pacote muda, só configurações."
 
-#: crates/gui/src/components/apply_dialog.rs:951
+#: crates/gui/src/components/apply_dialog.rs:959
 #, rust-format
 msgid "Added: {}"
 msgstr "Adicionado: {}"
 
-#: crates/gui/src/components/apply_dialog.rs:952
+#: crates/gui/src/components/apply_dialog.rs:960
 msgid "Removed"
 msgstr "Removido"
 
-#: crates/gui/src/components/apply_dialog.rs:954
+#: crates/gui/src/components/apply_dialog.rs:962
 msgid "Rebuilt"
 msgstr "Recompilado"
 
@@ -895,6 +908,47 @@ msgstr "_Fechar"
 msgid "_Use Cache"
 msgstr "_Usar cache"
 
+#: crates/gui/src/components/config_panel.rs:102
+#: crates/gui/src/components/config_panel.rs:149
+#: crates/gui/src/views/history.rs:479
+#, rust-format
+msgid "Generation {}"
+msgstr "Geração {}"
+
+#: crates/gui/src/components/config_panel.rs:109
+msgid "Waiting to Be Applied"
+msgstr "Aguardando aplicação"
+
+#: crates/gui/src/components/config_panel.rs:115
+#: crates/gui/src/views/history.rs:119
+msgid "added"
+msgstr "adicionado"
+
+#: crates/gui/src/components/config_panel.rs:119
+#: crates/gui/src/views/history.rs:124
+msgid "removed"
+msgstr "removido"
+
+#: crates/gui/src/components/config_panel.rs:123
+msgid "Settings changed, no app."
+msgstr "Configurações mudaram, nenhum aplicativo."
+
+#: crates/gui/src/components/config_panel.rs:139
+msgid "Nothing waits: everything you added is installed."
+msgstr "Nada aguardando: tudo o que você adicionou está instalado."
+
+#: crates/gui/src/components/config_panel.rs:145
+msgid "Last Generations"
+msgstr "Últimas gerações"
+
+#: crates/gui/src/components/config_panel.rs:153
+msgid "Current"
+msgstr ""
+
+#: crates/gui/src/components/config_panel.rs:158
+msgid "Open _History"
+msgstr "Abrir o _histórico"
+
 #: crates/gui/src/components/consent_dialog.rs:20
 msgid "Allow a Proprietary App?"
 msgstr "Permitir um aplicativo proprietário?"
@@ -923,7 +977,7 @@ msgstr ""
 "O nixpkgs marca {} como inseguro. Instale-o só se você conhece o risco."
 
 #: crates/gui/src/components/consent_dialog.rs:37
-#: crates/gui/src/views/detail.rs:2580
+#: crates/gui/src/views/detail.rs:2605
 #, rust-format
 msgid "Known vulnerabilities: {}"
 msgstr "Vulnerabilidades conhecidas: {}"
@@ -1520,6 +1574,11 @@ msgstr "Nenhum módulo para este aplicativo aqui."
 msgid "Installation Options"
 msgstr "Opções de instalação"
 
+#: crates/gui/src/components/nav_sidebar.rs:73
+#: crates/gui/src/views/system_settings.rs:80
+msgid "System Settings"
+msgstr "Configurações do sistema"
+
 #: crates/gui/src/components/option_dialog.rs:33
 msgid "Type"
 msgstr "Tipo"
@@ -1612,7 +1671,7 @@ msgid "Builds on your computer"
 msgstr "Compilado no seu computador"
 
 #: crates/gui/src/components/version_dialog.rs:78
-#: crates/gui/src/views/detail.rs:2679
+#: crates/gui/src/views/detail.rs:2833
 msgctxt "version badge"
 msgid "Installed"
 msgstr "Instalada"
@@ -1707,10 +1766,6 @@ msgstr ""
 "Adicionar à configuração grava o aplicativo em dois pequenos arquivos que "
 "pertencem ao Nix App Center. Seus próprios arquivos são tocados uma única "
 "vez, para importá-los, e só depois que você aprovar a alteração exata."
-
-#: crates/gui/src/components/welcome.rs:152
-msgid "Your Configuration"
-msgstr "Sua configuração"
 
 #: crates/gui/src/components/welcome.rs:153
 msgid ""
@@ -2266,11 +2321,11 @@ msgstr "Não foi possível mostrar os detalhes do aplicativo"
 msgid "No metadata could be retrieved for this package."
 msgstr "Não foi possível obter metadados para este pacote."
 
-#: crates/gui/src/views/detail.rs:2332
+#: crates/gui/src/views/detail.rs:2357
 msgid "Build Options"
 msgstr "Opções de compilação"
 
-#: crates/gui/src/views/detail.rs:2334
+#: crates/gui/src/views/detail.rs:2359
 msgid ""
 "Changing an option builds the app on your computer, which can take a long "
 "time."
@@ -2278,120 +2333,149 @@ msgstr ""
 "Mudar uma opção compila o aplicativo no seu computador, o que pode levar "
 "muito tempo."
 
-#: crates/gui/src/views/detail.rs:2346
+#: crates/gui/src/views/detail.rs:2371
 msgid "On by default"
 msgstr "Ativada por padrão"
 
-#: crates/gui/src/views/detail.rs:2348
+#: crates/gui/src/views/detail.rs:2373
 msgid "Off by default"
 msgstr "Desativada por padrão"
 
-#: crates/gui/src/views/detail.rs:2356
+#: crates/gui/src/views/detail.rs:2381
 msgid "_Save Build Options"
 msgstr "_Salvar as opções de compilação"
 
-#: crates/gui/src/views/detail.rs:2423
+#: crates/gui/src/views/detail.rs:2448
 msgid "Ratings & Reviews"
 msgstr "Notas e avaliações"
 
-#: crates/gui/src/views/detail.rs:2448
+#: crates/gui/src/views/detail.rs:2473
 msgid "_Write a Review"
 msgstr "_Escrever uma avaliação"
 
-#: crates/gui/src/views/detail.rs:2462
+#: crates/gui/src/views/detail.rs:2487
 msgid "Thanks, your review was sent."
 msgstr "Obrigado, sua avaliação foi enviada."
 
-#: crates/gui/src/views/detail.rs:2480 crates/gui/src/views/detail.rs:2505
+#: crates/gui/src/views/detail.rs:2505 crates/gui/src/views/detail.rs:2530
 msgid "All Reviews"
 msgstr "Todas as avaliações"
 
-#: crates/gui/src/views/detail.rs:2548
+#: crates/gui/src/views/detail.rs:2573
 msgid "Computing size…"
 msgstr "Calculando o tamanho…"
 
-#: crates/gui/src/views/detail.rs:2552
+#: crates/gui/src/views/detail.rs:2577
 msgid "Total download including dependencies"
 msgstr "Download total incluindo dependências"
 
-#: crates/gui/src/views/detail.rs:2557
+#: crates/gui/src/views/detail.rs:2582
 msgid "Needs a local build, or its flake's binary cache"
 msgstr "Requer compilação local, ou o cache binário do flake"
 
-#: crates/gui/src/views/detail.rs:2560
+#: crates/gui/src/views/detail.rs:2585
 msgid "Needs a local build"
 msgstr "Precisa de compilação local"
 
-#: crates/gui/src/views/detail.rs:2565
+#: crates/gui/src/views/detail.rs:2590
 msgid "Download Size"
 msgstr "Tamanho do download"
 
-#: crates/gui/src/views/detail.rs:2573
+#: crates/gui/src/views/detail.rs:2598
 msgid "Broken"
 msgstr "Quebrado"
 
-#: crates/gui/src/views/detail.rs:2574
+#: crates/gui/src/views/detail.rs:2599
 msgid "Marked broken in nixpkgs: running it will probably fail"
 msgstr "Marcado como quebrado no nixpkgs: executá-lo provavelmente vai falhar"
 
-#: crates/gui/src/views/detail.rs:2578
+#: crates/gui/src/views/detail.rs:2603
 msgid "Marked insecure in nixpkgs"
 msgstr "Marcado como inseguro no nixpkgs"
 
-#: crates/gui/src/views/detail.rs:2585
+#: crates/gui/src/views/detail.rs:2610
 msgid "Vulnerable"
 msgstr "Vulnerável"
 
-#: crates/gui/src/views/detail.rs:2590
+#: crates/gui/src/views/detail.rs:2615
 msgid "Free software with your full user rights"
 msgstr "Software livre com todas as suas permissões de usuário"
 
-#: crates/gui/src/views/detail.rs:2591
+#: crates/gui/src/views/detail.rs:2616
 msgid "Proprietary, with your full user rights"
 msgstr "Proprietário, com todas as suas permissões de usuário"
 
-#: crates/gui/src/views/detail.rs:2592
+#: crates/gui/src/views/detail.rs:2617
 msgid "Runs with your full user rights"
 msgstr "Executa com todas as suas permissões de usuário"
 
-#: crates/gui/src/views/detail.rs:2597
+#: crates/gui/src/views/detail.rs:2622
 msgid "Not Sandboxed"
 msgstr "Sem isolamento"
 
-#: crates/gui/src/views/detail.rs:2605
+#: crates/gui/src/views/detail.rs:2630
 msgid "Desktop Only"
 msgstr "Só para desktop"
 
-#: crates/gui/src/views/detail.rs:2606
+#: crates/gui/src/views/detail.rs:2631
 msgid "Works on desktops and laptops"
 msgstr "Funciona em desktops e notebooks"
 
-#: crates/gui/src/views/detail.rs:2612
+#: crates/gui/src/views/detail.rs:2637
 msgid "No inappropriate content"
 msgstr "Sem conteúdo impróprio"
 
-#: crates/gui/src/views/detail.rs:2624 crates/gui/src/views/detail.rs:2631
+#: crates/gui/src/views/detail.rs:2649 crates/gui/src/views/detail.rs:2656
 msgid "Age Rating"
 msgstr "Classificação etária"
 
-#: crates/gui/src/views/detail.rs:2632
+#: crates/gui/src/views/detail.rs:2657
 msgid "No age rating information"
 msgstr "Sem informação de classificação etária"
 
-#: crates/gui/src/views/detail.rs:2681
+#: crates/gui/src/views/detail.rs:2708
+msgid "Every Version Nixpkgs Shipped"
+msgstr "Todas as versões publicadas pelo nixpkgs"
+
+#: crates/gui/src/views/detail.rs:2714
+msgid "Filled: ready to download. Hollow: builds on your machine."
+msgstr "Cheio: pronto para baixar. Vazado: compilado na sua máquina."
+
+#: crates/gui/src/views/detail.rs:2761
+msgid "Held"
+msgstr "Fixado"
+
+#: crates/gui/src/views/detail.rs:2763
+msgid "You run this"
+msgstr "Sua versão"
+
+#: crates/gui/src/views/detail.rs:2765
+msgid "In your channel"
+msgstr "No seu canal"
+
+#: crates/gui/src/views/detail.rs:2782
+#, rust-format
+msgid "Hold the app at {}"
+msgstr "Fixar o aplicativo em {}"
+
+#: crates/gui/src/views/detail.rs:2801
+msgid "What Nix App Center Writes"
+msgstr "O que o Nix App Center escreve"
+
+#: crates/gui/src/views/detail.rs:2835
 msgid "Available"
 msgstr "Disponível"
 
-#: crates/gui/src/views/detail.rs:2706 crates/gui/src/views/detail.rs:2720
+#: crates/gui/src/views/detail.rs:2860 crates/gui/src/views/detail.rs:2874
 msgid "Version History"
 msgstr "Histórico de versões"
 
-#: crates/gui/src/views/detail.rs:2726
+#: crates/gui/src/views/detail.rs:2880
 #, rust-format
 msgid "Version {} in Unstable"
 msgstr "Versão {} no Unstable"
 
-#: crates/gui/src/views/detail.rs:2727
+#: crates/gui/src/views/detail.rs:2881
 msgid ""
 "Newer than your configuration's nixpkgs. Installing it holds the app at that "
 "revision."
@@ -2399,140 +2483,132 @@ msgstr ""
 "Mais recente que o nixpkgs da sua configuração. Instalá-la fixa o aplicativo "
 "nessa revisão."
 
-#: crates/gui/src/views/detail.rs:2729
+#: crates/gui/src/views/detail.rs:2883
 msgid "_Install"
 msgstr "_Instalar"
 
-#: crates/gui/src/views/detail.rs:2738
+#: crates/gui/src/views/detail.rs:2892
 msgid "Choose a Version…"
 msgstr "Escolher uma versão…"
 
-#: crates/gui/src/views/detail.rs:2741
+#: crates/gui/src/views/detail.rs:2895
 msgid "Keep the installed version, or pick an earlier one."
 msgstr "Manter a versão instalada ou escolher uma anterior."
 
-#: crates/gui/src/views/detail.rs:2773
+#: crates/gui/src/views/detail.rs:2927
 msgid "_Project Website"
 msgstr "Site do _projeto"
 
-#: crates/gui/src/views/detail.rs:2777
+#: crates/gui/src/views/detail.rs:2931
 msgid "_Donate"
 msgstr "_Doar"
 
-#: crates/gui/src/views/detail.rs:2779
+#: crates/gui/src/views/detail.rs:2933
 msgid "Contribute _Translations"
 msgstr "Contribuir com _traduções"
 
-#: crates/gui/src/views/detail.rs:2784
+#: crates/gui/src/views/detail.rs:2938
 msgid "_Report an Issue"
 msgstr "_Relatar um problema"
 
-#: crates/gui/src/views/detail.rs:2788
+#: crates/gui/src/views/detail.rs:2942
 msgid "_Help"
 msgstr "_Ajuda"
 
-#: crates/gui/src/views/detail.rs:2790
+#: crates/gui/src/views/detail.rs:2944
 msgid "Package _Recipe"
 msgstr "_Receita do pacote"
 
-#: crates/gui/src/views/detail.rs:2795
+#: crates/gui/src/views/detail.rs:2949
 msgid "Download _Page"
 msgstr "_Página de download"
 
-#: crates/gui/src/views/detail.rs:2827
+#: crates/gui/src/views/detail.rs:2981
 msgid "Wrong App?"
 msgstr "Aplicativo errado?"
 
-#: crates/gui/src/views/detail.rs:2829
+#: crates/gui/src/views/detail.rs:2983
 msgid "This page shows another app's name, icon or pictures"
 msgstr "Esta página mostra o nome, o ícone ou as imagens de outro aplicativo"
 
-#: crates/gui/src/views/detail.rs:2865
+#: crates/gui/src/views/detail.rs:3019
 msgid "Commands"
 msgstr "Comandos"
 
-#: crates/gui/src/views/detail.rs:2888
+#: crates/gui/src/views/detail.rs:3042
 msgid "Video"
 msgstr "Vídeo"
 
-#: crates/gui/src/views/detail.rs:2889
+#: crates/gui/src/views/detail.rs:3043
 msgid "Audio"
 msgstr "Áudio"
 
-#: crates/gui/src/views/detail.rs:2890
+#: crates/gui/src/views/detail.rs:3044
 msgid "Images"
 msgstr "Imagens"
 
-#: crates/gui/src/views/detail.rs:2891
+#: crates/gui/src/views/detail.rs:3045
 msgid "Text"
 msgstr "Texto"
 
-#: crates/gui/src/views/detail.rs:2892
+#: crates/gui/src/views/detail.rs:3046
 msgid "Other files"
 msgstr "Outros arquivos"
 
-#: crates/gui/src/views/detail.rs:2901
+#: crates/gui/src/views/detail.rs:3055
 #, rust-format
 msgid "{} file type"
 msgid_plural "{} file types"
 msgstr[0] "{} tipo de arquivo"
 msgstr[1] "{} tipos de arquivo"
 
-#: crates/gui/src/views/detail.rs:2904
+#: crates/gui/src/views/detail.rs:3058
 msgid "Opens"
 msgstr "Abre"
 
-#: crates/gui/src/views/detail.rs:2916
+#: crates/gui/src/views/detail.rs:3070
 msgid "nixpkgs Maintainers"
 msgstr "Mantenedores no nixpkgs"
 
-#: crates/gui/src/views/detail.rs:2918
+#: crates/gui/src/views/detail.rs:3072
 msgid "Nobody maintains this package in nixpkgs."
 msgstr "Ninguém mantém este pacote no nixpkgs."
 
-#: crates/gui/src/views/detail.rs:2976
+#: crates/gui/src/views/detail.rs:3130
 msgid "No description."
 msgstr "Sem descrição."
 
-#: crates/gui/src/views/detail.rs:3055 crates/gui/src/views/detail.rs:3092
+#: crates/gui/src/views/detail.rs:3209 crates/gui/src/views/detail.rs:3246
 msgid "Install by Hand"
 msgstr "Instalar manualmente"
 
-#: crates/gui/src/views/detail.rs:3056
+#: crates/gui/src/views/detail.rs:3210
 msgid "The lines to write yourself"
 msgstr "As linhas para você mesmo escrever"
 
-#: crates/gui/src/views/detail.rs:3068
+#: crates/gui/src/views/detail.rs:3222
 msgid "NixOS Configuration"
 msgstr "Configuração do NixOS"
 
-#: crates/gui/src/views/detail.rs:3072
+#: crates/gui/src/views/detail.rs:3226
 msgid "Home Manager"
 msgstr "Home Manager"
 
-#: crates/gui/src/views/detail.rs:3075
+#: crates/gui/src/views/detail.rs:3229
 msgid "nix profile"
 msgstr "nix profile"
 
-#: crates/gui/src/views/detail.rs:3076
+#: crates/gui/src/views/detail.rs:3230
 msgid "Temporary Shell"
 msgstr "Terminal temporário"
 
-#: crates/gui/src/views/detail.rs:3087
+#: crates/gui/src/views/detail.rs:3241
 msgid "Copy"
 msgstr "Copiar"
 
-#: crates/gui/src/views/detail.rs:3108
+#: crates/gui/src/views/detail.rs:3262
 msgid "NixOS _Wiki"
 msgstr "_Wiki do NixOS"
-
-#: crates/gui/src/views/history.rs:119
-msgid "added"
-msgstr "adicionado"
-
-#: crates/gui/src/views/history.rs:124
-msgid "removed"
-msgstr "removido"
 
 #: crates/gui/src/views/history.rs:132
 msgid "Linux kernel"
@@ -2581,11 +2657,6 @@ msgstr "Mesmos aplicativos, atualizados ou reconfigurados"
 #: crates/gui/src/views/history.rs:395
 msgid "Applied with Nix App Center"
 msgstr "Aplicada com o Nix App Center"
-
-#: crates/gui/src/views/history.rs:479
-#, rust-format
-msgid "Generation {}"
-msgstr "Geração {}"
 
 #: crates/gui/src/views/history.rs:498
 msgid "Running now"
@@ -3303,11 +3374,6 @@ msgid "{} pending change"
 msgid_plural "{} pending changes"
 msgstr[0] ""
 msgstr[1] ""
-
-#: crates/gui/src/views/system_settings.rs:80
-#, fuzzy
-msgid "System Settings"
-msgstr "_Parar de definir"
 
 #: crates/gui/src/views/system_settings.rs:94
 msgid "_Discard"
