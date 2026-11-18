@@ -197,14 +197,15 @@ TOUR_SKIP = "click:196,659"
 SEARCH_TOGGLE = "click:47,48"
 BACK = "click:47,48"
 FIRST_RESULT = "click:600,170"
-TAB_INSTALLED = "click:443,48"
+TAB_INSTALLED = "click:262,48"
 # Installed tab: its page switcher, the first tool, the first tried row's Remove.
 PAGE_TOOLS = "click:292,111"
 PAGE_TRIED = "click:381,111"
 KEPT_TOOL = "click:160,229"
 TRIED_REMOVE = "click:846,232"
-TAB_UPDATES = "click:566,48"
-TAB_STORAGE = "click:690,48"
+TAB_UPDATES = "click:385,48"
+TAB_HISTORY = "click:508,48"
+TAB_STORAGE = "click:630,48"
 # Details page of a CLI tool ("Try in a Shell" primary): menu arrow and entries.
 MENU = "click:895,145"
 MENU_KEEP_TOGGLE = "click:894,221"
@@ -299,11 +300,18 @@ def scenario(env, s):
     wait_for(lambda: '"hello"' not in env.tried(), 180, "hello removed from tried.json")
     s.do("wait:1000")
     s.shot("tried-removed")
+    # The removal dialog stays open once done: close it.
+    s.do("key:Escape")
+    s.do("wait:500")
 
     s.do(TAB_UPDATES)
     s.do("wait:60000")
     s.shot("updates")
 
+    # History: the generations of the machine, read only here.
+    s.do(TAB_HISTORY)
+    s.do("wait:2500")
+    s.shot("history")
     s.do(TAB_STORAGE)
     s.do("wait:30000")
     s.shot("storage")
