@@ -527,3 +527,21 @@ button.choice:checked {
 }
 .update-hero { padding: 18px 20px; }
 .required-file { padding: 14px; }
+
+/* History: the generations as a tree. */
+list.history-tree { background: none; }
+list.history-tree > row.history-row { border-radius: 12px; }
+list.history-tree > row.history-row.ahead { opacity: 0.6; }
+.history-card {
+  padding: 6px 10px 6px 6px;
+  border-radius: 10px;
+  background-color: @card_bg_color;
+  box-shadow: 0 0 0 1px alpha(@borders, 0.6);
+}
+.history-here {
+  border-radius: 999px;
+  border: 4px solid @success_color;
+  background-color: alpha(@success_color, 0.12);
+}
+.history-here-label { color: @success_color; font-weight: 800; font-size: smaller; }
+.history-detail { padding: 20px; }

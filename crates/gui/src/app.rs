@@ -334,6 +334,13 @@ impl SimpleComponent for AppModel {
         let updates_page = view_stack.add_titled(updates.widget(), Some("updates"), &t("Updates"));
         updates_page.set_icon_name(Some("software-updates-symbolic"));
 
+        let history_page = view_stack.add_titled(
+            &crate::views::history::page(),
+            Some("history"),
+            &t("History"),
+        );
+        history_page.set_icon_name(Some("document-open-recent-symbolic"));
+
         let storage_page = view_stack.add_titled(storage.widget(), Some("storage"), &t("Storage"));
         storage_page.set_icon_name(Some("drive-harddisk-symbolic"));
 

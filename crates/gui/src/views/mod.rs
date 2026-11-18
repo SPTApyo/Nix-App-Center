@@ -2,6 +2,7 @@
 
 pub mod category;
 pub mod detail;
+pub mod history;
 pub mod home;
 pub mod installed;
 pub mod preferences;

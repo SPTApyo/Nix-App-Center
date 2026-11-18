@@ -61,15 +61,17 @@ the caches in use and removes them.
 ## Going back
 
 Something broke after an apply? Undo is right in the apply dialog. Later,
-the History list at the bottom of Updates shows every earlier version: Go
-Back switches to it, and the apps you added with Nix App Center go back too.
+the History tab shows every earlier version as a tree, with the apps each
+one added or removed. Pick one to see what switching to it changes, then
+Switch: the apps you added with Nix App Center go back too, and nothing is
+deleted, so you can come back the same way.
 
 ## Storage
 
 The Storage tab shows what fills the Nix store. Free Up Space removes what
 nothing uses anymore. Why Is It Here?, in an app's menu in the Installed tab,
 says what keeps it in the store: old generations, the running system or a
-running program. The generations themselves are listed in Updates, History. Clean Up Automatically,
+running program. The generations themselves are listed in the History tab. Clean Up Automatically,
 in Preferences, deletes unused paths and generations older than 30 days every
 week.
 

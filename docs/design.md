@@ -88,11 +88,19 @@ follows nixpkgs, with Flathub release notes only for versions nixpkgs ships.
 
 ### Going back
 
-Updates lists the generations of the system, or of standalone Home Manager
-when Nix App Center only writes a home, read straight from the profile links
-(/nix/var/nix/profiles/system-N-link). Each successful apply records, under
-the number of the generation it made, the manifest and the configuration's
-flake.lock ($XDG_DATA_HOME/nix-app-center/history). Going back switches the
+The History tab lists the generations of the system, or of standalone Home
+Manager when Nix App Center only writes a home, read straight from the
+profile links (/nix/var/nix/profiles/system-N-link). Each successful apply
+records, under the number of the generation it made, the manifest and the
+configuration's flake.lock ($XDG_DATA_HOME/nix-app-center/history), and the
+generation it was applied from: after going back to an older one, the next
+apply branches from it, and the tab draws that branch beside the line it
+left, lane by lane as a git graph does. A generation without that record
+follows the one before it. Each row shows what changed from its parent:
+apps added and removed, the kernel and the NixOS version, read from the
+generation itself. Picking a generation shows what switching to it changes;
+Switch goes through the same confirmation and progress dialog as Undo,
+while the "You are here" marker slides to it. Going back switches the
 generation (nix-env --switch-generation, then switch-to-configuration
 switch as root; a Home Manager generation's activate script), then puts back
 what was recorded: otherwise the next apply would bring the newer state
@@ -116,7 +124,7 @@ ends, then nothing else runs.
 
 A task started while another runs waits its turn; the header bar counts
 those waiting. Each task's log is saved with its outcome (the newest
-twenty, in $XDG_DATA_HOME/nix-app-center/logs), and History in Updates
+twenty, in $XDG_DATA_HOME/nix-app-center/logs), and the History tab
 opens them, so a failure can be read again later. Before an apply, less
 than 5 GB free on the store's disk shows a warning with a way to Storage:
 a fixed floor, since what a build needs is not known in advance. The
@@ -667,7 +675,7 @@ inputs that followed the old release are then updated and the configuration
 applied, with the usual review. If anything fails or the review is
 cancelled, flake.nix and flake.lock are written back. On channels the nixos
 channel moves before nixos-rebuild switch --upgrade; going back is the
-History list then. system.stateVersion is never touched, and the dialog says
+History tab then. system.stateVersion is never touched, and the dialog says
 why.
 
 ## Storage

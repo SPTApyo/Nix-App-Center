@@ -19,10 +19,12 @@ pub fn when(point: &HistoryPoint) -> String {
     )
 }
 
-/// Asks, then goes back to `point`; `done` gets the message to show.
+/// Asks, then goes back to `point`: `started` runs once the user agreed,
+/// `done` gets the message to show.
 pub fn confirm(
     parent: &impl IsA<gtk::Widget>,
     point: HistoryPoint,
+    started: impl Fn() + 'static,
     done: impl Fn(String) + 'static,
 ) {
     let mut body = match &point.kept {
@@ -57,6 +59,7 @@ pub fn confirm(
     let done = std::rc::Rc::new(done);
     dialog.connect_response(None, move |_, response| {
         if response == "back" {
+            started();
             let done = done.clone();
             run(&parent_widget, point.clone(), move |m| done(m));
         }
