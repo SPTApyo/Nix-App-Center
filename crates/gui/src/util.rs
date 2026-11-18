@@ -298,14 +298,20 @@ pub fn format_relative(ts: i64) -> String {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
         .unwrap_or(0);
-    format_relative_from(ts, now)
+    let offset = gtk::glib::DateTime::now_local()
+        .map(|d| d.utc_offset().as_seconds())
+        .unwrap_or(0);
+    format_relative_from(ts, now, offset)
 }
 
-fn format_relative_from(ts: i64, now: i64) -> String {
+/// Counts calendar days in the zone `offset` seconds from UTC: last
+/// night at 23:00 is yesterday, even two hours later.
+fn format_relative_from(ts: i64, now: i64, offset: i64) -> String {
     if ts <= 0 {
         return String::new();
     }
-    let days = (now - ts).max(0) / 86_400;
+    let day = |t: i64| (t + offset).div_euclid(86_400);
+    let days = (day(now) - day(ts)).max(0);
     match days {
         0 => t("Today"),
         1 => t("Yesterday"),
@@ -328,7 +334,7 @@ mod tests {
     /// Arbitrary `now`; `ts` is moved N days back.
     fn ago(days: i64) -> String {
         const NOW: i64 = 1_800_000_000;
-        format_relative_from(NOW - days * 86_400, NOW)
+        format_relative_from(NOW - days * 86_400, NOW, 0)
     }
 
     #[test]
@@ -348,14 +354,27 @@ mod tests {
 
     #[test]
     fn unknown_timestamp_is_empty() {
-        assert_eq!(format_relative_from(0, 1_800_000_000), "");
-        assert_eq!(format_relative_from(-5, 1_800_000_000), "");
+        assert_eq!(format_relative_from(0, 1_800_000_000, 0), "");
+        assert_eq!(format_relative_from(-5, 1_800_000_000, 0), "");
+    }
+
+    #[test]
+    fn last_night_is_yesterday() {
+        // 02:09 the next day at UTC+1: under 24 hours, but another day.
+        let midnight = 1_800_057_600 - 3_600;
+        assert_eq!(
+            format_relative_from(midnight - 39 * 60, midnight + 129 * 60, 3_600),
+            "Yesterday"
+        );
     }
 
     #[test]
     fn future_timestamp_is_today() {
         // Future dates do not go negative.
-        assert_eq!(format_relative_from(1_900_000_000, 1_800_000_000), "Today");
+        assert_eq!(
+            format_relative_from(1_900_000_000, 1_800_000_000, 0),
+            "Today"
+        );
     }
 
     #[test]
