@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-11-18 01:24+0100\n"
+"POT-Creation-Date: 2026-11-18 22:36+0100\n"
 "PO-Revision-Date: 2026-10-05 12:00+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: French\n"
@@ -383,7 +383,7 @@ msgstr "ODRS n'accepte pas cette application."
 msgid "System settings need a NixOS configuration."
 msgstr "Les réglages système demandent une configuration NixOS."
 
-#: crates/gui/src/app.rs:129 crates/gui/src/app.rs:601
+#: crates/gui/src/app.rs:129 crates/gui/src/app.rs:608
 #: crates/gui/src/views/preferences.rs:367
 #: crates/gui/src/views/preferences.rs:370
 msgid "Search"
@@ -426,7 +426,7 @@ msgstr "Nix App Center est encore jeune : signalez ce qui ne marche pas."
 msgid "_Apply"
 msgstr "_Appliquer"
 
-#: crates/gui/src/app.rs:157 crates/gui/src/app.rs:653
+#: crates/gui/src/app.rs:157 crates/gui/src/app.rs:660
 msgid "Your configuration changed: rebuild it to install or remove the apps."
 msgstr ""
 "Votre configuration a changé : reconstruisez-la pour installer ou retirer "
@@ -441,80 +441,84 @@ msgstr "Application de la configuration"
 msgid "Search Nix packages…"
 msgstr "Rechercher des paquets Nix…"
 
-#: crates/gui/src/app.rs:327 crates/gui/src/app.rs:610
+#: crates/gui/src/app.rs:327 crates/gui/src/app.rs:617
 msgid "Explore"
 msgstr "Explorer"
 
-#: crates/gui/src/app.rs:331 crates/gui/src/app.rs:611
+#: crates/gui/src/app.rs:331 crates/gui/src/app.rs:618
 #: crates/gui/src/components/app_list.rs:527
 msgid "Installed"
 msgstr "Installées"
 
-#: crates/gui/src/app.rs:334 crates/gui/src/app.rs:612
+#: crates/gui/src/app.rs:334 crates/gui/src/app.rs:619
 #: crates/gui/src/views/preferences.rs:344
 #: crates/gui/src/views/preferences.rs:347
 msgid "Updates"
 msgstr "Mises à jour"
 
-#: crates/gui/src/app.rs:337 crates/gui/src/app.rs:613
+#: crates/gui/src/app.rs:340 crates/gui/src/views/history.rs:223
+msgid "History"
+msgstr "Historique"
+
+#: crates/gui/src/app.rs:344 crates/gui/src/app.rs:620
 #: crates/gui/src/views/preferences.rs:356
 #: crates/gui/src/views/preferences.rs:359
 msgid "Storage"
 msgstr "Stockage"
 
-#: crates/gui/src/app.rs:552
+#: crates/gui/src/app.rs:559
 msgid "Updates Available"
 msgstr "Mises à jour disponibles"
 
-#: crates/gui/src/app.rs:554
+#: crates/gui/src/app.rs:561
 #, rust-format
 msgid "{} app can be updated."
 msgid_plural "{} apps can be updated."
 msgstr[0] "{} application peut être mise à jour."
 msgstr[1] "{} applications peuvent être mises à jour."
 
-#: crates/gui/src/app.rs:599 crates/gui/src/views/system_settings.rs:263
+#: crates/gui/src/app.rs:606 crates/gui/src/views/system_settings.rs:263
 msgid "General"
 msgstr "Général"
 
-#: crates/gui/src/app.rs:602 crates/gui/src/views/preferences.rs:15
+#: crates/gui/src/app.rs:609 crates/gui/src/views/preferences.rs:15
 msgid "Preferences"
 msgstr "Préférences"
 
-#: crates/gui/src/app.rs:603
+#: crates/gui/src/app.rs:610
 msgid "Keyboard Shortcuts"
 msgstr "Raccourcis clavier"
 
-#: crates/gui/src/app.rs:604
+#: crates/gui/src/app.rs:611
 msgid "Quit"
 msgstr "Quitter"
 
-#: crates/gui/src/app.rs:608
+#: crates/gui/src/app.rs:615
 msgid "Navigation"
 msgstr "Navigation"
 
-#: crates/gui/src/app.rs:614
+#: crates/gui/src/app.rs:621
 msgid "Go Back"
 msgstr "Revenir en arrière"
 
-#: crates/gui/src/app.rs:615
+#: crates/gui/src/app.rs:622
 msgid "Underlined letter of a button"
 msgstr "Lettre soulignée d'un bouton"
 
-#: crates/gui/src/app.rs:637
+#: crates/gui/src/app.rs:644
 msgid "Icon"
 msgstr "Icône"
 
-#: crates/gui/src/app.rs:644
+#: crates/gui/src/app.rs:651
 msgid "translator-credits"
 msgstr "SPTApyo"
 
-#: crates/gui/src/app.rs:659
+#: crates/gui/src/app.rs:666
 #, fuzzy, rust-format
 msgid "Adds: {}"
 msgstr "Ajouté : {}"
 
-#: crates/gui/src/app.rs:662
+#: crates/gui/src/app.rs:669
 #, fuzzy, rust-format
 msgid "Removes: {}"
 msgstr "Retiré : {}"
@@ -808,9 +812,9 @@ msgstr ""
 #: crates/gui/src/components/consent_dialog.rs:40
 #: crates/gui/src/components/details/nix_editor.rs:126
 #: crates/gui/src/components/details/review_row.rs:113
-#: crates/gui/src/components/go_back.rs:51 crates/gui/src/views/detail.rs:1491
+#: crates/gui/src/components/go_back.rs:53 crates/gui/src/views/detail.rs:1491
 #: crates/gui/src/views/detail.rs:1663 crates/gui/src/views/storage.rs:642
-#: crates/gui/src/views/storage.rs:658 crates/gui/src/views/updates.rs:895
+#: crates/gui/src/views/storage.rs:658 crates/gui/src/views/updates.rs:788
 msgid "_Cancel"
 msgstr "_Annuler"
 
@@ -1067,12 +1071,12 @@ msgstr ""
 "mise à jour de sécurité tant que vous ne la libérez pas."
 
 #: crates/gui/src/components/details/infobox.rs:69
-#: crates/gui/src/views/updates.rs:813
+#: crates/gui/src/views/updates.rs:706
 msgid "_Release"
 msgstr "_Libérer"
 
 #: crates/gui/src/components/details/infobox.rs:71
-#: crates/gui/src/views/updates.rs:815
+#: crates/gui/src/views/updates.rs:708
 msgid "Let the app follow your configuration again."
 msgstr "Laisser l'application suivre à nouveau votre configuration."
 
@@ -1378,7 +1382,7 @@ msgid "Version {}"
 msgstr "Version {}"
 
 #: crates/gui/src/components/details/version_history_row.rs:52
-#: crates/gui/src/views/updates.rs:890
+#: crates/gui/src/views/updates.rs:783
 msgid "Release Notes"
 msgstr "Notes de version"
 
@@ -1394,7 +1398,7 @@ msgstr "Précédent"
 msgid "Next"
 msgstr "Suivant"
 
-#: crates/gui/src/components/go_back.rs:29
+#: crates/gui/src/components/go_back.rs:31
 msgid ""
 "Your system switches to this version, and the apps you added with Nix App "
 "Center go back to what they were then."
@@ -1402,7 +1406,7 @@ msgstr ""
 "Votre système passe à cette version, et les applications ajoutées avec Nix "
 "App Center reviennent à ce qu'elles étaient alors."
 
-#: crates/gui/src/components/go_back.rs:30
+#: crates/gui/src/components/go_back.rs:32
 msgid ""
 "Your system switches to this version. It was not made by Nix App Center, so "
 "your configuration stays as it is: the next apply brings the newer version "
@@ -1412,15 +1416,15 @@ msgstr ""
 "Center, donc votre configuration reste telle quelle : la prochaine "
 "application ramènera la version plus récente."
 
-#: crates/gui/src/components/go_back.rs:34
+#: crates/gui/src/components/go_back.rs:36
 msgid "This affects every user of this computer."
 msgstr "Cela concerne tous les utilisateurs de cet ordinateur."
 
-#: crates/gui/src/components/go_back.rs:37
+#: crates/gui/src/components/go_back.rs:39
 msgid "It uses another kernel: restart to finish."
 msgstr "Elle utilise un autre noyau : redémarrez pour terminer."
 
-#: crates/gui/src/components/go_back.rs:42
+#: crates/gui/src/components/go_back.rs:44
 #, rust-format
 msgid ""
 "You are running the {} specialisation: going back starts the default "
@@ -1429,30 +1433,30 @@ msgstr ""
 "Vous utilisez la spécialisation {} : revenir en arrière démarre la "
 "configuration par défaut de cette version."
 
-#: crates/gui/src/components/go_back.rs:48
+#: crates/gui/src/components/go_back.rs:50
 #, rust-format
 msgid "Go Back to {}?"
 msgstr "Revenir à {} ?"
 
-#: crates/gui/src/components/go_back.rs:52
+#: crates/gui/src/components/go_back.rs:54
 msgid "_Go Back"
 msgstr "_Revenir"
 
-#: crates/gui/src/components/go_back.rs:70
+#: crates/gui/src/components/go_back.rs:73
 msgid "This version no longer exists."
 msgstr "Cette version n'existe plus."
 
-#: crates/gui/src/components/go_back.rs:83
+#: crates/gui/src/components/go_back.rs:86
 #, rust-format
 msgid "Back to the version of {}."
 msgstr "Retour à la version de {}."
 
-#: crates/gui/src/components/go_back.rs:84
+#: crates/gui/src/components/go_back.rs:87
 #, rust-format
 msgid "Back to the version of {}. Your configuration is unchanged."
 msgstr "Retour à la version de {}. Votre configuration n'a pas changé."
 
-#: crates/gui/src/components/go_back.rs:94
+#: crates/gui/src/components/go_back.rs:97
 msgid "Going Back"
 msgstr "Retour en arrière"
 
@@ -2538,6 +2542,86 @@ msgstr "Copier"
 msgid "NixOS _Wiki"
 msgstr "_Wiki NixOS"
 
+#: crates/gui/src/views/history.rs:119
+msgid "added"
+msgstr "ajoutée"
+
+#: crates/gui/src/views/history.rs:124
+msgid "removed"
+msgstr "retirée"
+
+#: crates/gui/src/views/history.rs:132
+msgid "Linux kernel"
+msgstr "Noyau Linux"
+
+#: crates/gui/src/views/history.rs:143
+msgid "NixOS"
+msgstr "NixOS"
+
+#: crates/gui/src/views/history.rs:212
+msgid "You are here"
+msgstr "Vous êtes ici"
+
+#: crates/gui/src/views/history.rs:229
+msgid "_Logs"
+msgstr "_Journaux"
+
+#: crates/gui/src/views/history.rs:232
+msgid "The logs of the last applies, updates and other tasks"
+msgstr "Les journaux des dernières applications, mises à jour et autres tâches"
+
+#: crates/gui/src/views/history.rs:244 crates/gui/src/views/history.rs:312
+msgid ""
+"Each apply keeps the version before it. Go back to one if something broke; "
+"cleaning old generations in Storage removes them from here."
+msgstr ""
+"Chaque application garde la version d'avant. Revenez à l'une d'elles si "
+"quelque chose ne va plus ; nettoyer les anciennes générations dans Stockage "
+"les retire d'ici."
+
+#: crates/gui/src/views/history.rs:311
+msgid "No History Yet"
+msgstr "Pas encore d'historique"
+
+#: crates/gui/src/views/history.rs:372
+msgid "Started at boot"
+msgstr "Démarrée au boot"
+
+#: crates/gui/src/views/history.rs:393 crates/gui/src/views/history.rs:513
+msgid "Applied outside Nix App Center"
+msgstr "Appliquée hors de Nix App Center"
+
+#: crates/gui/src/views/history.rs:394 crates/gui/src/views/history.rs:517
+msgid "Same apps, updated or reconfigured"
+msgstr "Mêmes applications, mises à jour ou reconfigurées"
+
+#: crates/gui/src/views/history.rs:395
+msgid "Applied with Nix App Center"
+msgstr "Appliquée avec Nix App Center"
+
+#: crates/gui/src/views/history.rs:479
+#, rust-format
+msgid "Generation {}"
+msgstr "Génération {}"
+
+#: crates/gui/src/views/history.rs:498
+msgid "Running now"
+msgstr "En cours d'utilisation"
+
+#: crates/gui/src/views/history.rs:502
+msgid "Switching to it changes"
+msgstr "Y revenir change"
+
+#: crates/gui/src/views/history.rs:524
+#, rust-format
+msgid "_Switch to {}"
+msgstr "_Revenir à la {}"
+
+#: crates/gui/src/views/history.rs:536
+#, rust-format
+msgid "Nothing is deleted: you can come back to {} the same way."
+msgstr "Rien n'est supprimé : vous pouvez revenir à la {} de la même façon."
+
 #: crates/gui/src/views/home.rs:24
 msgid "Create"
 msgstr "Créer"
@@ -2794,7 +2878,7 @@ msgstr "Chercher aussi leurs paquets"
 msgid "The list could not be read."
 msgstr "La liste n'a pas pu être lue."
 
-#: crates/gui/src/views/preferences.rs:275 crates/gui/src/views/updates.rs:604
+#: crates/gui/src/views/preferences.rs:275 crates/gui/src/views/updates.rs:584
 msgid "Other Sources"
 msgstr "Autres sources"
 
@@ -3391,11 +3475,11 @@ msgstr "Extensions"
 msgid "Applying System Settings"
 msgstr "Application des réglages système"
 
-#: crates/gui/src/views/updates.rs:194 crates/gui/src/views/updates.rs:215
+#: crates/gui/src/views/updates.rs:190 crates/gui/src/views/updates.rs:211
 msgid "Updating"
 msgstr "Mise à jour"
 
-#: crates/gui/src/views/updates.rs:231
+#: crates/gui/src/views/updates.rs:227
 msgid ""
 "Nix App Center cannot change the release of this configuration. Switch it in "
 "your flake.nix or channel."
@@ -3403,57 +3487,57 @@ msgstr ""
 "Nix App Center ne peut pas changer la version de cette configuration. "
 "Changez-la dans votre flake.nix ou votre canal."
 
-#: crates/gui/src/views/updates.rs:255
+#: crates/gui/src/views/updates.rs:251
 #, rust-format
 msgid "Switching to NixOS {}"
 msgstr "Passage à NixOS {}"
 
-#: crates/gui/src/views/updates.rs:266
+#: crates/gui/src/views/updates.rs:262
 #, rust-format
 msgid "Your configuration now follows NixOS {}."
 msgstr "Votre configuration suit maintenant NixOS {}."
 
-#: crates/gui/src/views/updates.rs:278
+#: crates/gui/src/views/updates.rs:274
 msgid "flake.nix and flake.lock are back as they were."
 msgstr "flake.nix et flake.lock sont revenus à leur état d'avant."
 
-#: crates/gui/src/views/updates.rs:289
+#: crates/gui/src/views/updates.rs:285
 msgid "Released. Update or apply your configuration to move it forward."
 msgstr ""
 "Libérée. Mettez à jour ou appliquez votre configuration pour la faire "
 "avancer."
 
-#: crates/gui/src/views/updates.rs:399
+#: crates/gui/src/views/updates.rs:384
 #, rust-format
 msgid "Revision {rev}, {age}"
 msgstr "Révision {rev}, {age}"
 
-#: crates/gui/src/views/updates.rs:402
+#: crates/gui/src/views/updates.rs:387
 #, rust-format
 msgid "Revision {rev}"
 msgstr "Révision {rev}"
 
-#: crates/gui/src/views/updates.rs:403
+#: crates/gui/src/views/updates.rs:388
 msgid "Revision unknown"
 msgstr "Révision inconnue"
 
-#: crates/gui/src/views/updates.rs:431
+#: crates/gui/src/views/updates.rs:411
 msgid "Checking for updates…"
 msgstr "Recherche de mises à jour…"
 
-#: crates/gui/src/views/updates.rs:452
+#: crates/gui/src/views/updates.rs:432
 msgid ""
 "Nix App Center cannot tell which nixpkgs branch your configuration follows."
 msgstr ""
 "Nix App Center ne sait pas quelle branche de nixpkgs suit votre "
 "configuration."
 
-#: crates/gui/src/views/updates.rs:454
+#: crates/gui/src/views/updates.rs:434
 msgid "Nix App Center could not reach nixpkgs to check for updates."
 msgstr ""
 "Nix App Center n'a pas pu joindre nixpkgs pour chercher des mises à jour."
 
-#: crates/gui/src/views/updates.rs:481
+#: crates/gui/src/views/updates.rs:461
 msgid ""
 "Apps update together: they all come from the same nixpkgs revision. To keep "
 "one app as it is, hold its version from its page."
@@ -3462,50 +3546,50 @@ msgstr ""
 "même révision de nixpkgs. Pour garder une application telle quelle, gardez "
 "sa version depuis sa page."
 
-#: crates/gui/src/views/updates.rs:489
+#: crates/gui/src/views/updates.rs:469
 #, rust-format
 msgid "nixpkgs {}"
 msgstr "nixpkgs {}"
 
-#: crates/gui/src/views/updates.rs:493
+#: crates/gui/src/views/updates.rs:473
 msgid "Apps in your user profile, updated with nix profile"
 msgstr ""
 "Applications de votre profil utilisateur, mises à jour avec nix profile"
 
-#: crates/gui/src/views/updates.rs:495 crates/gui/src/views/updates.rs:531
+#: crates/gui/src/views/updates.rs:475 crates/gui/src/views/updates.rs:511
 #, rust-format
 msgid "Installed: {}"
 msgstr "Installée : {}"
 
-#: crates/gui/src/views/updates.rs:503 crates/gui/src/views/updates.rs:551
+#: crates/gui/src/views/updates.rs:483 crates/gui/src/views/updates.rs:531
 msgid "Check Again"
 msgstr "Vérifier à nouveau"
 
-#: crates/gui/src/views/updates.rs:521
+#: crates/gui/src/views/updates.rs:501
 #, rust-format
 msgid "{} app update"
 msgid_plural "{} app updates"
 msgstr[0] "{} mise à jour d'application"
 msgstr[1] "{} mises à jour d'applications"
 
-#: crates/gui/src/views/updates.rs:523
+#: crates/gui/src/views/updates.rs:503
 msgid "New nixpkgs revision"
 msgstr "Nouvelle révision de nixpkgs"
 
-#: crates/gui/src/views/updates.rs:527
+#: crates/gui/src/views/updates.rs:507
 #, rust-format
 msgid "Available: {}"
 msgstr "Disponible : {}"
 
-#: crates/gui/src/views/updates.rs:562 crates/gui/src/views/updates.rs:667
+#: crates/gui/src/views/updates.rs:542 crates/gui/src/views/updates.rs:647
 msgid "_Update"
 msgstr "_Mettre à jour"
 
-#: crates/gui/src/views/updates.rs:619
+#: crates/gui/src/views/updates.rs:599
 msgid "Update _All"
 msgstr "Tout _mettre à jour"
 
-#: crates/gui/src/views/updates.rs:630
+#: crates/gui/src/views/updates.rs:610
 msgid ""
 "The flakes your configuration uses besides nixpkgs: modules, themes, apps "
 "from other sources."
@@ -3513,12 +3597,12 @@ msgstr ""
 "Les flakes que votre configuration utilise en plus de nixpkgs : modules, "
 "thèmes, applications d'autres sources."
 
-#: crates/gui/src/views/updates.rs:632
+#: crates/gui/src/views/updates.rs:612
 #, fuzzy, rust-format
 msgid "{n} of the {total} flakes of your configuration have a newer version."
 msgstr "Laisser l'application suivre à nouveau votre configuration."
 
-#: crates/gui/src/views/updates.rs:638
+#: crates/gui/src/views/updates.rs:618
 #, rust-format
 msgid ""
 "Home Manager follows {hm} while nixpkgs follows {nixpkgs}: Home Manager may "
@@ -3528,92 +3612,37 @@ msgstr ""
 "afficher des avertissements ou casser. Changez sa branche dans votre "
 "flake.nix."
 
-#: crates/gui/src/views/updates.rs:654
+#: crates/gui/src/views/updates.rs:634
 msgid "Could not check"
 msgstr "Vérification impossible"
 
-#: crates/gui/src/views/updates.rs:656
+#: crates/gui/src/views/updates.rs:636
 #, rust-format
 msgid "Up to date, from {}"
 msgstr "À jour, du {}"
 
-#: crates/gui/src/views/updates.rs:658
+#: crates/gui/src/views/updates.rs:638
 #, rust-format
 msgid "New version from {new}, yours is from {old}"
 msgstr "Nouvelle version du {new}, la vôtre date du {old}"
 
-#: crates/gui/src/views/updates.rs:689
+#: crates/gui/src/views/updates.rs:669
 #, fuzzy, rust-format
 msgid "{} source up to date"
 msgid_plural "{} sources up to date"
 msgstr[0] "{} mise à jour d'application"
 msgstr[1] "{} mises à jour d'applications"
 
-#: crates/gui/src/views/updates.rs:719
-msgid "Current"
-msgstr "Actuelle"
-
-#: crates/gui/src/views/updates.rs:723
-msgid "Started at boot"
-msgstr "Démarrée au boot"
-
-#: crates/gui/src/views/updates.rs:725
-msgid "Go _Back"
-msgstr "_Revenir"
-
-#: crates/gui/src/views/updates.rs:738
-msgid "History"
-msgstr "Historique"
-
-#: crates/gui/src/views/updates.rs:745
-msgid "_Logs"
-msgstr "_Journaux"
-
-#: crates/gui/src/views/updates.rs:748
-msgid "The logs of the last applies, updates and other tasks"
-msgstr "Les journaux des dernières applications, mises à jour et autres tâches"
-
-#: crates/gui/src/views/updates.rs:755
-msgid ""
-"Each apply keeps the version before it. Go back to one if something broke; "
-"cleaning old generations in Storage removes them from here."
-msgstr ""
-"Chaque application garde la version d'avant. Revenez à l'une d'elles si "
-"quelque chose ne va plus ; nettoyer les anciennes générations dans Stockage "
-"les retire d'ici."
-
-#: crates/gui/src/views/updates.rs:771
-#, rust-format
-msgid "Added {}"
-msgstr "Ajouté : {}"
-
-#: crates/gui/src/views/updates.rs:774
-#, rust-format
-msgid "Removed {}"
-msgstr "Retiré : {}"
-
-#: crates/gui/src/views/updates.rs:777
-msgid "Same apps, updated or reconfigured"
-msgstr "Mêmes applications, mises à jour ou reconfigurées"
-
-#: crates/gui/src/views/updates.rs:780
-msgid "Applied with Nix App Center"
-msgstr "Appliquée avec Nix App Center"
-
-#: crates/gui/src/views/updates.rs:781
-msgid "Applied outside Nix App Center"
-msgstr "Appliquée hors de Nix App Center"
-
-#: crates/gui/src/views/updates.rs:799
+#: crates/gui/src/views/updates.rs:692
 #, rust-format
 msgid "Held {age}, gets no security updates"
 msgstr "Gardée {age}, sans mises à jour de sécurité"
 
-#: crates/gui/src/views/updates.rs:827
+#: crates/gui/src/views/updates.rs:720
 msgid "Held Apps"
 msgstr "Applications gardées"
 
-#: crates/gui/src/views/updates.rs:834
+#: crates/gui/src/views/updates.rs:727
 #, rust-format
 msgid ""
 "nixpkgs comes from the “{}” input of your configuration. Update that flake, "
@@ -3622,21 +3651,21 @@ msgstr ""
 "nixpkgs vient de l'entrée « {} » de votre configuration. Mettez ce flake à "
 "jour, puis appliquez."
 
-#: crates/gui/src/views/updates.rs:837
+#: crates/gui/src/views/updates.rs:730
 msgid "Nix App Center cannot update this configuration by itself."
 msgstr "Nix App Center ne peut pas mettre à jour cette configuration lui-même."
 
-#: crates/gui/src/views/updates.rs:844
+#: crates/gui/src/views/updates.rs:737
 #, rust-format
 msgid "NixOS {0} is available."
 msgstr "NixOS {0} est disponible."
 
-#: crates/gui/src/views/updates.rs:845
+#: crates/gui/src/views/updates.rs:738
 #, rust-format
 msgid "_Switch to NixOS {0}…"
 msgstr "_Passer à NixOS {0}…"
 
-#: crates/gui/src/views/updates.rs:863
+#: crates/gui/src/views/updates.rs:756
 #, rust-format
 msgid ""
 "Nix App Center changes these lines of {file}, a backup next to it first, "
@@ -3647,7 +3676,7 @@ msgstr ""
 "d'abord, puis met le flake à jour et applique. En cas d'échec ou "
 "d'annulation, flake.nix et flake.lock reviennent à leur état d'avant."
 
-#: crates/gui/src/views/updates.rs:865
+#: crates/gui/src/views/updates.rs:758
 msgid ""
 "Nix App Center points the nixos channel to the new release, then upgrades "
 "and applies. If you added Home Manager as a channel, switch it too."
@@ -3656,12 +3685,12 @@ msgstr ""
 "met à niveau et applique. Si vous avez ajouté Home Manager comme canal, "
 "changez-le aussi."
 
-#: crates/gui/src/views/updates.rs:868
+#: crates/gui/src/views/updates.rs:761
 #, rust-format
 msgid "Switch to NixOS {}?"
 msgstr "Passer à NixOS {} ?"
 
-#: crates/gui/src/views/updates.rs:886
+#: crates/gui/src/views/updates.rs:779
 msgid ""
 "system.stateVersion stays as it is: it is not the release you run, never "
 "change it to upgrade. Read the release notes first: some options change or "
@@ -3671,10 +3700,10 @@ msgstr ""
 "utilisez, ne le changez jamais pour mettre à niveau. Lisez d'abord les notes "
 "de version : certaines options changent ou disparaissent."
 
-#: crates/gui/src/views/updates.rs:896
+#: crates/gui/src/views/updates.rs:789
 msgid "_Switch"
 msgstr "_Basculer"
 
-#: crates/gui/src/views/updates.rs:916
+#: crates/gui/src/views/updates.rs:809
 msgid "Everything is up to date"
 msgstr "Tout est à jour"
