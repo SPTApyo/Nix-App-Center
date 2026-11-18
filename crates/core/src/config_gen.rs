@@ -38,6 +38,44 @@ impl HomeShape {
     }
 }
 
+/// What Nix App Center writes for `pkg`, as (file name, list): its entry
+/// when kept, else the one keeping it would add. `None` for an app with its
+/// own Nix blocks, or without a configuration to write to.
+pub fn written_line(pkg: &crate::Package) -> Option<(String, String)> {
+    let layout = detect();
+    let entry = crate::load_manifest()
+        .entry(&pkg.attr)
+        .cloned()
+        .unwrap_or_else(|| KeptEntry {
+            system_wide: crate::settings::load_settings().install_for_everyone
+                && layout.system.is_some(),
+            ..KeptEntry::simple(pkg.clone())
+        });
+    if entry.is_promoted() {
+        return None;
+    }
+    let (target, option) = if entry.system_wide {
+        (
+            layout.system.as_ref()?,
+            "environment.systemPackages".to_string(),
+        )
+    } else {
+        (
+            layout.home.as_ref()?,
+            HomeShape::of(&layout).packages_option(),
+        )
+    };
+    let file = target
+        .nix_app_center_file
+        .file_name()?
+        .to_string_lossy()
+        .into_owned();
+    Some((
+        file,
+        format!("{option} = with pkgs; [ {} ];", package_expr(&entry)?),
+    ))
+}
+
 /// The block equivalent to a plain entry, to start editing from.
 pub fn default_home_block(layout: &Layout, attr: &str) -> String {
     default_block(&HomeShape::of(layout), attr)

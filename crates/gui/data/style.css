@@ -546,3 +546,5 @@ list.history-tree > row.history-row.ahead { opacity: 0.6; }
 .history-here-label { color: @success_color; font-weight: 800; font-size: smaller; }
 .history-detail { padding: 20px; }
 .config-panel { padding: 18px; }
+.version-rail, .written-card { padding: 14px 16px; margin-top: 12px; }
+.version-rail button.flat { padding: 4px; }

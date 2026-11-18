@@ -2267,6 +2267,31 @@ impl DetailModel {
             },
             self.toast_overlay.clone().upcast(),
         );
+        let pick = (self.can_hold() && !self.holding).then(|| {
+            let s = sender.input_sender().clone();
+            std::rc::Rc::new(move |c: nix_app_center_core::VersionChoice| {
+                let _ = s.send(DetailMsg::HoldAt(c));
+            }) as std::rc::Rc<dyn Fn(nix_app_center_core::VersionChoice)>
+        });
+        if let Some(rail) = version_rail(
+            self.nix_versions.as_deref().unwrap_or_default(),
+            self.installed.as_ref().map(|a| a.version.as_str()),
+            self.pin.as_ref().map(|p| p.rev.as_str()),
+            meta.version.as_deref(),
+            pick,
+        ) {
+            self.version_box.prepend(&rail);
+            self.version_box.set_visible(true);
+        }
+        // Only for what Nix App Center writes or would write.
+        let ours = self.kept || self.installed.is_none();
+        if let Some((file, line)) = ours
+            .then(|| nix_app_center_core::written_line(&self.package))
+            .flatten()
+        {
+            self.version_box.append(&written_card(&file, &line));
+            self.version_box.set_visible(true);
+        }
     }
 
     fn rebuild_problems(&self, meta: &AppMeta, sender: &ComponentSender<Self>) {
@@ -2658,6 +2683,135 @@ struct VersionActions {
     choose: Option<Box<dyn Fn()>>,
     /// A newer version in unstable, and installing it.
     unstable: Option<(String, Box<dyn Fn()>)>,
+}
+
+/// The last versions nixpkgs shipped, oldest to newest, as stops on a
+/// line: filled when prebuilt, the running, held and channel ones named.
+/// Picking one holds the app there.
+fn version_rail(
+    history: &[nix_app_center_core::VersionChoice],
+    running: Option<&str>,
+    held_rev: Option<&str>,
+    channel: Option<&str>,
+    pick: Option<std::rc::Rc<dyn Fn(nix_app_center_core::VersionChoice)>>,
+) -> Option<gtk::Box> {
+    const SHOWN: usize = 6;
+    let mut stops: Vec<&nix_app_center_core::VersionChoice> = history.iter().take(SHOWN).collect();
+    if stops.len() < 2 {
+        return None;
+    }
+    stops.reverse();
+    let card = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    card.add_css_class("card");
+    card.add_css_class("version-rail");
+    let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let title = gtk::Label::new(Some(&t("Every Version Nixpkgs Shipped")));
+    title.add_css_class("heading");
+    title.set_xalign(0.0);
+    title.set_hexpand(true);
+    head.append(&title);
+    head.append(&crate::util::dim_label(&t(
+        "Filled: ready to download. Hollow: builds on your machine.",
+    )));
+    card.append(&head);
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    row.set_homogeneous(true);
+    let last = stops.len() - 1;
+    for (i, choice) in stops.into_iter().enumerate() {
+        let stop = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        let version = gtk::Label::new(Some(&choice.version));
+        version.add_css_class("heading");
+        version.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        stop.append(&version);
+        stop.append(&crate::util::dim_label(&choice.date));
+        let dot = gtk::DrawingArea::new();
+        dot.set_content_height(22);
+        let (cached, mine) = (choice.cached, running == Some(choice.version.as_str()));
+        dot.set_draw_func(move |area, cr, w, h| {
+            let (w, h) = (f64::from(w), f64::from(h));
+            let fg = area.color();
+            cr.set_source_rgba(
+                f64::from(fg.red()),
+                f64::from(fg.green()),
+                f64::from(fg.blue()),
+                0.2,
+            );
+            cr.set_line_width(2.0);
+            cr.move_to(if i == 0 { w / 2.0 } else { 0.0 }, h / 2.0);
+            cr.line_to(if i == last { w / 2.0 } else { w }, h / 2.0);
+            let _ = cr.stroke();
+            let r = if mine { 9.0 } else { 6.0 };
+            cr.arc(w / 2.0, h / 2.0, r, 0.0, std::f64::consts::TAU);
+            if mine {
+                cr.set_source_rgb(0.18, 0.62, 0.42);
+            } else {
+                cr.set_source_rgb(0.32, 0.47, 0.76);
+            }
+            cr.set_line_width(3.0);
+            let _ = cr.stroke_preserve();
+            if cached && !mine {
+                let _ = cr.fill();
+            } else {
+                cr.set_source_rgb(1.0, 1.0, 1.0);
+                let _ = cr.fill();
+            }
+        });
+        stop.append(&dot);
+        let tag = if held_rev == Some(choice.rev.as_str()) {
+            Some((t("Held"), "warning"))
+        } else if mine {
+            Some((t("You run this"), "success"))
+        } else if channel == Some(choice.version.as_str()) {
+            Some((t("In your channel"), "accent"))
+        } else {
+            None
+        };
+        if let Some((text, tone)) = tag {
+            let l = gtk::Label::new(Some(&text));
+            l.add_css_class("caption-heading");
+            l.add_css_class(tone);
+            stop.append(&l);
+        }
+        match &pick {
+            Some(pick) => {
+                let button = gtk::Button::builder()
+                    .child(&stop)
+                    .css_classes(["flat"])
+                    .build();
+                button.set_tooltip_text(Some(
+                    &t("Hold the app at {}").replace("{}", &choice.version),
+                ));
+                let (pick, choice) = (pick.clone(), choice.clone());
+                button.connect_clicked(move |_| pick(choice.clone()));
+                row.append(&button);
+            }
+            None => row.append(&stop),
+        }
+    }
+    card.append(&row);
+    Some(card)
+}
+
+/// The list item Nix App Center writes for the app, and in which file.
+fn written_card(file: &str, line: &str) -> gtk::Box {
+    let card = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    card.add_css_class("card");
+    card.add_css_class("written-card");
+    let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let title = gtk::Label::new(Some(&t("What Nix App Center Writes")));
+    title.add_css_class("heading");
+    title.set_xalign(0.0);
+    title.set_hexpand(true);
+    head.append(&title);
+    head.append(&crate::util::dim_label(file));
+    card.append(&head);
+    let code = gtk::Label::new(Some(line));
+    code.add_css_class("monospace");
+    code.set_xalign(0.0);
+    code.set_wrap(true);
+    code.set_selectable(true);
+    card.append(&code);
+    card
 }
 
 /// The nixpkgs release (else the latest) and the full history button.

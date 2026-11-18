@@ -645,6 +645,20 @@ mod tests {
     }
 
     #[test]
+    fn the_written_line_matches_what_keeping_writes() {
+        let _g = crate::env_lock();
+        let base = sandbox("written");
+        let pkg = Package::from_attr("hello");
+        let (file, line) = crate::written_line(&pkg).unwrap();
+        assert_eq!(file, "nix-app-center-home.nix");
+        assert!(line.ends_with("= with pkgs; [ hello ];"), "{line}");
+        keep(&pkg).unwrap();
+        let home = std::fs::read_to_string(base.join(file)).unwrap();
+        assert!(home.contains("  hello\n"), "{home}");
+        cleanup();
+    }
+
+    #[test]
     fn old_flat_manifest_is_read_without_loss() {
         // Old format: bare packages.
         let _g = crate::env_lock();

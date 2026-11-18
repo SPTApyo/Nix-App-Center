@@ -61,10 +61,10 @@ pub use changes::{parse as parse_changes, Change, ChangeSet, Kind as ChangeKind}
 pub use config_attach::{
     commit as attach_commit, detach, is_attached, plan as attach_plan, AttachPlan,
 };
-pub use config_gen::default_home_block;
 pub use config_gen::{
     apply_argv, apply_config, run_reviewed, run_streaming, stop_running, ApplyOutcome,
 };
+pub use config_gen::{default_home_block, written_line};
 pub use config_layout::{
     detect as detect_layout, suggested_flakes, verify as verify_layout, Layout, LayoutKind,
     ScopeTarget, Verified,
