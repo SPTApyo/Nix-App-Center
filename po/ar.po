@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-11-18 22:36+0100\n"
+"POT-Creation-Date: 2026-11-18 22:55+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Arabic\n"
@@ -1813,15 +1813,15 @@ msgstr ""
 msgid "Failed: {}"
 msgstr "فشل: {}"
 
-#: crates/gui/src/util.rs:310
+#: crates/gui/src/util.rs:316
 msgid "Today"
 msgstr "اليوم"
 
-#: crates/gui/src/util.rs:311
+#: crates/gui/src/util.rs:317
 msgid "Yesterday"
 msgstr "أمس"
 
-#: crates/gui/src/util.rs:312
+#: crates/gui/src/util.rs:318
 #, rust-format
 msgid "{} day ago"
 msgid_plural "{} days ago"
@@ -1832,7 +1832,7 @@ msgstr[3] "منذ {} أيام"
 msgstr[4] "منذ {} يومًا"
 msgstr[5] "منذ {} يوم"
 
-#: crates/gui/src/util.rs:313
+#: crates/gui/src/util.rs:319
 #, rust-format
 msgid "{} week ago"
 msgid_plural "{} weeks ago"
@@ -1843,7 +1843,7 @@ msgstr[3] "منذ {} أسابيع"
 msgstr[4] "منذ {} أسبوعًا"
 msgstr[5] "منذ {} أسبوع"
 
-#: crates/gui/src/util.rs:314
+#: crates/gui/src/util.rs:320
 #, rust-format
 msgid "{} month ago"
 msgid_plural "{} months ago"
@@ -1854,7 +1854,7 @@ msgstr[3] "منذ {} أشهر"
 msgstr[4] "منذ {} شهرًا"
 msgstr[5] "منذ {} شهر"
 
-#: crates/gui/src/util.rs:315
+#: crates/gui/src/util.rs:321
 #, rust-format
 msgid "{} year ago"
 msgid_plural "{} years ago"
@@ -1865,27 +1865,27 @@ msgstr[3] "منذ {} سنوات"
 msgstr[4] "منذ {} سنة"
 msgstr[5] "منذ {} سنة"
 
-#: crates/gui/src/util.rs:591
+#: crates/gui/src/util.rs:610
 msgid "Installed on the system, for every user"
 msgstr "مثبَّت على النظام، لكل المستخدمين"
 
-#: crates/gui/src/util.rs:593
+#: crates/gui/src/util.rs:612
 msgid "Installed in your home"
 msgstr "مثبَّت في مجلدك المنزلي"
 
-#: crates/gui/src/util.rs:594
+#: crates/gui/src/util.rs:613
 msgid "Installed with Flatpak"
 msgstr "مثبَّت عبر Flatpak"
 
-#: crates/gui/src/util.rs:595
+#: crates/gui/src/util.rs:614
 msgid "Installed as an AppImage"
 msgstr "مثبَّت كـ AppImage"
 
-#: crates/gui/src/util.rs:601
+#: crates/gui/src/util.rs:620
 msgid "through a module, with what it sets up around the app"
 msgstr "عبر وحدة، مع ما تُعدّه حول التطبيق"
 
-#: crates/gui/src/util.rs:603
+#: crates/gui/src/util.rs:622
 msgid "as a package"
 msgstr "كحزمة"
 
