@@ -88,13 +88,13 @@ follows nixpkgs, with Flathub release notes only for versions nixpkgs ships.
 
 ### Going back
 
-The History tab lists the generations of the system, or of standalone Home
+The History page lists the generations of the system, or of standalone Home
 Manager when Nix App Center only writes a home, read straight from the
 profile links (/nix/var/nix/profiles/system-N-link). Each successful apply
 records, under the number of the generation it made, the manifest and the
 configuration's flake.lock ($XDG_DATA_HOME/nix-app-center/history), and the
 generation it was applied from: after going back to an older one, the next
-apply branches from it, and the tab draws that branch beside the line it
+apply branches from it, and the page draws that branch beside the line it
 left, lane by lane as a git graph does. A generation without that record
 follows the one before it. Each row shows what changed from its parent:
 apps added and removed, the kernel and the NixOS version, read from the
@@ -124,7 +124,7 @@ ends, then nothing else runs.
 
 A task started while another runs waits its turn; the header bar counts
 those waiting. Each task's log is saved with its outcome (the newest
-twenty, in $XDG_DATA_HOME/nix-app-center/logs), and the History tab
+twenty, in $XDG_DATA_HOME/nix-app-center/logs), and the History page
 opens them, so a failure can be read again later. Before an apply, less
 than 5 GB free on the store's disk shows a warning with a way to Storage:
 a fixed floor, since what a build needs is not known in advance. The
@@ -290,7 +290,7 @@ Cancel then runs nix-channel --rollback, so the channel is back where it
 was. When the user build hits a file only root reads, the step runs as root
 as before, without the review, and the log says so. A custom apply command
 runs as it is and the dialog says it cannot be shown first. A build that
-fails with No space left on device points to the Storage tab.
+fails with No space left on device points to the Storage page.
 
 ## What is installed
 
@@ -428,6 +428,26 @@ channels and a custom apply command run as before, without the review:
 building a channel system as the user could miss files only root reads, and
 an update moves the channel before anything is built. Preferences turns the
 review off.
+
+## The window
+
+The pages sit in a sidebar (an AdwOverlaySplitView), with the count of
+pending updates beside Updates and System Settings at the bottom. Explore
+has a second, end-side split view: Your Configuration shows the host name,
+the NixOS version and generation, what waits to be applied (from the
+recorded generation, as in the apply dialog) with Apply, and the last three
+generations with a way to History. It reads that state again every two
+seconds while it shows, and redraws only when it changed. Only one
+libadwaita breakpoint applies at a time: under 1100sp the configuration
+folds behind a header button, under 760sp the sidebar folds too.
+
+An app's page draws the last six versions of the devbox index on a line,
+oldest first: filled when cache.nixos.org has the build, the running one in
+green, the held one and the configuration's one named. Picking a version
+holds the app there, as the version dialog does. What Nix App Center Writes
+shows the list item config_gen writes for the app, its kept entry or the
+one keeping it would add, so the line shown is the line written; apps with
+their own blocks and apps another configuration installs have none.
 
 ## System settings
 
@@ -675,12 +695,12 @@ inputs that followed the old release are then updated and the configuration
 applied, with the usual review. If anything fails or the review is
 cancelled, flake.nix and flake.lock are written back. On channels the nixos
 channel moves before nixos-rebuild switch --upgrade; going back is the
-History tab then. system.stateVersion is never touched, and the dialog says
+History page then. system.stateVersion is never touched, and the dialog says
 why.
 
 ## Storage
 
-The Storage tab reads every store path once (nix path-info --all --json) and
+The Storage page reads every store path once (nix path-info --all --json) and
 the GC roots, then walks the reference graph in memory. Each path counts in
 the first category that reaches it, so the chart adds up to the store: the
 current system, user environments, running programs, old generations,
@@ -693,7 +713,7 @@ nix-collect-garbage --delete-old as root: root only reaches its own profiles
 and the system's, not the user's Home Manager and profile generations the
 figure counts, and the store is walked once.
 
-Why Is It Here?, in the Installed tab, asks nix-store --query --roots for its paths and groups the
+Why Is It Here?, in the Installed page, asks nix-store --query --roots for its paths and groups the
 roots: generations by number, the running system, the user profile, running
 programs. nix why-depends then shows the chain from /run/current-system.
 
@@ -718,6 +738,6 @@ read only, since two definitions would conflict.
 - Translations use gettext, driven by the system locale like GNOME Software.
   Core strings shown in the UI are marked with n_() and translated where
   they are displayed.
-- cargo run -p nix-app-center-gui --features dev-gallery adds a Gallery tab of
+- cargo run -p nix-app-center-gui --features dev-gallery adds a Gallery page of
   labeled scenarios opening the real views; it is absent from release
   builds.

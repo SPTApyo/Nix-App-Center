@@ -16,6 +16,13 @@ How to use Nix App Center. Short on purpose.
 The first time you add an app, Nix App Center asks to add one import line to
 your configuration. It shows the change before writing anything.
 
+The pages are in the sidebar on the left. Beside Explore, Your Configuration
+shows this machine, what waits to be applied with the Apply button, and the
+last generations; on a narrow window, the button at the top right opens it.
+An app's page shows every version nixpkgs shipped on a line, filled when it
+is ready to download: pick one to hold the app there. Below, What Nix App
+Center Writes shows the exact Nix line keeping the app adds.
+
 ## What is installed
 
 Installed apps show a pill: a green check, then where the app is (house:
@@ -29,7 +36,7 @@ To install an app you added another way, open it, then Installation Options…
 in its menu. The trash button next to the main button removes the app, whatever
 installed it.
 
-The Installed tab lists every app in one list, tagged with where it comes
+The Installed page lists every app in one list, tagged with where it comes
 from (Nix App Center, System, User), with a filter field. Tools holds the
 command-line packages you kept, Tried the apps you ran with Try.
 
@@ -46,7 +53,7 @@ vulnerabilities.
 
 ## Updates
 
-The Updates tab shows what can be updated. Update refreshes your
+The Updates page shows what can be updated. Update refreshes your
 configuration's nixpkgs, then applies.
 
 To stay on a version, open the app, then Choose a Version… under its
@@ -61,17 +68,17 @@ the caches in use and removes them.
 ## Going back
 
 Something broke after an apply? Undo is right in the apply dialog. Later,
-the History tab shows every earlier version as a tree, with the apps each
+the History page shows every earlier version as a tree, with the apps each
 one added or removed. Pick one to see what switching to it changes, then
 Switch: the apps you added with Nix App Center go back too, and nothing is
 deleted, so you can come back the same way.
 
 ## Storage
 
-The Storage tab shows what fills the Nix store. Free Up Space removes what
-nothing uses anymore. Why Is It Here?, in an app's menu in the Installed tab,
+The Storage page shows what fills the Nix store. Free Up Space removes what
+nothing uses anymore. Why Is It Here?, in an app's menu in the Installed page,
 says what keeps it in the store: old generations, the running system or a
-running program. The generations themselves are listed in the History tab. Clean Up Automatically,
+running program. The generations themselves are listed in the History page. Clean Up Automatically,
 in Preferences, deletes unused paths and generations older than 30 days every
 week.
 
