@@ -191,11 +191,13 @@ struct Page {
     list: gtk::ListBox,
     overlay: gtk::Overlay,
     marker: gtk::Box,
+    /// The marker's ring: its centre goes on the node.
+    ring: gtk::Box,
     detail: gtk::Box,
     logs: gtk::Button,
     points: Rc<RefCell<Vec<HistoryPoint>>>,
-    /// Each row's generation, lane and widget.
-    rows: Rc<RefCell<Vec<(u32, usize, gtk::ListBoxRow)>>>,
+    /// Each row's generation, lane and drawn piece of the tree.
+    rows: Rc<RefCell<Vec<(u32, usize, gtk::DrawingArea)>>>,
     /// The marker goes from the first generation to the second; the third
     /// is how far it is, from 0 to 1.
     slide: Rc<RefCell<(u32, u32, f64)>>,
@@ -214,6 +216,7 @@ pub fn page() -> gtk::Widget {
     let ring = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     ring.add_css_class("history-here");
     ring.set_size_request(RING, RING);
+    ring.set_valign(gtk::Align::Center);
     marker.append(&here);
     marker.append(&ring);
     let overlay = gtk::Overlay::new();
@@ -264,6 +267,7 @@ pub fn page() -> gtk::Widget {
         list,
         overlay,
         marker,
+        ring,
         detail,
         logs,
         points: Rc::default(),
@@ -329,9 +333,9 @@ impl Page {
         for (p, lane) in points.iter().zip(&lanes) {
             let parent = p.parent.and_then(|n| points.iter().find(|q| q.number == n));
             let ahead = !lineage.contains(&p.number);
-            let row = self.row(p, parent, lane.clone(), width, ahead, &apps);
+            let (row, rail) = self.row(p, parent, lane.clone(), width, ahead, &apps);
             self.list.append(&row);
-            self.rows.borrow_mut().push((p.number, lane.col, row));
+            self.rows.borrow_mut().push((p.number, lane.col, rail));
         }
         let at = current.unwrap_or(points[0].number);
         *self.slide.borrow_mut() = (at, at, 1.0);
@@ -354,7 +358,7 @@ impl Page {
         width: usize,
         ahead: bool,
         apps: &HashMap<String, PathBuf>,
-    ) -> gtk::ListBoxRow {
+    ) -> (gtk::ListBoxRow, gtk::DrawingArea) {
         let rail = gtk::DrawingArea::new();
         rail.set_content_width((lane_x(width) + 8.0) as i32);
         let booted = p.booted;
@@ -406,17 +410,17 @@ impl Page {
         if ahead {
             row.add_css_class("ahead");
         }
-        row
+        (row, rail)
     }
 
     /// Where the marker goes: between the nodes of its two generations.
     fn marker_rect(&self) -> Option<gtk::gdk::Rectangle> {
         let (from, to, done) = *self.slide.borrow();
+        // Measured from the drawn tree, whatever the rows' padding.
         let node = |n: u32| -> Option<(f64, f64)> {
             let rows = self.rows.borrow();
-            let (_, col, row) = rows.iter().find(|(m, ..)| *m == n)?;
-            let (_, y) = row.translate_coordinates(&self.overlay, 0.0, NODE_Y)?;
-            Some((lane_x(*col), y))
+            let (_, col, rail) = rows.iter().find(|(m, ..)| *m == n)?;
+            rail.translate_coordinates(&self.overlay, lane_x(*col), NODE_Y)
         };
         let (fx, fy) = node(from)?;
         let (tx, ty) = node(to)?;
@@ -424,8 +428,10 @@ impl Page {
         let y = fy + (ty - fy) * done;
         let (_, natural) = self.marker.preferred_size();
         let (w, h) = (natural.width(), natural.height());
+        // The ring ends the marker; its CSS border counts in its width.
+        let ring = self.ring.preferred_size().1.width();
         Some(gtk::gdk::Rectangle::new(
-            (x - f64::from(w) + f64::from(RING) / 2.0) as i32,
+            (x - f64::from(w) + f64::from(ring) / 2.0) as i32,
             (y - f64::from(h) / 2.0) as i32,
             w,
             h,
