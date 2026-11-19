@@ -8,7 +8,7 @@ use relm4::prelude::*;
 use crate::components::{AppList, AppListInput};
 use crate::i18n::t;
 use crate::util::AppItem;
-use crate::views::home::HomeOutput;
+use crate::views::home::{HomeMsg, HomeOutput};
 use crate::views::installed::InstalledMsg;
 use crate::views::storage::StorageMsg;
 use crate::views::updates::{UpdatesMsg, UpdatesOutput};
@@ -66,8 +66,8 @@ impl SimpleComponent for AppModel {
     view! {
         adw::ApplicationWindow {
             set_title: Some("Nix App Center"),
-            set_default_width: 960,
-            set_default_height: 680,
+            set_default_width: 1200,
+            set_default_height: 760,
         }
     }
 
@@ -431,7 +431,7 @@ impl SimpleComponent for AppModel {
         });
         // One breakpoint applies at a time: the narrow one folds both.
         let medium = adw::Breakpoint::new(
-            adw::BreakpointCondition::parse("max-width: 1100sp").expect("a valid condition"),
+            adw::BreakpointCondition::parse("max-width: 1060sp").expect("a valid condition"),
         );
         medium.add_setter(&explore, "collapsed", Some(&true.to_value()));
         root.add_breakpoint(medium);
@@ -483,6 +483,12 @@ impl SimpleComponent for AppModel {
             let su = updates.sender().clone();
             gtk::glib::timeout_add_seconds_local_once(30, move || {
                 let _ = su.send(UpdatesMsg::Background);
+            });
+        } else if settings.auto_check_updates && !metered {
+            // Checked already today: again, quietly, for Your Channel.
+            let su = updates.sender().clone();
+            gtk::glib::timeout_add_seconds_local_once(8, move || {
+                let _ = su.send(UpdatesMsg::Refresh);
             });
         }
 
@@ -595,6 +601,7 @@ impl SimpleComponent for AppModel {
             AppMsg::Home(HomeOutput::Category(cats, label)) => {
                 sender.input(AppMsg::OpenCategory(cats, label));
             }
+            AppMsg::Home(HomeOutput::Search(query)) => sender.input(AppMsg::Search(query)),
             AppMsg::Home(HomeOutput::Open(pkg)) => {
                 sender.input(AppMsg::OpenDetail(pkg));
             }
@@ -620,7 +627,12 @@ impl SimpleComponent for AppModel {
                 // A details page may have kept or removed an app.
                 self._installed.emit(InstalledMsg::Reload);
             }
-            AppMsg::Updates(UpdatesOutput::Pending { count, notify }) => {
+            AppMsg::Updates(UpdatesOutput::Pending {
+                count,
+                notify,
+                apps,
+            }) => {
+                self._home.emit(HomeMsg::Channel(apps));
                 self.updates_count.set_text(&count.to_string());
                 self.updates_count.set_visible(count > 0);
                 if notify {

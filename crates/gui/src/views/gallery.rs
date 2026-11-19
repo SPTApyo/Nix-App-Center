@@ -54,9 +54,11 @@ pub struct GalleryModel {
 #[derive(Debug)]
 pub enum GalleryMsg {
     /// A tile of the embedded home, for the parent.
-    HomeOpen(Package),
+    Open(Package),
     /// A category card of the embedded home, for the parent.
-    HomeCategory(&'static [&'static str], &'static str),
+    Category(&'static [&'static str], &'static str),
+    /// A search from the embedded home, for the parent.
+    Search(String),
 }
 
 #[derive(Debug)]
@@ -91,8 +93,9 @@ impl SimpleComponent for GalleryModel {
         let home = HomeModel::builder()
             .launch(())
             .forward(sender.input_sender(), |o| match o {
-                HomeOutput::Open(p) => GalleryMsg::HomeOpen(p),
-                HomeOutput::Category(c, l) => GalleryMsg::HomeCategory(c, l),
+                HomeOutput::Open(p) => GalleryMsg::Open(p),
+                HomeOutput::Category(c, l) => GalleryMsg::Category(c, l),
+                HomeOutput::Search(q) => GalleryMsg::Search(q),
             });
 
         let content = build_index(&sender, home.widget());
@@ -114,10 +117,13 @@ impl SimpleComponent for GalleryModel {
 
     fn update(&mut self, msg: Self::Input, sender: ComponentSender<Self>) {
         match msg {
-            GalleryMsg::HomeOpen(p) => {
+            GalleryMsg::Open(p) => {
                 let _ = sender.output(GalleryOutput::OpenDetail(p));
             }
-            GalleryMsg::HomeCategory(c, l) => {
+            GalleryMsg::Search(q) => {
+                let _ = sender.output(GalleryOutput::Search(q));
+            }
+            GalleryMsg::Category(c, l) => {
                 let _ = sender.output(GalleryOutput::Category(c, l));
             }
         }

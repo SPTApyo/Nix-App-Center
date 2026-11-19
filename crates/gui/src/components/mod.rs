@@ -10,6 +10,7 @@ pub mod consent_dialog;
 pub mod details;
 pub mod featured_carousel;
 pub mod go_back;
+pub mod home_top;
 pub mod install_options;
 pub mod nav_sidebar;
 pub mod option_dialog;

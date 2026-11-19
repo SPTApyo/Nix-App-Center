@@ -438,7 +438,7 @@ the NixOS version and generation, what waits to be applied (from the
 recorded generation, as in the apply dialog) with Apply, and the last three
 generations with a way to History. It reads that state again every two
 seconds while it shows, and redraws only when it changed. Only one
-libadwaita breakpoint applies at a time: under 1100sp the configuration
+libadwaita breakpoint applies at a time: under 1060sp the configuration
 folds behind a header button, under 760sp the sidebar folds too.
 
 An app's page draws the last six versions of the devbox index on a line,

@@ -71,12 +71,12 @@ fn lane_x(lane: usize) -> f64 {
 
 /// What a generation shows: an app or part of the system that changed.
 pub(crate) struct Card {
-    icon: Option<gtk::gio::Icon>,
-    icon_name: &'static str,
-    name: String,
-    detail: String,
+    pub(crate) icon: Option<gtk::gio::Icon>,
+    pub(crate) icon_name: &'static str,
+    pub(crate) name: String,
+    pub(crate) detail: String,
     /// CSS class of the detail: success, error or dim-label.
-    tone: &'static str,
+    pub(crate) tone: &'static str,
 }
 
 /// The installed apps, by lowercase name, with their desktop file.

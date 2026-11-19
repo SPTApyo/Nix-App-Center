@@ -1,5 +1,5 @@
-//! Home page: featured carousel, category cards, Editor's Choice, and
-//! New & Updated.
+//! Home page: search, apps to try and the user's channel on top, then the
+//! featured carousel, category cards, Editor's Choice, and New & Updated.
 
 use adw::prelude::*;
 use nix_app_center_core::Package;
@@ -61,6 +61,7 @@ const CATEGORIES: &[CategoryInfo] = &[
 type Items = Vec<(Package, Option<String>)>;
 
 pub struct HomeModel {
+    top: crate::components::home_top::HomeTop,
     carousel: Controller<FeaturedCarousel>,
     editor: FactoryVecDeque<AppTile>,
     recent: FactoryVecDeque<AppTile>,
@@ -75,12 +76,15 @@ pub enum HomeMsg {
     Open(Package),
     PopularLoaded(Items),
     RecentLoaded(Items),
+    /// What the last update check found for the user's apps.
+    Channel(Vec<nix_app_center_core::AppUpdate>),
 }
 
 #[derive(Debug)]
 pub enum HomeOutput {
     Category(&'static [&'static str], &'static str), // (slug union, label)
     Open(Package),
+    Search(String),
 }
 
 #[relm4::component(pub)]
@@ -110,6 +114,9 @@ impl SimpleComponent for HomeModel {
                     set_margin_end: 12,
                     set_valign: gtk::Align::Start,
                     set_spacing: 6,
+
+                    #[local_ref]
+                    top_widget -> gtk::Box {},
 
                     #[local_ref]
                     carousel_skeleton -> gtk::Box {
@@ -206,7 +213,22 @@ impl SimpleComponent for HomeModel {
             .launch(gtk::FlowBox::new())
             .forward(sender.input_sender(), HomeMsg::Open);
 
+        let top = crate::components::home_top::build(
+            {
+                let s = sender.output_sender().clone();
+                std::rc::Rc::new(move |q| {
+                    let _ = s.send(HomeOutput::Search(q));
+                })
+            },
+            {
+                let s = sender.output_sender().clone();
+                std::rc::Rc::new(move |p| {
+                    let _ = s.send(HomeOutput::Open(p));
+                })
+            },
+        );
         let model = HomeModel {
+            top,
             carousel,
             editor,
             recent,
@@ -215,6 +237,7 @@ impl SimpleComponent for HomeModel {
             editor_loaded: false,
             recent_loaded: false,
         };
+        let top_widget = &model.top.widget;
         let carousel_widget = model.carousel.widget();
         let editor_flow: &gtk::FlowBox = model.editor.widget();
         let recent_flow: &gtk::FlowBox = model.recent.widget();
@@ -270,7 +293,9 @@ impl SimpleComponent for HomeModel {
             HomeMsg::Open(pkg) => {
                 let _ = sender.output(HomeOutput::Open(pkg));
             }
+            HomeMsg::Channel(apps) => self.top.set_channel(&apps),
             HomeMsg::PopularLoaded(items) => {
+                self.top.suggest(&items);
                 // Six for the carousel, twelve for Editor's Choice.
                 let carousel_items: Vec<AppItem> = items
                     .iter()

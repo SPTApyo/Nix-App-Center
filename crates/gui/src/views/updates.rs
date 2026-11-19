@@ -46,7 +46,12 @@ impl Check {
 #[derive(Debug)]
 pub enum UpdatesOutput {
     /// Updates pending after a check; `notify` for background checks.
-    Pending { count: usize, notify: bool },
+    Pending {
+        count: usize,
+        notify: bool,
+        /// The user's apps the check found newer.
+        apps: Vec<AppUpdate>,
+    },
 }
 
 pub struct UpdatesModel {
@@ -171,6 +176,7 @@ impl SimpleComponent for UpdatesModel {
                 let _ = sender.output(UpdatesOutput::Pending {
                     count: c.pending(),
                     notify,
+                    apps: c.apps.clone(),
                 });
                 self.check = Some(*c);
                 self.rebuild(&sender);
