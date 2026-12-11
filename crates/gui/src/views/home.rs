@@ -117,6 +117,15 @@ impl SimpleComponent for HomeModel {
                     #[local_ref]
                     top_widget -> gtk::Box {},
 
+                    #[name(cat_grid)]
+                    gtk::Grid {
+                        set_margin_top: 6,
+                        set_margin_bottom: 21,
+                        set_row_spacing: 14,
+                        set_column_spacing: 14,
+                        set_column_homogeneous: true,
+                    },
+
                     #[local_ref]
                     carousel_skeleton -> gtk::Box {
                         #[watch]
@@ -128,19 +137,10 @@ impl SimpleComponent for HomeModel {
                         set_visible: model.editor_loaded,
                     },
 
-                    #[name(cat_grid)]
-                    gtk::Grid {
-                        set_margin_top: 21,
-                        set_margin_bottom: 6,
-                        set_row_spacing: 14,
-                        set_column_spacing: 14,
-                        set_column_homogeneous: true,
-                    },
-
                     gtk::Label {
                         #[watch]
                         set_visible: !model.editor_loaded || model.has_editor,
-                        set_label: &t("Editor's Choice"),
+                        set_label: &t("Popular Apps"),
                         set_xalign: 0.0,
                         set_margin_top: 21,
                         set_margin_bottom: 6,
@@ -286,8 +286,10 @@ impl SimpleComponent for HomeModel {
             }
             HomeMsg::Channel(apps) => self.top.set_channel(&apps),
             HomeMsg::PopularLoaded(items) => {
-                self.top.suggest(&items);
-                // Six for the carousel, twelve for Editor's Choice.
+                // The shelf takes what the carousel and Popular Apps skip.
+                self.top.suggest(items.get(18..).unwrap_or_default());
+                self.top.suggest(items.get(6..).unwrap_or_default());
+                // Six for the carousel, twelve for Popular Apps.
                 let carousel_items: Vec<AppItem> = items
                     .iter()
                     .take(6)

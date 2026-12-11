@@ -35,7 +35,7 @@ pub fn build(open: Rc<dyn Fn(Package)>) -> HomeTop {
     let shelf = gtk::FlowBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .homogeneous(true)
-        .min_children_per_line(1)
+        .min_children_per_line(SHELF as u32)
         .max_children_per_line(SHELF as u32)
         .column_spacing(12)
         .row_spacing(12)
@@ -111,7 +111,13 @@ impl HomeTop {
             if installed.contains(&pkg.attr.to_lowercase()) {
                 continue;
             }
-            let card = self.shelf_card(pkg, t("Runs without installing"), None);
+            let line = pkg
+                .description
+                .lines()
+                .next()
+                .unwrap_or_default()
+                .to_string();
+            let card = self.shelf_card(pkg, line, None);
             if let (Some(url), Some(image)) = (icon_url.clone(), first_image(&card)) {
                 let (tx, rx) = async_channel::bounded::<Vec<u8>>(1);
                 std::thread::spawn(move || {
@@ -144,47 +150,44 @@ impl HomeTop {
         while let Some(c) = self.channel.first_child() {
             self.channel.remove(&c);
         }
+        // Nothing moved: Updates says the rest.
+        self.channel.set_visible(!apps.is_empty());
+        if apps.is_empty() {
+            return;
+        }
         let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         head.append(&heading(&t("Your Channel")));
-        if !apps.is_empty() {
-            let update = gtk::Button::with_label(&crate::util::plural(
-                "Update {} app",
-                "Update {} apps",
-                apps.len() as i64,
-            ));
-            update.add_css_class("suggested-action");
-            update.add_css_class("pill");
-            update.set_action_name(Some("app.show-tab"));
-            update.set_action_target_value(Some(&"updates".to_variant()));
-            head.append(&update);
-        }
+        let update = gtk::Button::with_label(&crate::util::plural(
+            "Update {} app",
+            "Update {} apps",
+            apps.len() as i64,
+        ));
+        update.add_css_class("suggested-action");
+        update.add_css_class("pill");
+        update.set_action_name(Some("app.show-tab"));
+        update.set_action_target_value(Some(&"updates".to_variant()));
+        head.append(&update);
         self.channel.append(&head);
-        if apps.is_empty() {
-            self.channel
-                .append(&crate::util::dim_label(&t("Your apps are up to date.")));
-        } else {
-            let cards = gtk::FlowBox::builder()
-                .selection_mode(gtk::SelectionMode::None)
-                .max_children_per_line(4)
-                .column_spacing(8)
-                .row_spacing(8)
-                .build();
-            for u in apps {
-                let info = gtk::gio::DesktopAppInfo::from_filename(&u.app.desktop_file);
-                cards.append(&card_widget(&Card {
-                    icon: info.as_ref().and_then(gtk::gio::prelude::AppInfoExt::icon),
-                    icon_name: "application-x-executable-symbolic",
-                    name: info.map_or_else(
-                        || u.app.pname.clone(),
-                        |i| gtk::gio::prelude::AppInfoExt::name(&i).to_string(),
-                    ),
-                    detail: format!("{} → {}", u.app.version, u.new_version),
-                    tone: "dim-label",
-                }));
-            }
-            self.channel.append(&cards);
+        let cards = gtk::FlowBox::builder()
+            .selection_mode(gtk::SelectionMode::None)
+            .max_children_per_line(4)
+            .column_spacing(8)
+            .row_spacing(8)
+            .build();
+        for u in apps {
+            let info = gtk::gio::DesktopAppInfo::from_filename(&u.app.desktop_file);
+            cards.append(&card_widget(&Card {
+                icon: info.as_ref().and_then(gtk::gio::prelude::AppInfoExt::icon),
+                icon_name: "application-x-executable-symbolic",
+                name: info.map_or_else(
+                    || u.app.pname.clone(),
+                    |i| gtk::gio::prelude::AppInfoExt::name(&i).to_string(),
+                ),
+                detail: format!("{} → {}", u.app.version, u.new_version),
+                tone: "dim-label",
+            }));
         }
-        self.channel.set_visible(true);
+        self.channel.append(&cards);
     }
 }
 

@@ -35,7 +35,7 @@ impl SimpleComponent for FeaturedCarousel {
         gtk::Box {
             set_orientation: gtk::Orientation::Vertical,
             set_spacing: 12,
-            set_height_request: 318,
+            set_height_request: 220,
 
             gtk::Overlay {
                 set_vexpand: true,
