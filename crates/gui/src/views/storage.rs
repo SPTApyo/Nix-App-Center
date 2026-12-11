@@ -314,18 +314,19 @@ impl StorageModel {
                 .map_or(0, |x| x.1)
         };
         let list = util::boxed_list();
+        let unused = of(Category::Garbage) + of(Category::TriedApps);
         let garbage = adw::ActionRow::builder()
             .title(t("Empty Garbage"))
-            .subtitle(esc(&t("{} that nothing uses anymore. Safe to delete.")
-                .replace(
-                    "{}",
-                    &size(of(Category::Garbage) + of(Category::TriedApps)),
-                )))
+            .subtitle(esc(&if unused == 0 {
+                t("Nothing to delete right now.")
+            } else {
+                t("{} that nothing uses anymore. Safe to delete.").replace("{}", &size(unused))
+            }))
             .build();
         garbage.set_tooltip_text(Some(&t(
             "Runs the Nix garbage collector: deletes store paths nothing uses.",
         )));
-        garbage.add_suffix(&button(&t("_Clean"), false, {
+        let clean = button(&t("_Clean"), false, {
             let s = sender.input_sender().clone();
             move || {
                 let _ = s.send(StorageMsg::Clean(vec![vec![
@@ -333,7 +334,9 @@ impl StorageModel {
                     "--gc".into(),
                 ]]));
             }
-        }));
+        });
+        clean.set_visible(unused > 0);
+        garbage.add_suffix(&clean);
         list.append(&garbage);
 
         let old = adw::ActionRow::builder()
