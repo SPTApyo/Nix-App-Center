@@ -37,14 +37,6 @@ pub fn build(stack: &adw::ViewStack, pages: &[(&str, String, &str)]) -> Sidebar 
         row.set_widget_name(name);
         list.append(&row);
     }
-    list.connect_row_selected({
-        let stack = stack.clone();
-        move |_, row| {
-            if let Some(row) = row {
-                stack.set_visible_child_name(&row.widget_name());
-            }
-        }
-    });
     // Follow the stack when something else changes the page.
     let follow = {
         let list = list.clone();
@@ -61,6 +53,19 @@ pub fn build(stack: &adw::ViewStack, pages: &[(&str, String, &str)]) -> Sidebar 
             }
         }
     };
+    // Only a click or Enter changes the page: a resize may move the
+    // selection, which then goes back to the shown page.
+    list.connect_row_activated({
+        let stack = stack.clone();
+        move |_, row| stack.set_visible_child_name(&row.widget_name())
+    });
+    list.connect_row_selected({
+        let (stack, follow) = (stack.clone(), follow.clone());
+        move |_, _| {
+            let (stack, follow) = (stack.clone(), follow.clone());
+            gtk::glib::idle_add_local_once(move || follow(&stack));
+        }
+    });
     follow(stack);
     stack.connect_visible_child_notify(follow);
 
