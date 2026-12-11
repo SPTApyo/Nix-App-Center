@@ -111,16 +111,46 @@ pub(crate) fn app_card(
 /// the NixOS version.
 fn changes(from: &HistoryPoint, to: &HistoryPoint, apps: &HashMap<String, PathBuf>) -> Vec<Card> {
     let mut cards = Vec::new();
+    // Apps with a menu entry, read from both generations.
+    let diff = nix_app_center_core::apps_diff(&from.apps, &to.apps);
+    let entry = |a: &nix_app_center_core::ProfileApp, detail: String, tone| {
+        use gtk::gio::prelude::AppInfoExt;
+        let info = gtk::gio::DesktopAppInfo::from_filename(&a.desktop_file);
+        Card {
+            icon: info.as_ref().and_then(AppInfoExt::icon),
+            icon_name: "application-x-executable-symbolic",
+            name: info.map_or_else(|| a.pname.clone(), |i| i.name().to_string()),
+            detail,
+            tone,
+        }
+    };
+    cards.extend(diff.added.iter().map(|a| entry(a, t("added"), "success")));
+    cards.extend(diff.removed.iter().map(|a| entry(a, t("removed"), "error")));
+    cards.extend(
+        diff.updated
+            .iter()
+            .map(|(b, a)| entry(a, format!("{} → {}", b.version, a.version), "dim-label")),
+    );
+    // Then what Nix App Center kept without a menu entry: tools.
     if let (Some(before), Some(after)) = (&from.kept, &to.kept) {
+        let seen = |attr: &str| {
+            let name = attr.rsplit('.').next().unwrap_or(attr).to_lowercase();
+            from.apps
+                .iter()
+                .chain(&to.apps)
+                .any(|a| a.pname.to_lowercase() == name)
+        };
         let (added, removed) = nix_app_center_core::kept_diff(before, after);
         cards.extend(
             added
                 .iter()
+                .filter(|a| !seen(a))
                 .map(|a| app_card(a, t("added"), "success", apps)),
         );
         cards.extend(
             removed
                 .iter()
+                .filter(|a| !seen(a))
                 .map(|a| app_card(a, t("removed"), "error", apps)),
         );
     }
@@ -173,9 +203,11 @@ pub(crate) fn card_widget(card: &Card) -> gtk::Box {
     let text = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let name = gtk::Label::new(Some(&card.name));
     name.set_xalign(0.0);
+    name.set_ellipsize(gtk::pango::EllipsizeMode::End);
     name.add_css_class("heading");
     let detail = gtk::Label::new(Some(&card.detail));
     detail.set_xalign(0.0);
+    detail.set_ellipsize(gtk::pango::EllipsizeMode::End);
     detail.add_css_class("caption");
     detail.add_css_class(card.tone);
     text.append(&name);
@@ -223,12 +255,13 @@ pub fn page() -> gtk::Widget {
     overlay.set_child(Some(&list));
     overlay.add_overlay(&marker);
 
-    let heading = gtk::Label::new(Some(&t("History")));
-    heading.add_css_class("title-2");
-    heading.set_xalign(0.0);
-    heading.set_hexpand(true);
+    // The window title names the page already.
+    let intro = crate::util::dim_label(&t(
+        "Each apply keeps the version before it. Go back to one if something broke; cleaning old generations in Storage removes them from here.",
+    ));
+    intro.set_hexpand(true);
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    head.append(&heading);
+    head.append(&intro);
     let logs = gtk::Button::with_mnemonic(&t("_Logs"));
     logs.add_css_class("flat");
     logs.set_tooltip_text(Some(&t(
@@ -243,9 +276,6 @@ pub fn page() -> gtk::Widget {
     column.set_margin_start(24);
     column.set_margin_end(24);
     column.append(&head);
-    column.append(&crate::util::dim_label(&t(
-        "Each apply keeps the version before it. Go back to one if something broke; cleaning old generations in Storage removes them from here.",
-    )));
     column.append(&overlay);
     let scroller = gtk::ScrolledWindow::builder()
         .child(&column)
@@ -392,15 +422,10 @@ impl Page {
         if !shown.is_empty() {
             content.append(&cards);
         }
-        // Apps are only known for what Nix App Center applied.
-        let note = match (&p.kept, parent) {
-            (None, _) => Some(t("Applied outside Nix App Center")),
-            (Some(_), Some(_)) if shown.is_empty() => Some(t("Same apps, updated or reconfigured")),
-            (Some(_), None) => Some(t("Applied with Nix App Center")),
-            _ => None,
-        };
-        if let Some(note) = note {
-            content.append(&crate::util::dim_label(&note));
+        if parent.is_some() && shown.is_empty() {
+            content.append(&crate::util::dim_label(&t(
+                "Same apps, updated or reconfigured",
+            )));
         }
         let line = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         line.append(&rail);
@@ -514,11 +539,7 @@ impl Page {
         for card in &cards {
             self.detail.append(&card_widget(card));
         }
-        if p.kept.is_none() {
-            self.detail.append(&crate::util::dim_label(&t(
-                "Applied outside Nix App Center",
-            )));
-        } else if cards.is_empty() {
+        if cards.is_empty() {
             self.detail.append(&crate::util::dim_label(&t(
                 "Same apps, updated or reconfigured",
             )));

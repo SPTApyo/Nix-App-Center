@@ -530,7 +530,8 @@ button.choice:checked {
 
 /* History: the generations as a tree. */
 list.history-tree { background: none; }
-list.history-tree > row.history-row { border-radius: 12px; }
+list.history-tree > row.history-row { border-radius: 12px; padding-top: 0; padding-bottom: 0; }
+list.history-tree > row.history-row:selected { background-color: alpha(currentColor, .07); }
 list.history-tree > row.history-row.ahead { opacity: 0.6; }
 .history-card {
   padding: 6px 10px 6px 6px;
