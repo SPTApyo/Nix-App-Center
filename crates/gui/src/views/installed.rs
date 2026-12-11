@@ -429,7 +429,7 @@ impl InstalledModel {
                     &t("Applications"),
                     Some(&t("Every app on this computer, whoever installed it.")),
                     rows,
-                    &t("No app matches."),
+                    empty_state(true, "", ""),
                     None,
                 ));
             }
@@ -439,10 +439,11 @@ impl InstalledModel {
                     .filter(|i| wanted(&i.package.attr))
                     .collect();
                 let body: gtk::Widget = if tools.is_empty() {
-                    util::dim_label(&t(
-                        "No command-line tools kept yet. Open a package and choose “Add to Configuration”.",
-                    ))
-                    .upcast()
+                    empty_state(
+                        !query.is_empty(),
+                        "utilities-terminal-symbolic",
+                        &t("No command-line tools kept yet. Open a package and choose “Add to Configuration”."),
+                    )
                 } else {
                     self.tools_grid(&tools, data, sender).upcast()
                 };
@@ -612,7 +613,11 @@ impl InstalledModel {
                 "Removing a tried app deletes it from the store and keeps what other apps need.",
             )),
             rows,
-            &t("Nothing tried yet. Run a package from search and it will show up here."),
+            empty_state(
+                !self.query.is_empty(),
+                "media-playback-start-symbolic",
+                &t("Nothing tried yet. Run a package from search and it will show up here."),
+            ),
             gc,
         ));
     }
@@ -830,11 +835,11 @@ fn section(
     title: &str,
     subtitle: Option<&str>,
     rows: Vec<gtk::Widget>,
-    empty: &str,
+    empty: gtk::Widget,
     header_suffix: Option<gtk::Button>,
 ) -> gtk::Box {
     let sec = if rows.is_empty() {
-        util::section(title, subtitle, &util::dim_label(empty))
+        util::section(title, subtitle, &empty)
     } else {
         let list = util::boxed_list();
         for r in rows {
@@ -847,6 +852,25 @@ fn section(
         head.append(&b);
     }
     sec
+}
+
+/// What an empty list shows: a filter with no match, or how to fill it.
+fn empty_state(filtering: bool, icon: &str, text: &str) -> gtk::Widget {
+    if filtering {
+        return util::dim_label(&t("No app matches.")).upcast();
+    }
+    let search = gtk::Button::with_mnemonic(&t("_Search Packages"));
+    search.add_css_class("pill");
+    search.add_css_class("suggested-action");
+    search.set_halign(gtk::Align::Center);
+    search.set_action_name(Some("win.search"));
+    adw::StatusPage::builder()
+        .icon_name(icon)
+        .description(esc(text))
+        .child(&search)
+        .css_classes(["compact"])
+        .build()
+        .upcast()
 }
 
 /// The manifest, history and profiles, with icons. Blocking.
