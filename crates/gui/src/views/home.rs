@@ -84,7 +84,6 @@ pub enum HomeMsg {
 pub enum HomeOutput {
     Category(&'static [&'static str], &'static str), // (slug union, label)
     Open(Package),
-    Search(String),
 }
 
 #[relm4::component(pub)]
@@ -213,20 +212,12 @@ impl SimpleComponent for HomeModel {
             .launch(gtk::FlowBox::new())
             .forward(sender.input_sender(), HomeMsg::Open);
 
-        let top = crate::components::home_top::build(
-            {
-                let s = sender.output_sender().clone();
-                std::rc::Rc::new(move |q| {
-                    let _ = s.send(HomeOutput::Search(q));
-                })
-            },
-            {
-                let s = sender.output_sender().clone();
-                std::rc::Rc::new(move |p| {
-                    let _ = s.send(HomeOutput::Open(p));
-                })
-            },
-        );
+        let top = crate::components::home_top::build({
+            let s = sender.output_sender().clone();
+            std::rc::Rc::new(move |p| {
+                let _ = s.send(HomeOutput::Open(p));
+            })
+        });
         let model = HomeModel {
             top,
             carousel,

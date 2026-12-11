@@ -1,5 +1,5 @@
-//! The top of Explore: a search field with suggestions, apps to try
-//! without installing, and what moved in the user's channel.
+//! The top of Explore: apps to try without installing, and what moved
+//! in the user's channel.
 
 use std::rc::Rc;
 
@@ -19,16 +19,6 @@ pub struct HomeTop {
     open: Rc<dyn Fn(Package)>,
 }
 
-/// Suggestions under the search field: (label, query).
-fn chips() -> Vec<(String, &'static str)> {
-    vec![
-        (t("Web browsers"), "browser"),
-        (t("Video editing"), "video editor"),
-        (t("Games"), "game"),
-        (t("The rg command"), "rg"),
-    ]
-}
-
 fn heading(text: &str) -> gtk::Label {
     let l = gtk::Label::new(Some(text));
     l.add_css_class("title-4");
@@ -37,35 +27,9 @@ fn heading(text: &str) -> gtk::Label {
     l
 }
 
-pub fn build(search: Rc<dyn Fn(String)>, open: Rc<dyn Fn(Package)>) -> HomeTop {
+pub fn build(open: Rc<dyn Fn(Package)>) -> HomeTop {
     let widget = gtk::Box::new(gtk::Orientation::Vertical, 14);
     widget.set_margin_bottom(12);
-
-    let entry = gtk::SearchEntry::builder()
-        .placeholder_text(t("Search 120 000 packages, or a command like rg"))
-        .hexpand(true)
-        .build();
-    entry.add_css_class("home-search");
-    entry.connect_activate({
-        let search = search.clone();
-        move |e| {
-            let q = e.text().to_string();
-            if !q.trim().is_empty() {
-                search(q);
-            }
-        }
-    });
-    widget.append(&entry);
-    let chip_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    for (label, query) in chips() {
-        let chip = gtk::Button::with_label(&label);
-        chip.add_css_class("pill");
-        chip.add_css_class("home-chip");
-        let search = search.clone();
-        chip.connect_clicked(move |_| search(query.to_string()));
-        chip_row.append(&chip);
-    }
-    widget.append(&chip_row);
 
     widget.append(&heading(&t("Try Without Installing")));
     let shelf = gtk::FlowBox::builder()

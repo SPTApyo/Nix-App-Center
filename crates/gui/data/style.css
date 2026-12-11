@@ -463,13 +463,14 @@ button.app-tile { padding: 0; }
 	padding: 3px 10px 3px 3px;
 }
 
-.beta-badge {
+.nav-count {
 	font-size: smaller;
 	font-weight: bold;
-	color: mix(@orange_4, @window_fg_color, .3);
-	background-color: alpha(@orange_3, .2);
-	border-radius: 6px;
-	padding: 2px 8px;
+	color: @accent_fg_color;
+	background-color: @accent_bg_color;
+	border-radius: 999px;
+	min-width: 12px;
+	padding: 1px 6px;
 }
 
 .action-group > menubutton,
@@ -549,6 +550,4 @@ list.history-tree > row.history-row.ahead { opacity: 0.6; }
 .config-panel { padding: 18px; }
 .version-rail, .written-card { padding: 14px 16px; margin-top: 12px; }
 .version-rail button.flat { padding: 4px 0; margin: 0; border-radius: 0; }
-entry.home-search { min-height: 44px; font-size: 1.1em; border-radius: 12px; }
-button.home-chip { padding: 4px 12px; font-weight: normal; }
 button.shelf-card { padding: 10px 12px; }

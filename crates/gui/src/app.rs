@@ -34,7 +34,8 @@ pub struct AppModel {
     updates_count: gtk::Label,
     nav: adw::NavigationView, // "main" root + pushed pages
     search_entry: gtk::SearchEntry,
-    search_btn: gtk::ToggleButton,
+    /// The query whose results show; older answers are dropped.
+    query: String,
     details: Vec<Controller<DetailModel>>,
     categories: Vec<Controller<CategoryModel>>,
 }
@@ -42,9 +43,9 @@ pub struct AppModel {
 #[derive(Debug)]
 pub enum AppMsg {
     Search(String),
-    SearchDone(Vec<nix_app_center_core::SearchResult>),
+    SearchDone(String, Vec<nix_app_center_core::SearchResult>),
     LocateDone(String, Vec<Package>),
-    OptionsDone(Vec<nix_app_center_core::NixOption>),
+    OptionsDone(String, Vec<nix_app_center_core::NixOption>),
     FileTypesDone(String, Vec<Package>),
     Home(HomeOutput),
     OpenCategory(&'static [&'static str], &'static str),
@@ -67,7 +68,7 @@ impl SimpleComponent for AppModel {
         adw::ApplicationWindow {
             set_title: Some("Nix App Center"),
             set_default_width: 1200,
-            set_default_height: 760,
+            set_default_height: 720,
         }
     }
 
@@ -125,16 +126,9 @@ impl SimpleComponent for AppModel {
         let view_stack = adw::ViewStack::new();
         let header = adw::HeaderBar::new();
 
-        let search_btn = gtk::ToggleButton::builder()
-            .icon_name("system-search-symbolic")
-            .tooltip_text(t("Search"))
-            .build();
-        header.pack_start(&search_btn);
-
         let menu = gtk::gio::Menu::new();
         menu.append(Some(&t("_Welcome Tour")), Some("win.welcome"));
         menu.append(Some(&t("_Keyboard Shortcuts")), Some("win.shortcuts"));
-        menu.append(Some(&t("_System Settings")), Some("win.system-settings"));
         menu.append(Some(&t("_Preferences")), Some("win.preferences"));
         menu.append(Some(&t("_About Nix App Center")), Some("win.about"));
         let menu_btn = gtk::MenuButton::builder()
@@ -143,23 +137,20 @@ impl SimpleComponent for AppModel {
             .primary(true)
             .tooltip_text(t("Main Menu"))
             .build();
-        header.pack_end(&menu_btn);
-        let beta = gtk::Label::new(Some(&t("Beta")));
-        beta.add_css_class("beta-badge");
-        beta.set_valign(gtk::Align::Center);
-        beta.set_tooltip_text(Some(&t(
-            "Nix App Center is still young: report what goes wrong.",
-        )));
-        header.pack_end(&beta);
+        // Apply sits at the foot of the sidebar, on every page.
         let apply = gtk::Button::builder()
-            .label(t("_Apply"))
+            .label(t("_Apply Changes"))
             .use_underline(true)
             .tooltip_text(t(
                 "Your configuration changed: rebuild it to install or remove the apps.",
             ))
             .visible(nix_app_center_core::apply_pending())
+            .margin_start(12)
+            .margin_end(12)
+            .margin_bottom(12)
             .build();
         apply.add_css_class("suggested-action");
+        apply.add_css_class("pill");
         apply.connect_clicked(crate::components::apply_dialog::apply_now);
         crate::components::apply_dialog::guard(&apply);
         gtk::glib::timeout_add_seconds_local(2, {
@@ -174,8 +165,10 @@ impl SimpleComponent for AppModel {
                 gtk::glib::ControlFlow::Continue
             }
         });
-        header.pack_end(&apply);
-        header.pack_end(&crate::components::apply_dialog::indicator());
+        let progress = crate::components::apply_dialog::indicator();
+        progress.set_margin_start(6);
+        progress.set_margin_end(6);
+        progress.set_margin_bottom(6);
         let prefs = gtk::gio::SimpleAction::new("preferences", None);
         prefs.connect_activate({
             let win = root.clone();
@@ -239,28 +232,17 @@ impl SimpleComponent for AppModel {
         let page_title = adw::WindowTitle::new("", "");
         header.set_title_widget(Some(&page_title));
 
-        // Sized like GNOME Software's search bar.
+        // One search field, at the top of the sidebar on every page.
         let search_entry = gtk::SearchEntry::builder()
-            .placeholder_text(t("Search Nix packages…"))
-            .hexpand(true)
+            .placeholder_text(t("Search"))
+            .tooltip_text(t("Search apps, or a command like ffmpeg"))
+            .search_delay(250)
+            .margin_start(12)
+            .margin_end(12)
+            .margin_bottom(6)
             .build();
-        let entry_clamp = adw::Clamp::new();
-        entry_clamp.set_hexpand(true);
-        entry_clamp.set_maximum_size(500);
-        entry_clamp.set_tightening_threshold(500);
-        entry_clamp.set_child(Some(&search_entry));
-        let search_bar = gtk::SearchBar::new();
-        search_bar.set_child(Some(&entry_clamp));
-        search_bar.connect_entry(&search_entry);
         // Type-to-search from anywhere in the window.
-        search_bar.set_key_capture_widget(Some(&root));
-
-        let search = gtk::gio::SimpleAction::new("search", None);
-        search.connect_activate({
-            let btn = search_btn.clone();
-            move |_, _| btn.set_active(!btn.is_active())
-        });
-        root.add_action(&search);
+        search_entry.set_key_capture_widget(Some(&root));
         app.set_accels_for_action("win.search", &["<Control>f"]);
         let quit = gtk::gio::SimpleAction::new("quit", None);
         quit.connect_activate({
@@ -270,40 +252,19 @@ impl SimpleComponent for AppModel {
         root.add_action(&quit);
         app.set_accels_for_action("win.quit", &["<Control>q"]);
 
-        search_btn.connect_toggled({
-            let sb = search_bar.clone();
-            let se = search_entry.clone();
-            move |btn| {
-                let on = btn.is_active();
-                sb.set_search_mode(on);
-                if on {
-                    se.grab_focus();
-                }
-            }
-        });
-        search_bar.connect_notify_local(Some("search-mode-enabled"), {
-            let btn = search_btn.clone();
-            let sender = sender.clone();
-            move |bar, _| {
-                let on = bar.is_search_mode();
-                if btn.is_active() != on {
-                    btn.set_active(on);
-                }
-                if !on {
-                    sender.input(AppMsg::GoHome);
-                }
-            }
-        });
-        search_entry.connect_activate({
+        // Results follow the typing; an empty field goes home.
+        search_entry.connect_search_changed({
             let sender = sender.clone();
             move |e| {
-                let q = e.text().to_string();
-                if !q.trim().is_empty() {
+                let q = e.text().trim().to_string();
+                if q.is_empty() {
+                    sender.input(AppMsg::GoHome);
+                } else if q.chars().count() >= 2 {
                     sender.input(AppMsg::Search(q));
                 }
             }
         });
-        // Going home happens when the bar closes.
+        search_entry.connect_stop_search(|e| e.set_text(""));
 
         let stack = gtk::Stack::builder()
             .transition_type(gtk::StackTransitionType::Crossfade)
@@ -337,31 +298,22 @@ impl SimpleComponent for AppModel {
             let si = installed.sender().clone();
             let su = updates.sender().clone();
             let ss = storage.sender().clone();
-            let search_btn = search_btn.clone();
-            move |vs| {
-                let tab = vs.visible_child_name();
-                // Search results belong to Explore.
-                if tab.as_deref() != Some("explorer") {
-                    search_btn.set_active(false);
+            move |vs| match vs.visible_child_name().as_deref() {
+                Some("installed") => {
+                    let _ = si.send(InstalledMsg::Reload);
                 }
-                match tab.as_deref() {
-                    Some("installed") => {
-                        let _ = si.send(InstalledMsg::Reload);
-                    }
-                    Some("updates") => {
-                        let _ = su.send(UpdatesMsg::Reload);
-                    }
-                    Some("storage") => {
-                        let _ = ss.send(StorageMsg::Reload);
-                    }
-                    _ => {}
+                Some("updates") => {
+                    let _ = su.send(UpdatesMsg::Reload);
                 }
+                Some("storage") => {
+                    let _ = ss.send(StorageMsg::Reload);
+                }
+                _ => {}
             }
         });
 
         let toolbar_view = adw::ToolbarView::new();
         toolbar_view.add_top_bar(&header);
-        toolbar_view.add_top_bar(&search_bar);
         toolbar_view.set_content(Some(&view_stack));
 
         // The pages in a sidebar; it folds away on narrow windows.
@@ -380,15 +332,39 @@ impl SimpleComponent for AppModel {
             ));
         }
         let sidebar = crate::components::nav_sidebar::build(&view_stack, &pages);
+        // What belongs to the whole app stays here, beside every page.
         let sidebar_header = adw::HeaderBar::new();
         sidebar_header.set_show_end_title_buttons(false);
-        sidebar_header.set_title_widget(Some(&adw::WindowTitle::new("Nix App Center", "")));
+        let app_title = adw::WindowTitle::new("Nix App Center", &t("Beta"));
+        app_title.set_tooltip_text(Some(&t(
+            "Nix App Center is still young: report what goes wrong.",
+        )));
+        sidebar_header.set_title_widget(Some(&app_title));
+        sidebar_header.pack_end(&menu_btn);
         let sidebar_view = adw::ToolbarView::new();
         sidebar_view.add_top_bar(&sidebar_header);
+        sidebar_view.add_top_bar(&search_entry);
         sidebar_view.set_content(Some(&sidebar.widget));
+        sidebar_view.add_bottom_bar(&progress);
+        sidebar_view.add_bottom_bar(&apply);
+        // Pages open beside the sidebar, which stays.
+        let nav = adw::NavigationView::new();
+        let root_page = adw::NavigationPage::builder()
+            .title("Nix App Center")
+            .tag("main")
+            .child(&toolbar_view)
+            .build();
+        nav.add(&root_page);
+        // A click on the current page leaves an open details page.
+        sidebar.list.connect_row_activated({
+            let nav = nav.clone();
+            move |_, _| {
+                nav.pop_to_tag("main");
+            }
+        });
         let split = adw::OverlaySplitView::builder()
             .sidebar(&sidebar_view)
-            .content(&toolbar_view)
+            .content(&nav)
             .min_sidebar_width(200.0)
             .max_sidebar_width(240.0)
             .build();
@@ -406,6 +382,15 @@ impl SimpleComponent for AppModel {
             .bidirectional()
             .build();
         header.pack_start(&show_sidebar);
+        let search = gtk::gio::SimpleAction::new("search", None);
+        search.connect_activate({
+            let (split, se) = (split.clone(), search_entry.clone());
+            move |_, _| {
+                split.set_show_sidebar(true);
+                se.grab_focus();
+            }
+        });
+        root.add_action(&search);
         let show_config = gtk::ToggleButton::builder()
             .icon_name("sidebar-show-right-symbolic")
             .tooltip_text(t("Your Configuration"))
@@ -417,18 +402,14 @@ impl SimpleComponent for AppModel {
             .build();
         header.pack_end(&show_config);
         let config_button = {
-            let (explore, show_config) = (explore.clone(), show_config.clone());
+            let show_config = show_config.clone();
             move |vs: &adw::ViewStack| {
                 let on_explore = vs.visible_child_name().as_deref() == Some("explorer");
-                show_config.set_visible(on_explore && explore.is_collapsed());
+                show_config.set_visible(on_explore);
             }
         };
         config_button(&view_stack);
-        view_stack.connect_visible_child_notify(config_button.clone());
-        explore.connect_collapsed_notify({
-            let view_stack = view_stack.clone();
-            move |_| config_button(&view_stack)
-        });
+        view_stack.connect_visible_child_notify(config_button);
         // One breakpoint applies at a time: the narrow one folds both.
         let medium = adw::Breakpoint::new(
             adw::BreakpointCondition::parse("max-width: 1060sp").expect("a valid condition"),
@@ -453,14 +434,6 @@ impl SimpleComponent for AppModel {
         };
         set_title(&view_stack);
         view_stack.connect_visible_child_notify(set_title);
-
-        let nav = adw::NavigationView::new();
-        let root_page = adw::NavigationPage::builder()
-            .title("Nix App Center")
-            .tag("main")
-            .child(&split)
-            .build();
-        nav.add(&root_page);
 
         // Release controllers of popped pages.
         nav.connect_popped({
@@ -505,13 +478,13 @@ impl SimpleComponent for AppModel {
             updates_count: sidebar.updates_count.clone(),
             nav: nav.clone(),
             search_entry: search_entry.clone(),
-            search_btn: search_btn.clone(),
+            query: String::new(),
             details: Vec::new(),
             categories: Vec::new(),
         };
 
         let widgets = view_output!();
-        root.set_content(Some(&nav));
+        root.set_content(Some(&split));
         let _ = crate::search_provider::APP_SENDER.set(sender.input_sender().clone());
 
         ComponentParts { model, widgets }
@@ -520,13 +493,18 @@ impl SimpleComponent for AppModel {
     fn update(&mut self, msg: Self::Input, sender: ComponentSender<Self>) {
         match msg {
             AppMsg::Search(query) => {
-                if query.trim().is_empty() {
+                let query = query.trim().to_string();
+                let showing = self.stack.visible_child_name().as_deref() == Some("results");
+                if query.is_empty() || (query == self.query && showing) {
                     return;
                 }
                 self.nav.pop_to_tag("main");
                 self.view_stack.set_visible_child_name("explorer");
-                self.search_btn.set_active(true);
-                self.search_entry.set_text(&query);
+                if self.search_entry.text().trim() != query {
+                    self.search_entry.set_text(&query);
+                    self.search_entry.set_position(-1);
+                }
+                self.query = query.clone();
                 self.results.emit(AppListInput::SetLoading);
                 self.stack.set_visible_child_name("results");
                 let s = sender.input_sender().clone();
@@ -534,7 +512,8 @@ impl SimpleComponent for AppModel {
                 let q = query.clone();
                 let q2 = query.clone();
                 std::thread::spawn(move || {
-                    let _ = s.send(AppMsg::SearchDone(nix_app_center_core::search_apps(&q)));
+                    let found = nix_app_center_core::search_apps(&q);
+                    let _ = s.send(AppMsg::SearchDone(q, found));
                 });
                 std::thread::spawn(move || {
                     let _ = s2.send(AppMsg::LocateDone(
@@ -569,11 +548,15 @@ impl SimpleComponent for AppModel {
                                 || (o.home && home)
                                 || (!o.home && system)
                         });
-                        let _ = s3.send(AppMsg::OptionsDone(found));
+                        let _ = s3.send(AppMsg::OptionsDone(query, found));
                     });
                 }
             }
-            AppMsg::SearchDone(items) => {
+            AppMsg::SearchDone(query, _) | AppMsg::OptionsDone(query, _) if query != self.query => {
+            }
+            AppMsg::LocateDone(query, _) | AppMsg::FileTypesDone(query, _)
+                if query != self.query => {}
+            AppMsg::SearchDone(_, items) => {
                 let attrs: Vec<String> = items
                     .iter()
                     .filter(|r| r.package.source.is_none())
@@ -595,13 +578,12 @@ impl SimpleComponent for AppModel {
                 self.results
                     .emit(AppListInput::SetFileTypes(query, packages));
             }
-            AppMsg::OptionsDone(options) => {
+            AppMsg::OptionsDone(_, options) => {
                 self.results.emit(AppListInput::SetOptions(options));
             }
             AppMsg::Home(HomeOutput::Category(cats, label)) => {
                 sender.input(AppMsg::OpenCategory(cats, label));
             }
-            AppMsg::Home(HomeOutput::Search(query)) => sender.input(AppMsg::Search(query)),
             AppMsg::Home(HomeOutput::Open(pkg)) => {
                 sender.input(AppMsg::OpenDetail(pkg));
             }
@@ -661,9 +643,7 @@ impl SimpleComponent for AppModel {
                 self.details.clear();
                 self.categories.clear();
                 self.stack.set_visible_child_name("home");
-                if self.search_btn.is_active() {
-                    self.search_btn.set_active(false);
-                }
+                self.query.clear();
             }
         }
     }

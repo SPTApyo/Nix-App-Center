@@ -8,6 +8,7 @@ use crate::i18n::t;
 /// The sidebar, and the label counting pending updates.
 pub struct Sidebar {
     pub widget: gtk::Box,
+    pub list: gtk::ListBox,
     pub updates_count: gtk::Label,
 }
 
@@ -16,8 +17,9 @@ pub fn build(stack: &adw::ViewStack, pages: &[(&str, String, &str)]) -> Sidebar 
     let list = gtk::ListBox::new();
     list.add_css_class("navigation-sidebar");
     let updates_count = gtk::Label::new(None);
-    updates_count.add_css_class("dim-label");
+    updates_count.add_css_class("nav-count");
     updates_count.add_css_class("numeric");
+    updates_count.set_valign(gtk::Align::Center);
     updates_count.set_visible(false);
     for (name, title, icon) in pages {
         let row_box = gtk::Box::new(gtk::Orientation::Horizontal, 12);
@@ -69,17 +71,24 @@ pub fn build(stack: &adw::ViewStack, pages: &[(&str, String, &str)]) -> Sidebar 
     follow(stack);
     stack.connect_visible_child_notify(follow);
 
-    let settings = gtk::Button::builder()
-        .action_name("win.system-settings")
-        .css_classes(["flat"])
-        .build();
+    // A row like the pages above, though it opens a dialog.
+    let settings = gtk::ListBox::new();
+    settings.add_css_class("navigation-sidebar");
+    settings.set_selection_mode(gtk::SelectionMode::None);
     let settings_box = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    settings_box.set_margin_top(6);
+    settings_box.set_margin_bottom(6);
+    settings_box.set_margin_start(6);
+    settings_box.set_margin_end(6);
     settings_box.append(&gtk::Image::from_icon_name("emblem-system-symbolic"));
-    settings_box.append(&gtk::Label::new(Some(&t("System Settings"))));
-    settings.set_child(Some(&settings_box));
-    settings.set_margin_start(6);
-    settings.set_margin_end(6);
-    settings.set_margin_bottom(12);
+    let settings_label = gtk::Label::new(Some(&t("System Settings")));
+    settings_label.set_xalign(0.0);
+    settings_box.append(&settings_label);
+    settings.append(&gtk::ListBoxRow::builder().child(&settings_box).build());
+    settings.connect_row_activated(|list, _| {
+        let _ = list.activate_action("win.system-settings", None);
+    });
+    settings.set_margin_bottom(6);
 
     let widget = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let scroller = gtk::ScrolledWindow::builder()
@@ -91,6 +100,7 @@ pub fn build(stack: &adw::ViewStack, pages: &[(&str, String, &str)]) -> Sidebar 
     widget.append(&settings);
     Sidebar {
         widget,
+        list,
         updates_count,
     }
 }
