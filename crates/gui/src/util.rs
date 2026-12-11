@@ -551,7 +551,7 @@ thread_local! {
 pub fn live_pill(pkg: &Package, icon_size: i32) -> gtk::Box {
     let slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     slot.set_valign(gtk::Align::Center);
-    slot.append(&installed_pill(installed(pkg).as_ref(), icon_size));
+    slot.append(&installed_pill(installed(pkg).as_ref(), icon_size, true));
     PILLS.with_borrow_mut(|p| p.push((slot.downgrade(), pkg.clone(), icon_size)));
     slot
 }
@@ -567,7 +567,7 @@ pub fn refresh_installed() {
             while let Some(c) = slot.first_child() {
                 slot.remove(&c);
             }
-            slot.append(&installed_pill(installed(pkg).as_ref(), *size));
+            slot.append(&installed_pill(installed(pkg).as_ref(), *size, true));
             true
         });
     });
@@ -593,9 +593,13 @@ pub fn installed(pkg: &Package) -> Option<nix_app_center_core::Installed> {
     })
 }
 
-/// The installed pill: a green check, then where the app is installed and
-/// how (package or module). Hidden when the app is not installed.
-pub fn installed_pill(item: Option<&nix_app_center_core::Installed>, icon_size: i32) -> gtk::Box {
+/// The installed pill: a green check when `check`, then where the app is
+/// installed; the tooltip says how. Hidden when the app is not installed.
+pub fn installed_pill(
+    item: Option<&nix_app_center_core::Installed>,
+    icon_size: i32,
+    check: bool,
+) -> gtk::Box {
     use nix_app_center_core::Origin;
     let pill = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     pill.add_css_class("installed-pill");
@@ -615,18 +619,12 @@ pub fn installed_pill(item: Option<&nix_app_center_core::Installed>, icon_size: 
     };
     let how = match item.origin {
         Origin::Flatpak | Origin::AppImage => None,
-        _ if item.module => Some((
-            "installed-module-symbolic",
-            t("through a module, with what it sets up around the app"),
-        )),
-        _ => Some(("installed-package-symbolic", t("as a package"))),
+        _ if item.module => Some(t("through a module, with what it sets up around the app")),
+        _ => Some(t("as a package")),
     };
-    let mut icons = vec![
-        ("installed-check-symbolic", "installed-check"),
-        (where_icon, "installed-kind"),
-    ];
-    if let Some((icon, _)) = how {
-        icons.push((icon, "installed-kind"));
+    let mut icons = vec![(where_icon, "installed-kind")];
+    if check {
+        icons.insert(0, ("installed-check-symbolic", "installed-check"));
     }
     for (icon, class) in icons {
         let image = gtk::Image::from_icon_name(icon);
@@ -635,7 +633,7 @@ pub fn installed_pill(item: Option<&nix_app_center_core::Installed>, icon_size: 
         pill.append(&image);
     }
     pill.set_tooltip_text(Some(&match how {
-        Some((_, how_text)) => format!("{where_text}, {how_text}"),
+        Some(how_text) => format!("{where_text}, {how_text}"),
         None => where_text,
     }));
     pill
