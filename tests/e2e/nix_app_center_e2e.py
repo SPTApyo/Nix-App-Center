@@ -192,45 +192,49 @@ class Environment:
         self.log.close()
 
 
-# Window geometry at 1100×760 (Broadway draws the window at its default size).
-# Pages are in the sidebar; details pages cover the whole window.
-TOUR_SKIP = "click:196,639"
-SEARCH_TOGGLE = "click:287,48"
-BACK = "click:47,48"
-FIRST_RESULT = "click:620,240"
-TAB_INSTALLED = "click:100,132"
+# Window geometry: Broadway draws the window at its default size, clamped to
+# the canvas. The sidebar stays beside details pages and holds the search.
+TOUR_SKIP = "click:228,659"
+SEARCH = "key:Control+f"
+BACK = "click:288,47"
+FIRST_RESULT = "click:780,130"
+TAB_INSTALLED = "click:101,172"
 # Installed tab: its page switcher, the first tool, the first tried row's Remove.
-PAGE_TOOLS = "click:484,111"
-PAGE_TRIED = "click:573,111"
-KEPT_TOOL = "click:400,229"
-TRIED_REMOVE = "click:901,247"
-TAB_UPDATES = "click:100,170"
-TAB_HISTORY = "click:98,208"
-TAB_STORAGE = "click:99,246"
-# Details page of a CLI tool ("Try in a Shell" primary): menu arrow and entries.
-MENU = "click:895,145"
-MENU_KEEP_TOGGLE = "click:894,221"
-MENU_RUN = "click:834,259"
-MENU_COPY = "click:834,297"
-MENU_ADVANCED = "click:834,335"
+PAGE_TOOLS = "click:493,111"
+PAGE_TRIED = "click:583,111"
+KEPT_TOOL = "click:400,227"
+TRIED_REMOVE = "click:955,231"
+TAB_UPDATES = "click:100,210"
+TAB_HISTORY = "click:96,248"
+TAB_STORAGE = "click:99,286"
+# Details page of a CLI tool ("Try in a Shell" primary). Add to Configuration
+# leads while the app is not kept; the menu arrow moves a little with the
+# buttons beside it, and this x hits it in every state.
+KEEP = "click:727,144"
+MENU = "click:1006,144"
+MENU_RUN = "click:944,220"
+# Once kept, the menu starts with Remove from Configuration.
+MENU_REMOVE = "click:946,220"
+MENU_COPY = "click:901,296"
+MENU_ADVANCED = "click:917,334"
 # Install As… is hidden once the app has its own block: Apply moves up.
-MENU_APPLY = "click:834,378"
+MENU_APPLY = "click:917,377"
 # The version line on the details page, and the scroll down to its list.
-VERSION_LINE_NEWEST = "click:794,600"
+VERSION_LINE_NEWEST = "click:916,592"
 VERSION_SCROLL = "scroll:400@500,450"
 # The held version banner's Release, once scrolled.
-HOLD_RELEASE = "click:504,515"
+HOLD_RELEASE = "click:656,445"
 # Search results with an option only, and its dialog.
-FIRST_OPTION = "click:620,252"
-OPTION_SET = "click:504,546"
-PRIMARY = "click:820,145"
+FIRST_OPTION = "click:780,142"
+OPTION_SET = "click:536,566"
+PRIMARY = "click:885,144"
 
 
 # Advanced options editor.
-EDITOR_SYSTEM_TAB = "click:566,107"
-EDITOR_TEXT = "click:500,300"
-EDITOR_SAVE = "click:783,107"
-ATTACH_ACCEPT = "click:761,107"
+EDITOR_SYSTEM_TAB = "click:598,127"
+EDITOR_TEXT = "click:536,400"
+EDITOR_SAVE = "click:814,127"
+ATTACH_ACCEPT = "click:793,127"
 
 
 def scenario(env, s):
@@ -243,7 +247,7 @@ def scenario(env, s):
     s.do("wait:800")
     s.shot("home")
 
-    s.do(SEARCH_TOGGLE)
+    s.do(SEARCH)
     s.do("type:hello")
     s.do("key:Enter")
     s.do("wait:8000")
@@ -259,8 +263,7 @@ def scenario(env, s):
     wait_for(lambda: '"hello"' in env.tried(), 120, "hello in tried.json")
     s.shot("after-run")
 
-    s.do(MENU)
-    s.do(MENU_KEEP_TOGGLE)
+    s.do(KEEP)
     wait_for(lambda: "hello" in env.kept(), 10, "hello in kept.json")
     s.do("wait:1000")
     s.shot("attach-dialog")
@@ -289,7 +292,7 @@ def scenario(env, s):
     s.do("wait:3000")
     s.shot("installed-tool")
     s.do(MENU)
-    s.do(MENU_KEEP_TOGGLE)
+    s.do(MENU_REMOVE)
     wait_for(lambda: "hello" not in env.kept(), 10, "hello removed from kept.json")
     assert "hello" not in home.read_text(), "nix-app-center-home.nix must drop hello"
     s.do(BACK)
@@ -389,7 +392,7 @@ def actions(env, s):
     # Options: found by search, set in the system file.
     s.do(BACK)
     s.do("wait:800")
-    s.do(SEARCH_TOGGLE)
+    s.do(SEARCH)
     s.do("key:Control+a")
     s.do("type:services.printing.enable")
     s.do("key:Enter")
