@@ -432,7 +432,26 @@ impl SimpleComponent for DetailModel {
                                                 set_margin_top: 6,
                                                 set_spacing: 6,
 
-                                                // Primary: try. Menu: everything else.
+                                                gtk::Box {
+                                                    set_spacing: 8,
+                                                    set_halign: gtk::Align::Center,
+
+                                                // Install first, then try; the menu has the rest.
+                                                gtk::Button {
+                                                    #[watch]
+                                                    set_label: &model.keep_label(),
+                                                    set_use_underline: true,
+                                                    #[watch]
+                                                    set_visible: model.install_shown(),
+                                                    #[watch]
+                                                    set_sensitive: !model.profile_busy,
+                                                    #[watch]
+                                                    set_tooltip_text: Some(&model.keep_tooltip()),
+                                                    set_valign: gtk::Align::Center,
+                                                    add_css_class: "suggested-action",
+                                                    connect_clicked => DetailMsg::ToggleKeep,
+                                                },
+
                                                 #[name(box_install_remove)]
                                                 gtk::Box {
                                                     add_css_class: "linked",
@@ -461,7 +480,8 @@ impl SimpleComponent for DetailModel {
                                                             t("Start the app without installing it. Nothing is added to your system.")
                                                         }),
                                                         set_valign: gtk::Align::Center,
-                                                        add_css_class: "suggested-action",
+                                                        #[watch]
+                                                        set_class_active: ("suggested-action", !model.install_shown()),
                                                         connect_clicked => DetailMsg::Primary,
                                                     },
                                                     gtk::Button {
@@ -470,14 +490,16 @@ impl SimpleComponent for DetailModel {
                                                         set_visible: model.removable(),
                                                         #[watch]
                                                         set_tooltip_text: Some(&model.remove_tooltip()),
-                                                        add_css_class: "suggested-action",
+                                                        #[watch]
+                                                        set_class_active: ("suggested-action", !model.install_shown()),
                                                         connect_clicked => DetailMsg::Remove,
                                                     },
                                                     gtk::MenuButton {
                                                         set_icon_name: "pan-down-symbolic",
                                                         set_tooltip_text: Some(&t("More Actions")),
                                                         set_valign: gtk::Align::Center,
-                                                        add_css_class: "suggested-action",
+                                                        #[watch]
+                                                        set_class_active: ("suggested-action", !model.install_shown()),
 
                                                         #[wrap(Some)]
                                                         #[name(actions_popover)]
@@ -493,6 +515,8 @@ impl SimpleComponent for DetailModel {
                                                                     #[watch]
                                                                     set_sensitive: !model.profile_busy && !model.installed_elsewhere(),
                                                                     set_tooltip_text: Some(&model.keep_tooltip()),
+                                                                    #[watch]
+                                                                    set_visible: !model.install_shown(),
                                                                     add_css_class: "flat",
                                                                     connect_clicked => DetailMsg::ToggleKeep,
                                                                 },
@@ -544,6 +568,7 @@ impl SimpleComponent for DetailModel {
                                                             },
                                                         },
                                                     },
+                                                },
                                                 },
 
                                                 gtk::Box {
@@ -1993,6 +2018,11 @@ impl SimpleComponent for DetailModel {
 
 impl DetailModel {
     /// True when the user's own configuration installs it.
+    /// True when the page offers to install the app beside trying it.
+    fn install_shown(&self) -> bool {
+        self.installed.is_none() && !self.kept && !self.is_self()
+    }
+
     fn installed_elsewhere(&self) -> bool {
         !self.kept && self.profile_name.is_none() && self.installed.is_some()
     }
