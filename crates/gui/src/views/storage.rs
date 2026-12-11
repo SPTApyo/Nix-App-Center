@@ -343,18 +343,18 @@ impl StorageModel {
         old.set_tooltip_text(Some(&t(
             "Deletes the old generations: you can no longer boot or roll back to them.",
         )));
+        let history = gtk::Button::with_mnemonic(&t("_History"));
+        history.add_css_class("flat");
+        history.set_valign(gtk::Align::Center);
+        history.set_tooltip_text(Some(&t("See the generations in History")));
+        history.set_action_name(Some("app.show-tab"));
+        history.set_action_target_value(Some(&"history".to_variant()));
+        old.add_suffix(&history);
         old.add_suffix(&button(&t("_Delete…"), true, {
             let s = sender.input_sender().clone();
             let parent = self.content.clone();
             move || confirm_delete_generations(&parent, s.clone())
         }));
-        let history = gtk::Button::with_mnemonic(&t("_History"));
-        history.add_css_class("flat");
-        history.set_valign(gtk::Align::Center);
-        history.set_tooltip_text(Some(&t("See the generations in Updates")));
-        history.set_action_name(Some("app.show-tab"));
-        history.set_action_target_value(Some(&"updates".to_variant()));
-        old.add_suffix(&history);
         list.append(&old);
 
         if !self.optimised {
