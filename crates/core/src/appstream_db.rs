@@ -411,6 +411,23 @@ pub(crate) fn lookup_package(p: &Package) -> Option<&'static Entry> {
     lookup(&p.name)
         .filter(free)
         .or_else(|| lookup(&p.attr).filter(free))
+        .filter(|e| set_member_fits(&p.attr, &e.app_id, &e.name))
+}
+
+/// False when a package of a set, such as `octavePackages.video`, would
+/// take the app of its set: only its own name may match.
+fn set_member_fits(attr: &str, app_id: &str, name: &str) -> bool {
+    let Some((_, last)) = attr.rsplit_once('.') else {
+        return true;
+    };
+    let alnum = |s: &str| -> String {
+        s.chars()
+            .filter(char::is_ascii_alphanumeric)
+            .collect::<String>()
+            .to_lowercase()
+    };
+    let (key, name) = (alnum(last), alnum(name));
+    alnum(app_id).contains(&key) || key == name || (!name.is_empty() && key.contains(&name))
 }
 
 /// Add-ons of `app_id`.
@@ -1735,6 +1752,30 @@ mod tests {
             icon.starts_with("https://dl.flathub.org/media/"),
             "a relative URL must be prefixed with media_baseurl, got: {icon}"
         );
+    }
+
+    #[test]
+    fn set_members_keep_their_own_app_only() {
+        assert!(!set_member_fits(
+            "octavePackages.video",
+            "org.octave.Octave",
+            "GNU Octave"
+        ));
+        assert!(set_member_fits(
+            "kdePackages.kdenlive",
+            "org.kde.kdenlive",
+            "Kdenlive"
+        ));
+        assert!(set_member_fits(
+            "gnome.gnome-boxes",
+            "org.gnome.Boxes",
+            "Boxes"
+        ));
+        assert!(set_member_fits(
+            "gimp",
+            "org.gimp.GIMP",
+            "GNU Image Manipulation Program"
+        ));
     }
 
     #[test]
