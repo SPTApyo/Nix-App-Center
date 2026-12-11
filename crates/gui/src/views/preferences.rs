@@ -322,7 +322,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
         section(
             "config",
             t("Configuration"),
-            "emblem-system-symbolic",
+            "nix-snowflake-symbolic",
             page(
                 &t("Configuration"),
                 &t("Where your configuration lives and how it is applied."),
@@ -342,7 +342,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
         section(
             "updates",
             t("Updates"),
-            "software-update-available-symbolic",
+            "software-updates-symbolic",
             page(
                 &t("Updates"),
                 &t("How Nix App Center checks and applies updates."),
