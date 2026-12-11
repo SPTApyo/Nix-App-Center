@@ -419,14 +419,14 @@ impl UpdatesModel {
             return;
         };
 
-        if let Some(release) = &c.new_release {
-            self.content.append(&release_banner(release, sender));
-        }
         match &c.latest {
             Some(latest) if !c.up_to_date(latest) => {
                 self.content.append(&self.header(c, latest, sender));
             }
             _ => self.content.append(&self.source_list(c, sender)),
+        }
+        if let Some(release) = &c.new_release {
+            self.content.append(&release_card(release, sender));
         }
         let held = held_apps();
         if !held.is_empty() {
@@ -478,24 +478,19 @@ impl UpdatesModel {
             .subtitle(esc(&if c.source.method == UpdateMethod::Profile {
                 t("Apps in your user profile, updated with nix profile")
             } else {
-                t("Installed: {}").replace(
-                    "{}",
-                    &revision_line(c.source.rev.as_deref(), c.source.last_modified),
-                )
+                match c.source.last_modified {
+                    Some(ts) => t("Packages built {}")
+                        .replace("{}", &util::format_relative(ts as i64).to_lowercase()),
+                    None => t("Revision unknown"),
+                }
             }))
+            .tooltip_text(t("Installed: {}").replace(
+                "{}",
+                &revision_line(c.source.rev.as_deref(), c.source.last_modified),
+            ))
             .build();
         row.add_prefix(&gtk::Image::from_icon_name("nix-snowflake-symbolic"));
-        let again = gtk::Button::from_icon_name("view-refresh-symbolic");
-        again.set_tooltip_text(Some(&t("Check Again")));
-        again.add_css_class("flat");
-        again.set_valign(gtk::Align::Center);
-        again.connect_clicked({
-            let s = sender.input_sender().clone();
-            move |_| {
-                let _ = s.send(UpdatesMsg::Refresh);
-            }
-        });
-        row.add_suffix(&again);
+        row.add_suffix(&check_again(sender));
         let list = util::boxed_list();
         list.append(&row);
         list
@@ -506,24 +501,38 @@ impl UpdatesModel {
         let title = gtk::Label::new(Some(&if n > 0 {
             util::plural("{} app update", "{} app updates", n)
         } else {
-            t("New nixpkgs revision")
+            t("Newer packages are ready")
         }));
         title.add_css_class("title-3");
         title.set_xalign(0.0);
-        let sub = util::dim_label(&t("Available: {}").replace(
-            "{}",
-            &revision_line(Some(&latest.rev), Some(latest.last_modified)),
-        ));
-        let installed = util::dim_label(&t("Installed: {}").replace(
-            "{}",
-            &revision_line(c.source.rev.as_deref(), c.source.last_modified),
-        ));
+        let when = |ts: Option<u64>| {
+            ts.map_or_else(
+                || t("an unknown date"),
+                |ts| util::format_relative(ts as i64).to_lowercase(),
+            )
+        };
+        let sub = util::dim_label(
+            &t("Packages built {new}; yours were built {old}.")
+                .replace("{new}", &when(Some(latest.last_modified)))
+                .replace("{old}", &when(c.source.last_modified)),
+        );
+        // The revisions, for whoever wants them.
+        sub.set_tooltip_text(Some(&format!(
+            "{}\n{}",
+            t("Available: {}").replace(
+                "{}",
+                &revision_line(Some(&latest.rev), Some(latest.last_modified)),
+            ),
+            t("Installed: {}").replace(
+                "{}",
+                &revision_line(c.source.rev.as_deref(), c.source.last_modified),
+            ),
+        )));
         let titles = gtk::Box::new(gtk::Orientation::Vertical, 2);
         titles.set_hexpand(true);
         titles.set_valign(gtk::Align::Center);
         titles.append(&title);
         titles.append(&sub);
-        titles.append(&installed);
 
         let hb = gtk::Box::new(gtk::Orientation::Horizontal, 16);
         hb.add_css_class("card");
@@ -533,17 +542,7 @@ impl UpdatesModel {
         icon.set_valign(gtk::Align::Center);
         hb.append(&icon);
         hb.append(&titles);
-        let again = gtk::Button::from_icon_name("view-refresh-symbolic");
-        again.set_tooltip_text(Some(&t("Check Again")));
-        again.add_css_class("flat");
-        again.set_valign(gtk::Align::Center);
-        again.connect_clicked({
-            let s = sender.input_sender().clone();
-            move |_| {
-                let _ = s.send(UpdatesMsg::Refresh);
-            }
-        });
-        hb.append(&again);
+        hb.append(&check_again(sender));
         if c.command.is_some() {
             let btn = gtk::Button::with_mnemonic(&t("_Update"));
             btn.add_css_class("suggested-action");
@@ -738,17 +737,57 @@ fn method_note(method: &UpdateMethod) -> Option<String> {
     }
 }
 
-/// Banner for a newer NixOS release, which the user moves to on purpose.
-fn release_banner(release: &str, sender: &ComponentSender<UpdatesModel>) -> adw::Banner {
-    let banner = adw::Banner::new(&t("NixOS {0} is available.").replace("{0}", release));
-    banner.set_button_label(Some(&t("_Switch to NixOS {0}…").replace("{0}", release)));
-    banner.set_revealed(true);
+/// A labelled button checking for updates again.
+fn check_again(sender: &ComponentSender<UpdatesModel>) -> gtk::Button {
+    let again = gtk::Button::builder()
+        .child(
+            &adw::ButtonContent::builder()
+                .icon_name("view-refresh-symbolic")
+                .label(t("Check _Again"))
+                .use_underline(true)
+                .build(),
+        )
+        .valign(gtk::Align::Center)
+        .build();
+    again.add_css_class("flat");
+    let s = sender.input_sender().clone();
+    again.connect_clicked(move |_| {
+        let _ = s.send(UpdatesMsg::Refresh);
+    });
+    again
+}
+
+/// A newer NixOS release, which the user moves to on purpose.
+fn release_card(release: &str, sender: &ComponentSender<UpdatesModel>) -> gtk::Box {
+    let title = gtk::Label::new(Some(&t("NixOS {0} is available.").replace("{0}", release)));
+    title.add_css_class("title-4");
+    title.set_xalign(0.0);
+    let sub = util::dim_label(&t(
+        "Your configuration stays on its release until you switch. The next step shows what changes.",
+    ));
+    let titles = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    titles.set_hexpand(true);
+    titles.set_valign(gtk::Align::Center);
+    titles.append(&title);
+    titles.append(&sub);
+    let card = gtk::Box::new(gtk::Orientation::Horizontal, 16);
+    card.add_css_class("card");
+    card.add_css_class("update-hero");
+    let icon = gtk::Image::from_icon_name("nix-snowflake-symbolic");
+    icon.set_pixel_size(32);
+    icon.set_valign(gtk::Align::Center);
+    card.append(&icon);
+    card.append(&titles);
+    let switch = gtk::Button::with_mnemonic(&t("_Switch to NixOS {0}…").replace("{0}", release));
+    switch.add_css_class("pill");
+    switch.set_valign(gtk::Align::Center);
     let s = sender.input_sender().clone();
     let release = release.to_string();
-    banner.connect_button_clicked(move |_| {
+    switch.connect_clicked(move |_| {
         let _ = s.send(UpdatesMsg::SwitchRelease(release.clone()));
     });
-    banner
+    card.append(&switch);
+    card
 }
 
 /// Shows what moving to the next release changes; `on_switch` gets the
