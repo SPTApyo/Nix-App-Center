@@ -2265,7 +2265,10 @@ impl DetailModel {
 
     /// The version section, with its version choice when the app can be held.
     fn rebuild_versions(&self, meta: &AppMeta, sender: &ComponentSender<Self>) {
-        let on_choose = (self.can_hold() && !self.holding).then(|| {
+        // The rail shows up to six versions; the dialog, the rest.
+        let shown = self.nix_versions.as_deref().unwrap_or_default().len();
+        let rail_covers = (2..=6).contains(&shown);
+        let on_choose = (self.can_hold() && !self.holding && !rail_covers).then(|| {
             let s = sender.input_sender().clone();
             Box::new(move || {
                 let _ = s.send(DetailMsg::ChooseVersion);
@@ -2735,14 +2738,17 @@ fn version_rail(
     card.add_css_class("card");
     card.add_css_class("version-rail");
     let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    let title = gtk::Label::new(Some(&t("Every Version Nixpkgs Shipped")));
+    let title = gtk::Label::new(Some(&t("Recent Versions")));
     title.add_css_class("heading");
     title.set_xalign(0.0);
     title.set_hexpand(true);
     head.append(&title);
-    head.append(&crate::util::dim_label(&t(
-        "Filled: ready to download. Hollow: builds on your machine.",
-    )));
+    // The legend only helps when both kinds show.
+    if stops.iter().any(|c| c.cached) && stops.iter().any(|c| !c.cached) {
+        head.append(&crate::util::dim_label(&t(
+            "Filled: ready to download. Hollow: builds on your machine.",
+        )));
+    }
     card.append(&head);
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     row.set_homogeneous(true);
@@ -2887,7 +2893,7 @@ fn build_version_history(
 
     if releases.len() > 1 {
         let more = adw::ButtonRow::new();
-        more.set_title(&t("Version History"));
+        more.set_title(&t("Release Notes"));
         more.set_end_icon_name(Some("go-next-symbolic"));
 
         more.connect_activated(move |_| {
@@ -2901,7 +2907,7 @@ fn build_version_history(
                     r.url.as_deref(),
                 ));
             }
-            present_dialog(&t("Version History"), &list, 480, 560, &parent);
+            present_dialog(&t("Release Notes"), &list, 480, 560, &parent);
         });
         list.append(&more);
     }

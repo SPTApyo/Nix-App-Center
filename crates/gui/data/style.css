@@ -549,5 +549,7 @@ list.history-tree > row.history-row.ahead { opacity: 0.6; }
 .history-detail { padding: 20px; }
 .config-panel { padding: 18px; }
 .version-rail, .written-card { padding: 14px 16px; margin-top: 12px; }
-.version-rail button.flat { padding: 4px 0; margin: 0; border-radius: 0; }
+.version-rail { margin-bottom: 12px; }
+.version-rail button.flat { padding: 4px 0; margin: 0; border-radius: 8px; }
+.version-rail label.dim-label { font-weight: normal; }
 button.shelf-card { padding: 10px 12px; }
