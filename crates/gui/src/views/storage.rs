@@ -576,9 +576,16 @@ fn overview(r: &StorageReport, sender: &ComponentSender<StorageModel>) -> gtk::B
         .replace("{paths}", &r.store_paths.to_string())
         .replace("{free}", &size(r.disk_free))
         .replace("{disk}", &size(r.disk_size));
-    let refresh = gtk::Button::from_icon_name("view-refresh-symbolic");
+    let refresh = gtk::Button::builder()
+        .child(
+            &adw::ButtonContent::builder()
+                .icon_name("view-refresh-symbolic")
+                .label(t("Measure Again"))
+                .build(),
+        )
+        .valign(gtk::Align::Center)
+        .build();
     refresh.add_css_class("flat");
-    refresh.set_tooltip_text(Some(&t("Measure Again")));
     refresh.connect_clicked({
         let s = sender.input_sender().clone();
         move |_| {
@@ -601,10 +608,10 @@ fn home_files(
     let list = util::boxed_list();
     let total: u64 = dirs.iter().map(|d| d.size).sum();
     for d in dirs.iter().take(15) {
-        let kind = match d.kind {
-            HomeKind::Cache => t("Cache"),
-            HomeKind::Data => t("Data"),
-            HomeKind::Config => t("Settings"),
+        let (kind, icon) = match d.kind {
+            HomeKind::Cache => (t("Cache"), "edit-clear-all-symbolic"),
+            HomeKind::Data => (t("Data"), "folder-symbolic"),
+            HomeKind::Config => (t("Settings"), "emblem-system-symbolic"),
         };
         let owner = report
             .apps
@@ -617,6 +624,7 @@ fn home_files(
             .subtitle(esc(&format!("{kind} · {}{owner}", size(d.size))))
             .tooltip_text(d.path.display().to_string())
             .build();
+        row.add_prefix(&gtk::Image::from_icon_name(icon));
         if d.kind == HomeKind::Cache {
             let dir = d.clone();
             let s = sender.input_sender().clone();
