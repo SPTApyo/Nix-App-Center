@@ -1,5 +1,5 @@
-//! The four context tiles of the details page: storage, safety, hardware
-//! and age, filled with Nix facts.
+//! The context tiles of the details page: storage, safety and age, filled
+//! with Nix facts.
 
 use gtk::prelude::*;
 
@@ -42,18 +42,12 @@ pub fn container() -> gtk::Box {
     b
 }
 
-/// Replaces the four tiles, two per group.
+/// Replaces the tiles, leaving out those with nothing to say.
 pub fn fill(container: &gtk::Box, tiles: [gtk::Button; 4]) {
     while let Some(c) = container.first_child() {
         container.remove(&c);
     }
-    let [storage, safety, hardware, age] = tiles;
-    for pair in [[storage, safety], [hardware, age]] {
-        let sub = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        sub.set_homogeneous(true);
-        for t in pair {
-            sub.append(&t);
-        }
-        container.append(&sub);
+    for tile in tiles.iter().filter(|t| t.is_visible()) {
+        container.append(tile);
     }
 }

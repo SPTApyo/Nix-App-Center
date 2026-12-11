@@ -64,7 +64,7 @@ button.lightbox:hover { background-color: rgba(0, 0, 0, 0.85); }
 /* ══ Context bar (GsAppContextBar) ═════════════════════════════════════════ */
 
 /* ← style.css:371-421. The container also carries `.card` (rounded frame +
-   background) and holds TWO sub-boxes of 2 tiles. Tiles only have a LEFT
+   background) and holds the tiles with something to say. Tiles only have a LEFT
    border = inner separators, the frame comes from the card. */
 .app-context-bar .context-tile {
 	border: 1px solid @card_shade_color;
@@ -86,12 +86,12 @@ button.lightbox:hover { background-color: rgba(0, 0, 0, 0.85); }
 .app-context-bar .context-tile:focus:focus-visible {
 	outline-offset: -1px;
 }
-.app-context-bar box:first-child .context-tile:first-child {
+.app-context-bar > .context-tile:first-child {
 	border-top-left-radius: 12px;
 	border-bottom-left-radius: 12px;
 	border-left: none;
 }
-.app-context-bar box:last-child .context-tile:last-child {
+.app-context-bar > .context-tile:last-child {
 	border-top-right-radius: 12px;
 	border-bottom-right-radius: 12px;
 }

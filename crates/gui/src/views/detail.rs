@@ -2690,6 +2690,9 @@ fn build_context_tiles(
             &t("No age rating information"),
         ),
     };
+    // Every app says the same here, or nothing is known.
+    hardware.set_visible(false);
+    age.set_visible(meta.age_label.is_some());
 
     [storage, safety_tile, hardware, age]
 }
@@ -2938,7 +2941,7 @@ fn build_version_history(
     container.set_visible(true);
 }
 
-/// License card and links, side by side.
+/// License card and what Nix knows on the left, web links on the right.
 fn build_license_box(
     container: &gtk::Box,
     meta: &AppMeta,
@@ -2956,7 +2959,10 @@ fn build_license_box(
     } else {
         license_tile::proprietary(meta.license.as_deref(), meta.is_free_license)
     };
-    container.append(&tile);
+    let left = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    left.set_valign(gtk::Align::Start);
+    left.append(&tile);
+    container.append(&left);
 
     let links = [
         (
@@ -2995,14 +3001,12 @@ fn build_license_box(
         })
         .collect();
 
-    let stack = gtk::Stack::new();
-    stack.set_hhomogeneous(false);
-    stack.set_vhomogeneous(false);
+    let web = crate::util::boxed_list();
+    for (label, icon, url) in present {
+        web.append(&link_row(&label, icon, &url));
+    }
     {
         let list = crate::util::boxed_list();
-        for (label, icon, url) in present {
-            list.append(&link_row(&label, icon, &url));
-        }
         // A recipe position means maintainers are known.
         if meta.source_url.is_some() {
             list.append(&maintainers_row(meta));
@@ -3024,9 +3028,13 @@ fn build_license_box(
             row.connect_activated(move |_| on_wrong_app());
             list.append(&row);
         }
-        stack.add_named(&list, Some("links"));
+        left.append(&list);
     }
-    container.append(&stack);
+    if web.first_child().is_some() {
+        container.append(&web);
+    } else {
+        container.set_homogeneous(false);
+    }
 }
 
 /// `105082` as `105K`.
@@ -3123,9 +3131,7 @@ fn link_row(label: &str, icon: &str, url: &str) -> adw::ActionRow {
     let row = adw::ActionRow::new();
     row.set_title(label);
     row.set_use_underline(true);
-    row.set_subtitle(&esc(url));
-    row.set_subtitle_lines(1);
-    row.set_subtitle_selectable(true);
+    row.set_tooltip_text(Some(url));
     row.set_activatable(true);
     row.add_prefix(&gtk::Image::from_icon_name(icon));
     row.add_suffix(&gtk::Image::from_icon_name("external-link-symbolic"));
