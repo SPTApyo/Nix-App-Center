@@ -508,7 +508,14 @@ pub(crate) fn describe(layout: &Layout) -> String {
         lines.push(t("Home Manager module for {}").replace("{}", u));
     }
     if !layout.apply.is_empty() {
-        lines.push(t("Applied with: {}").replace("{}", &layout.apply.join(" ")));
+        // "sudo" stands for the password prompt the app shows itself.
+        let command: Vec<&str> = layout
+            .apply
+            .iter()
+            .map(String::as_str)
+            .filter(|w| *w != "sudo")
+            .collect();
+        lines.push(t("Applied with: {}").replace("{}", &command.join(" ")));
     }
     lines.join("\n")
 }
