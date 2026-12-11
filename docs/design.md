@@ -97,8 +97,12 @@ generation it was applied from: after going back to an older one, the next
 apply branches from it, and the page draws that branch beside the line it
 left, lane by lane as a git graph does. A generation without that record
 follows the one before it. Each row shows what changed from its parent:
-apps added and removed, the kernel and the NixOS version, read from the
-generation itself. Picking a generation shows what switching to it changes;
+apps added, removed and updated, the kernel and the NixOS version, read from
+the generation itself. The apps come from its desktop files
+(sw/share/applications, home-path/share/applications for Home Manager),
+whose store paths give name and version, so a generation another tool made
+shows them too; what Nix App Center kept without a desktop file, such as a
+command-line tool, comes from the recorded manifest. Picking a generation shows what switching to it changes;
 Switch goes through the same confirmation and progress dialog as Undo,
 while the "You are here" marker slides to it. Going back switches the
 generation (nix-env --switch-generation, then switch-to-configuration
@@ -122,7 +126,7 @@ their own process group and get SIGINT. A step run as root, activating
 above all, cannot be signalled by the user and must not stop halfway: it
 ends, then nothing else runs.
 
-A task started while another runs waits its turn; the header bar counts
+A task started while another runs waits its turn; the progress bar counts
 those waiting. Each task's log is saved with its outcome (the newest
 twenty, in $XDG_DATA_HOME/nix-app-center/logs), and the History page
 opens them, so a failure can be read again later. Before an apply, less
@@ -269,8 +273,8 @@ paths will be fetched" and "copying path" lines. The last error line of a
 failure becomes the message shown.
 
 Every change to the configuration leaves a marker in the data folder, and a
-successful apply removes it: while it is there, an Apply button shows in the
-header bar. A closed dialog keeps working and a desktop notification reports
+successful apply removes it: while it is there, an Apply Changes button shows
+at the foot of the sidebar, on every page. A closed dialog keeps working and a desktop notification reports
 the end when the app is not in front.
 
 Before switching, Nix App Center shows what changes. NixOS (flake or
@@ -410,8 +414,8 @@ paths will be fetched" and "copying path" lines. The last error line of a
 failure becomes the message shown.
 
 Every change to the configuration leaves a marker in the data folder, and a
-successful apply removes it: while it is there, an Apply button shows in the
-header bar. A closed dialog keeps working and a desktop notification reports
+successful apply removes it: while it is there, an Apply Changes button shows
+at the foot of the sidebar, on every page. A closed dialog keeps working and a desktop notification reports
 the end when the app is not in front.
 
 Before switching, Nix App Center shows what changes. A NixOS flake and Home
@@ -432,7 +436,16 @@ review off.
 ## The window
 
 The pages sit in a sidebar (an AdwOverlaySplitView), with the count of
-pending updates beside Updates and System Settings at the bottom. Explore
+pending updates beside Updates and System Settings at the bottom. Only a
+click or Enter on a row changes the page: a resize can move a list's
+selection, and the sidebar puts it back on the page shown. App and category
+pages open in a navigation view beside the sidebar, which stays. What
+belongs to the whole app lives in the sidebar too, so app pages keep it: the
+search field at the top, the main menu in its header, Apply Changes and the
+task progress at its foot. The content header only holds the page: back,
+title and the page's own toggle. Search results show in Explore and follow
+the typing after a short delay; answers for an older query are dropped.
+Ctrl+F focuses the field, opening a folded sidebar. Explore
 has a second, end-side split view: Your Configuration shows the host name,
 the NixOS version and generation, what waits to be applied (from the
 recorded generation, as in the apply dialog) with Apply, and the last three
@@ -441,7 +454,8 @@ seconds while it shows, and redraws only when it changed. Only one
 libadwaita breakpoint applies at a time: under 1060sp the configuration
 folds behind a header button, under 760sp the sidebar folds too.
 
-An app's page draws the last six versions of the devbox index on a line,
+An app's page draws the last six versions of the devbox index on a line
+(the legend shows only when both kinds of node do),
 oldest first: filled when cache.nixos.org has the build, the running one in
 green, the held one and the configuration's one named. Picking a version
 holds the app there, as the version dialog does. What Nix App Center Writes
@@ -451,7 +465,7 @@ their own blocks and apps another configuration installs have none.
 
 ## System settings
 
-The main menu opens System Settings: the options the NixOS configuration
+The sidebar opens System Settings: the options the NixOS configuration
 declares itself, whatever their name (my.*, custom.*…), read with one eval
 each time the page opens, so a new option shows without a change to Nix App
 Center. An option is the user's when every file declaring it belongs to the
