@@ -214,6 +214,12 @@ pub fn search_apps(query: &str) -> Vec<SearchResult> {
         std::thread::spawn(move || crate::nixsoftware::search(&q))
     };
 
+    // Keyword matches resolve in their own `nix search`.
+    let keyword_handle = {
+        let q = query.to_string();
+        std::thread::spawn(move || keyword_candidates(&q))
+    };
+
     let pkgs = search(query);
 
     let hits = match icon_handle {
@@ -239,7 +245,8 @@ pub fn search_apps(query: &str) -> Vec<SearchResult> {
 
     // Variants share one entry; best ranked wins.
     let mut claimed = std::collections::HashSet::new();
-    pkgs.into_iter()
+    let mut out: Vec<SearchResult> = pkgs
+        .into_iter()
         .map(|mut p| {
             if let Some(e) = appstream_db::lookup_package(&p) {
                 if !claimed.insert(e.app_id.clone()) {
@@ -289,7 +296,54 @@ pub fn search_apps(query: &str) -> Vec<SearchResult> {
                 recognized,
             }
         })
-        .collect()
+        .collect();
+    let candidates = keyword_handle.join().unwrap_or_default();
+    out.extend(keyword_apps(candidates, &claimed, &out));
+    out
+}
+
+/// Apps whose AppStream keywords or categories match, as VLC for
+/// "video", with their package: `nix search` reads only names and summaries.
+fn keyword_candidates(query: &str) -> Vec<(Package, Option<String>)> {
+    appstream_db::wait_until_settled(std::time::Duration::from_secs(15));
+    let terms: Vec<String> = query.split_whitespace().map(str::to_string).collect();
+    let apps: Vec<appstream_db::DevApp> = appstream_db::search_local(&terms, 30)
+        .into_iter()
+        .map(|h| appstream_db::DevApp {
+            icon_url: appstream_db::lookup(&h.app_id).and_then(|e| e.icon_url.clone()),
+            app_id: h.app_id,
+            name: h.name,
+        })
+        .collect();
+    crate::categories::resolve_dev_apps(&apps, "")
+}
+
+/// The keyword matches not listed yet, most rated first.
+fn keyword_apps(
+    candidates: Vec<(Package, Option<String>)>,
+    claimed: &std::collections::HashSet<String>,
+    found: &[SearchResult],
+) -> Vec<SearchResult> {
+    const MORE: usize = 8;
+    let mut more: Vec<SearchResult> = candidates
+        .into_iter()
+        .filter(|(p, _)| !found.iter().any(|r| r.package.attr == p.attr))
+        .filter_map(|(package, icon_url)| {
+            let entry = appstream_db::lookup_package(&package);
+            if entry.is_some_and(|e| claimed.contains(&e.app_id)) {
+                return None;
+            }
+            Some(SearchResult {
+                rating: entry.and_then(|e| rating_for(&e.app_id)),
+                package,
+                icon_url,
+                recognized: true,
+            })
+        })
+        .collect();
+    more.sort_by_key(|r| std::cmp::Reverse(r.rating.as_ref().map_or(0, |r| r.total)));
+    more.truncate(MORE);
+    more
 }
 
 /// A secondary package of an app already listed.
