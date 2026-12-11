@@ -156,8 +156,14 @@ fn show_error(page: &Page, error: &str) {
     let text = gtk::Label::new(Some(error));
     text.set_wrap(true);
     text.set_selectable(true);
+    // Else it takes the focus, all of it selected.
+    text.set_focusable(false);
     text.set_xalign(0.0);
     text.add_css_class("monospace");
+    let frame = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    frame.add_css_class("card");
+    frame.add_css_class("error-text");
+    frame.append(&text);
     let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     buttons.set_halign(gtk::Align::Center);
     let retry = gtk::Button::with_mnemonic(&t("_Try Again"));
@@ -167,6 +173,13 @@ fn show_error(page: &Page, error: &str) {
         move |_| load(&page)
     });
     buttons.append(&retry);
+    let prefs = gtk::Button::with_mnemonic(&t("Open _Preferences"));
+    prefs.add_css_class("pill");
+    prefs.set_tooltip_text(Some(&t(
+        "Point Nix App Center to the folder of your configuration",
+    )));
+    prefs.set_action_name(Some("win.preferences"));
+    buttons.append(&prefs);
     if let Some(steps) = nix_app_center_core::update_inputs_steps() {
         let update = gtk::Button::with_mnemonic(&t("_Update Inputs"));
         update.add_css_class("pill");
@@ -189,11 +202,12 @@ fn show_error(page: &Page, error: &str) {
         buttons.append(&update);
     }
     let body = gtk::Box::new(gtk::Orientation::Vertical, 18);
-    body.append(&text);
+    body.append(&frame);
     body.append(&buttons);
     let status = adw::StatusPage::builder()
         .icon_name("dialog-error-symbolic")
         .title(t("Could Not Read the Settings"))
+        .description(t("Nix could not evaluate your configuration. The message below says where. Fix that file, or point Nix App Center to the right folder in Preferences."))
         .child(&body)
         .build();
     page.overlay.set_child(Some(&status));

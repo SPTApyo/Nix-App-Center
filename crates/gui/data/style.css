@@ -553,3 +553,5 @@ list.history-tree > row.history-row.ahead { opacity: 0.6; }
 .version-rail button.flat { padding: 4px 0; margin: 0; border-radius: 8px; }
 .version-rail label.dim-label { font-weight: normal; }
 button.shelf-card { padding: 10px 12px; }
+
+.error-text { padding: 12px 14px; }
