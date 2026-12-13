@@ -676,7 +676,12 @@ pub fn app_updates(rev: &str, current: Option<&str>, apps: &[ProfileApp]) -> Vec
     if names.is_empty() {
         return Vec::new();
     }
-    let changed = current.map(|c| versions_at(c, &names)).unwrap_or_default();
+    // Both revisions evaluate side by side.
+    let (changed, versions) = std::thread::scope(|scope| {
+        let changed = scope.spawn(|| current.map(|c| versions_at(c, &names)).unwrap_or_default());
+        let versions = versions_at(rev, &names);
+        (changed.join().unwrap_or_default(), versions)
+    });
     let plain: Vec<ProfileApp> = apps
         .iter()
         .filter(|a| {
@@ -687,7 +692,7 @@ pub fn app_updates(rev: &str, current: Option<&str>, apps: &[ProfileApp]) -> Vec
         })
         .cloned()
         .collect();
-    newer_apps(&plain, &versions_at(rev, &names))
+    newer_apps(&plain, &versions)
 }
 
 /// `attr` in nixos-unstable, when its version there is newer than

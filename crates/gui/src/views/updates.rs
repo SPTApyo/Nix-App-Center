@@ -307,33 +307,59 @@ impl SimpleComponent for UpdatesModel {
     }
 }
 
+/// The other inputs of the configuration's flakes, with their head.
+type InputHeads = Vec<(nix_app_center_core::FlakeInput, Option<Latest>)>;
+
 /// Reads the pin, the branch head and the app changes. Blocking.
 fn check() -> Check {
     let source = nix_app_center_core::current_source();
-    let latest = source
-        .branch
-        .as_deref()
-        .and_then(nix_app_center_core::latest);
-    let apps = match &latest {
-        Some(l) if source.rev.as_deref() != Some(l.rev.as_str()) => {
-            nix_app_center_core::app_updates(
-                &l.rev,
-                source.rev.as_deref(),
-                &nix_app_center_core::updatable_apps(&source),
-            )
+    // Each part waits on the network or Nix: run them side by side.
+    std::thread::scope(|scope| {
+        let new_release = scope.spawn(|| {
+            source
+                .branch
+                .as_deref()
+                .and_then(nix_app_center_core::newer_release)
+        });
+        let inputs = scope.spawn(|| {
+            let inputs = nix_app_center_core::flake_inputs(&source);
+            let mismatch = nix_app_center_core::release_mismatch(&source, &inputs);
+            (input_heads(inputs), mismatch)
+        });
+        let latest = source
+            .branch
+            .as_deref()
+            .and_then(nix_app_center_core::latest);
+        let apps = match &latest {
+            Some(l) if source.rev.as_deref() != Some(l.rev.as_str()) => {
+                nix_app_center_core::app_updates(
+                    &l.rev,
+                    source.rev.as_deref(),
+                    &nix_app_center_core::updatable_apps(&source),
+                )
+            }
+            _ => Vec::new(),
+        };
+        let command =
+            nix_app_center_core::update_command(&source, &nix_app_center_core::detect_layout());
+        let new_release = new_release.join().ok().flatten();
+        let (inputs, mismatch) = inputs.join().unwrap_or_default();
+        Check {
+            source: source.clone(),
+            latest,
+            apps,
+            command,
+            new_release,
+            inputs,
+            mismatch,
         }
-        _ => Vec::new(),
-    };
-    let command =
-        nix_app_center_core::update_command(&source, &nix_app_center_core::detect_layout());
-    let new_release = source
-        .branch
-        .as_deref()
-        .and_then(nix_app_center_core::newer_release);
-    let inputs = nix_app_center_core::flake_inputs(&source);
-    let mismatch = nix_app_center_core::release_mismatch(&source, &inputs);
+    })
+}
+
+/// The head of each input.
+fn input_heads(inputs: Vec<nix_app_center_core::FlakeInput>) -> InputHeads {
     // A few fetches at a time: each one may download its source.
-    let inputs = inputs
+    inputs
         .chunks(4)
         .flat_map(|chunk| {
             let handles: Vec<_> = chunk
@@ -351,16 +377,7 @@ fn check() -> Check {
                 .filter_map(|h| h.join().ok())
                 .collect::<Vec<_>>()
         })
-        .collect();
-    Check {
-        source,
-        latest,
-        apps,
-        command,
-        new_release,
-        inputs,
-        mismatch,
-    }
+        .collect()
 }
 
 /// Held apps, with their installed copy when found.
