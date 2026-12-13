@@ -33,6 +33,8 @@ pub enum StorageMsg {
     Reload,
     Refresh,
     Loaded(Result<StorageReport, String>),
+    /// The last report, shown while a new one is measured.
+    Cached(StorageReport),
     /// Runs clean-up steps in the build log dialog.
     Clean(Vec<Vec<String>>),
     Cleaned,
@@ -106,7 +108,14 @@ impl SimpleComponent for StorageModel {
                 self.loading = true;
                 self.rebuild(&sender);
                 let s = sender.input_sender().clone();
+                let first = self.report.is_none();
                 std::thread::spawn(move || {
+                    if let Some(last) = first
+                        .then(nix_app_center_core::last_storage_report)
+                        .flatten()
+                    {
+                        let _ = s.send(StorageMsg::Cached(last));
+                    }
                     let optimised = nix_app_center_core::auto_optimise_on();
                     let _ = s.send(StorageMsg::Optimised(optimised));
                     let res = nix_app_center_core::storage_report().map_err(|e| e.to_string());
@@ -138,6 +147,12 @@ impl SimpleComponent for StorageModel {
                 std::thread::spawn(move || {
                     let _ = s.send(StorageMsg::HomeLoaded(nix_app_center_core::home_usage()));
                 });
+            }
+            StorageMsg::Cached(last) => {
+                if self.report.is_none() {
+                    self.report = Some(Ok(last));
+                    self.rebuild(&sender);
+                }
             }
             StorageMsg::Loaded(res) => {
                 self.loading = false;
@@ -271,11 +286,11 @@ impl StorageModel {
             self.content.remove(&child);
         }
         let report = match (&self.report, self.loading) {
-            (_, true) | (None, _) => {
+            (None, _) | (Some(Err(_)), true) => {
                 self.content.append(&storage_skeleton());
                 return;
             }
-            (Some(Err(e)), _) => {
+            (Some(Err(e)), false) => {
                 self.content.append(&util::dim_label(&util::failed(e)));
                 return;
             }
@@ -284,7 +299,10 @@ impl StorageModel {
         if let Some(status) = &self.status {
             self.content.append(&util::dim_label(status));
         }
-        let sections = [overview(report, sender), self.cleanups(report, sender)];
+        let sections = [
+            overview(report, self.loading, sender),
+            self.cleanups(report, sender),
+        ];
         for (i, sec) in sections.iter().enumerate() {
             util::appear(sec, i * 2);
             self.content.append(sec);
@@ -462,7 +480,11 @@ fn why_dialog(
 }
 
 /// Totals, the pie chart and its legend.
-fn overview(r: &StorageReport, sender: &ComponentSender<StorageModel>) -> gtk::Box {
+fn overview(
+    r: &StorageReport,
+    measuring: bool,
+    sender: &ComponentSender<StorageModel>,
+) -> gtk::Box {
     let slices: Vec<(Category, u64)> = r
         .categories
         .iter()
@@ -577,14 +599,23 @@ fn overview(r: &StorageReport, sender: &ComponentSender<StorageModel>) -> gtk::B
         .replace("{free}", &size(r.disk_free))
         .replace("{disk}", &size(r.disk_size));
     let refresh = gtk::Button::builder()
-        .child(
+        .valign(gtk::Align::Center)
+        .sensitive(!measuring)
+        .build();
+    if measuring {
+        // The sizes shown are the last measured ones.
+        let busy = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        busy.append(&adw::Spinner::new());
+        busy.append(&gtk::Label::new(Some(&t("Measure Again"))));
+        refresh.set_child(Some(&busy));
+    } else {
+        refresh.set_child(Some(
             &adw::ButtonContent::builder()
                 .icon_name("view-refresh-symbolic")
                 .label(t("Measure Again"))
                 .build(),
-        )
-        .valign(gtk::Align::Center)
-        .build();
+        ));
+    }
     refresh.add_css_class("flat");
     refresh.connect_clicked({
         let s = sender.input_sender().clone();

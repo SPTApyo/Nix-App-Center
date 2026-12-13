@@ -113,9 +113,9 @@ pub use session_cache::{
 };
 pub use settings::{load_settings, save_settings, Settings};
 pub use storage::{
-    auto_cleanup, auto_optimise_on, clear_cache, home_usage, optimise_command, set_auto_cleanup,
-    storage_report, store_free_space, AppOrigin, AppSize, AutoCleanup, Category, GenProfile,
-    Generation, HomeDir, HomeKind, StorageReport,
+    auto_cleanup, auto_optimise_on, clear_cache, home_usage, last_storage_report, optimise_command,
+    set_auto_cleanup, storage_report, store_free_space, AppOrigin, AppSize, AutoCleanup, Category,
+    GenProfile, Generation, HomeDir, HomeKind, StorageReport,
 };
 pub use system_settings::{
     load_settings as load_system_settings, update_inputs_steps,
