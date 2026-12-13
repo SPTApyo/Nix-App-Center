@@ -2,6 +2,8 @@
 //! to be applied, the Apply button and the last generations.
 
 use std::cell::RefCell;
+use std::collections::HashMap;
+use std::path::PathBuf;
 use std::rc::Rc;
 
 use adw::prelude::*;
@@ -14,17 +16,22 @@ use crate::views::history::{app_card, card_widget, desktop_files};
 struct State {
     pending: bool,
     changes: Option<(Vec<String>, Vec<String>)>,
-    generation: Option<u32>,
+    points: Vec<nix_app_center_core::HistoryPoint>,
+    apps: HashMap<String, PathBuf>,
 }
 
+/// Blocking: run it off the main thread.
 fn state() -> State {
+    let pending = nix_app_center_core::apply_pending();
     State {
-        pending: nix_app_center_core::apply_pending(),
+        pending,
         changes: nix_app_center_core::pending_changes(),
-        generation: nix_app_center_core::history()
-            .iter()
-            .find(|p| p.current)
-            .map(|p| p.number),
+        points: nix_app_center_core::history(),
+        apps: if pending {
+            desktop_files()
+        } else {
+            HashMap::new()
+        },
     }
 }
 
@@ -40,12 +47,17 @@ pub fn build() -> gtk::ScrolledWindow {
     let refresh = {
         let (body, shown) = (body.clone(), shown.clone());
         move || {
-            let now = state();
-            if shown.borrow().as_ref() == Some(&now) {
-                return;
-            }
-            fill(&body, &now);
-            shown.replace(Some(now));
+            let (body, shown) = (body.clone(), shown.clone());
+            gtk::glib::spawn_future_local(async move {
+                let Ok(now) = gtk::gio::spawn_blocking(state).await else {
+                    return;
+                };
+                if shown.borrow().as_ref() == Some(&now) {
+                    return;
+                }
+                fill(&body, &now);
+                shown.replace(Some(now));
+            });
         }
     };
     scroller.connect_map({
@@ -78,7 +90,7 @@ fn fill(body: &gtk::Box, state: &State) {
     while let Some(child) = body.first_child() {
         body.remove(&child);
     }
-    let points = nix_app_center_core::history();
+    let points = &state.points;
     let current = points.iter().find(|p| p.current);
 
     // This machine.
@@ -98,7 +110,7 @@ fn fill(body: &gtk::Box, state: &State) {
             v.split('.').take(2).collect::<Vec<_>>().join(".")
         ));
     }
-    if let Some(n) = state.generation {
+    if let Some(n) = current.map(|p| p.number) {
         about.push(t("Generation {}").replace("{}", &n.to_string()));
     }
     names.append(&crate::util::dim_label(&about.join(", ")));
@@ -108,15 +120,15 @@ fn fill(body: &gtk::Box, state: &State) {
     // What waits to be applied.
     body.append(&heading(&t("Waiting to Be Applied")));
     if state.pending {
-        let apps = desktop_files();
+        let apps = &state.apps;
         let (added, removed) = state.changes.clone().unwrap_or_default();
         let cards: Vec<_> = added
             .iter()
-            .map(|a| app_card(a, t("added"), "success", &apps))
+            .map(|a| app_card(a, t("added"), "success", apps))
             .chain(
                 removed
                     .iter()
-                    .map(|a| app_card(a, t("removed"), "error", &apps)),
+                    .map(|a| app_card(a, t("removed"), "error", apps)),
             )
             .collect();
         if cards.is_empty() {
