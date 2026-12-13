@@ -19,8 +19,12 @@ pub(crate) struct NixPkgEntry {
 pub(crate) const SEARCH_CACHE_TTL_SECS: u64 = 3600;
 
 /// Raw `nix search` results of nixpkgs and of the configuration's other
-/// flakes, searched side by side; empty when `nix` fails.
-pub(crate) fn raw_nix_search(patterns: &[String]) -> Vec<Package> {
+/// flakes, searched side by side; empty when `nix` fails. nixpkgs comes
+/// from `index` when it answers.
+pub(crate) fn raw_nix_search(
+    patterns: &[String],
+    index: impl FnOnce() -> Option<Vec<Package>>,
+) -> Vec<Package> {
     let flakes: Vec<_> = crate::config_layout::flake_sources()
         .into_iter()
         .map(|(name, flake)| {
@@ -28,7 +32,7 @@ pub(crate) fn raw_nix_search(patterns: &[String]) -> Vec<Package> {
             std::thread::spawn(move || raw_flake_search(&flake, Some(&name), &patterns))
         })
         .collect();
-    let mut out = raw_flake_search(crate::nixpkgs_ref(), None, patterns);
+    let mut out = index().unwrap_or_else(|| raw_flake_search(crate::nixpkgs_ref(), None, patterns));
     for h in flakes {
         out.extend(h.join().unwrap_or_default());
     }
@@ -137,13 +141,15 @@ pub fn search(query: &str) -> Vec<Package> {
         return vec![];
     }
 
-    let tokens: Vec<String> = query.split_whitespace().map(regex_escape).collect();
+    let words: Vec<String> = query.split_whitespace().map(str::to_string).collect();
+    let tokens: Vec<String> = words.iter().map(|w| regex_escape(w)).collect();
 
-    let packages: Vec<Package> =
-        crate::cache::cached_search(query, SEARCH_CACHE_TTL_SECS, || raw_nix_search(&tokens))
-            .into_iter()
-            .filter(|p| !is_internal(&p.attr))
-            .collect();
+    let packages: Vec<Package> = crate::cache::cached_search(query, SEARCH_CACHE_TTL_SECS, || {
+        raw_nix_search(&tokens, || crate::nixos_search::search(&words))
+    })
+    .into_iter()
+    .filter(|p| !is_internal(&p.attr))
+    .collect();
 
     // Merge case aliases such as `superTux` and `supertux`.
     let mut canon: HashMap<String, Package> = HashMap::new();
@@ -197,7 +203,8 @@ pub struct SearchResult {
 }
 
 /// `search` results with their AppStream icon and rating, from the local
-/// database, else from one Flathub query, else from nixsoftware.org.
+/// database, else from one Flathub query, else from nixsoftware.org, else
+/// from search.nixos.org.
 pub fn search_apps(query: &str) -> Vec<SearchResult> {
     let rate_handle = std::thread::spawn(odrs_ratings);
 
@@ -287,9 +294,25 @@ pub fn search_apps(query: &str) -> Vec<SearchResult> {
             }
         })
         .collect();
+    with_index_icons(&mut out);
     let candidates = keyword_handle.join().unwrap_or_default();
     out.extend(keyword_apps(candidates, &claimed, &out));
     out
+}
+
+/// Gives the nixpkgs results without an icon the one search.nixos.org
+/// extracted from the package.
+fn with_index_icons(results: &mut [SearchResult]) {
+    let bare = |r: &SearchResult| r.icon_url.is_none() && r.package.source.is_none();
+    let attrs: Vec<String> = results
+        .iter()
+        .filter(|r| bare(r))
+        .map(|r| r.package.attr.clone())
+        .collect();
+    let media = crate::nixos_search::media(&attrs);
+    for r in results.iter_mut().filter(|r| bare(r)) {
+        r.icon_url = media.get(&r.package.attr).and_then(|m| m.icon_url.clone());
+    }
 }
 
 /// Apps whose AppStream keywords or categories match, as VLC for

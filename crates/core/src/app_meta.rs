@@ -66,9 +66,28 @@ pub struct AppMeta {
 pub fn app_meta(pkg: &Package, screenshot_target_w: u32) -> AppMeta {
     let owned = pkg.clone();
     let nix_handle = std::thread::spawn(move || detail(&owned));
+    let index_handle = pkg.source.is_none().then(|| {
+        let attr = [pkg.attr.clone()];
+        std::thread::spawn(move || crate::nixos_search::media(&attr).into_values().next())
+    });
     let fh = flathub_meta_for(pkg, screenshot_target_w);
     let nix = nix_handle.join().ok().flatten();
-    merge_app_meta(pkg, fh.as_ref(), nix.as_ref())
+    let mut meta = merge_app_meta(pkg, fh.as_ref(), nix.as_ref());
+    if let Some(media) = index_handle.and_then(|h| h.join().ok().flatten()) {
+        with_index_media(&mut meta, media);
+    }
+    meta
+}
+
+/// Fills the icon and screenshots Flathub lacks with search.nixos.org's.
+fn with_index_media(meta: &mut AppMeta, media: crate::nixos_search::Media) {
+    if meta.icon_url.is_none() {
+        meta.icon_url = media.icon_url;
+    }
+    if meta.screenshot_urls.is_empty() {
+        meta.screenshot_urls = media.screenshot_urls;
+        meta.screenshot_captions = media.screenshot_captions;
+    }
 }
 
 /// Flathub metadata of `pkg`, by name then by attr. Waits for a
@@ -494,5 +513,33 @@ mod tests {
         pkg.name = String::new();
         let meta = merge_app_meta(&pkg, None, None);
         assert_eq!(meta.name, "example");
+    }
+
+    #[test]
+    fn the_index_fills_only_what_flathub_lacks() {
+        let media = crate::nixos_search::Media {
+            icon_url: Some("https://search.nixos.org/icons/a.svg".into()),
+            screenshot_urls: vec!["https://example.org/a.png".into()],
+            screenshot_captions: vec![None],
+        };
+        let mut bare = AppMeta::default();
+        with_index_media(&mut bare, media.clone());
+        assert_eq!(bare.icon_url, media.icon_url);
+        assert_eq!(bare.screenshot_urls, media.screenshot_urls);
+
+        let mut known = AppMeta {
+            icon_url: Some("https://dl.flathub.org/icon.png".into()),
+            screenshot_urls: vec!["https://dl.flathub.org/shot.png".into()],
+            ..AppMeta::default()
+        };
+        with_index_media(&mut known, media);
+        assert_eq!(
+            known.icon_url.as_deref(),
+            Some("https://dl.flathub.org/icon.png")
+        );
+        assert_eq!(
+            known.screenshot_urls,
+            vec!["https://dl.flathub.org/shot.png".to_string()]
+        );
     }
 }
