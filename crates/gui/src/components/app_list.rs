@@ -320,11 +320,14 @@ impl SimpleComponent for AppList {
                 self.stack.set_visible_child_name("loading");
             }
             AppListInput::SetMeta(meta) => {
+                // Rows already shown do not fade in again.
+                self.stack.add_css_class("settled");
                 self.meta = meta;
                 self.rebuild_sidebar(&sender);
                 self.apply();
             }
             AppListInput::Set(items) => {
+                self.stack.remove_css_class("settled");
                 self.items = items;
                 self.meta.clear();
                 // A new search keeps only the sort.
@@ -364,6 +367,7 @@ impl SimpleComponent for AppList {
                 }
             }
             AppListInput::Choose(choice) => {
+                self.stack.add_css_class("settled");
                 let f = &mut self.filters;
                 match choice {
                     Choice::ByName(v) => f.by_name = v,
@@ -375,6 +379,7 @@ impl SimpleComponent for AppList {
                 self.apply();
             }
             AppListInput::Reset => {
+                self.stack.add_css_class("settled");
                 self.filters = Filters::default();
                 self.rebuild_sidebar(&sender);
                 self.apply();

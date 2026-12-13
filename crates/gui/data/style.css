@@ -367,19 +367,19 @@ label.app-tile-summary { opacity: 0.6; }
 }
 list.boxed-list > row,
 flowbox > flowboxchild,
-.appear { animation: nix-app-center-appear 320ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
-list.boxed-list > row:nth-child(2), flowbox > flowboxchild:nth-child(2), .appear-1 { animation-delay: 30ms; }
-list.boxed-list > row:nth-child(3), flowbox > flowboxchild:nth-child(3), .appear-2 { animation-delay: 60ms; }
-list.boxed-list > row:nth-child(4), flowbox > flowboxchild:nth-child(4), .appear-3 { animation-delay: 90ms; }
-list.boxed-list > row:nth-child(5), flowbox > flowboxchild:nth-child(5), .appear-4 { animation-delay: 120ms; }
-list.boxed-list > row:nth-child(6), flowbox > flowboxchild:nth-child(6), .appear-5 { animation-delay: 150ms; }
-list.boxed-list > row:nth-child(7), flowbox > flowboxchild:nth-child(7), .appear-6 { animation-delay: 180ms; }
-list.boxed-list > row:nth-child(8), flowbox > flowboxchild:nth-child(8), .appear-7 { animation-delay: 210ms; }
-list.boxed-list > row:nth-child(9), flowbox > flowboxchild:nth-child(9), .appear-8 { animation-delay: 240ms; }
-list.boxed-list > row:nth-child(10), flowbox > flowboxchild:nth-child(10), .appear-9 { animation-delay: 270ms; }
-list.boxed-list > row:nth-child(11), flowbox > flowboxchild:nth-child(11), .appear-10 { animation-delay: 300ms; }
-list.boxed-list > row:nth-child(12), flowbox > flowboxchild:nth-child(12), .appear-11 { animation-delay: 330ms; }
-list.boxed-list > row:nth-child(n+13), flowbox > flowboxchild:nth-child(n+13) { animation-delay: 360ms; }
+.appear { animation: nix-app-center-appear 200ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+list.boxed-list > row:nth-child(2), flowbox > flowboxchild:nth-child(2), .appear-1 { animation-delay: 15ms; }
+list.boxed-list > row:nth-child(3), flowbox > flowboxchild:nth-child(3), .appear-2 { animation-delay: 30ms; }
+list.boxed-list > row:nth-child(4), flowbox > flowboxchild:nth-child(4), .appear-3 { animation-delay: 45ms; }
+list.boxed-list > row:nth-child(5), flowbox > flowboxchild:nth-child(5), .appear-4 { animation-delay: 60ms; }
+list.boxed-list > row:nth-child(6), flowbox > flowboxchild:nth-child(6), .appear-5 { animation-delay: 75ms; }
+list.boxed-list > row:nth-child(7), flowbox > flowboxchild:nth-child(7), .appear-6 { animation-delay: 90ms; }
+list.boxed-list > row:nth-child(8), flowbox > flowboxchild:nth-child(8), .appear-7 { animation-delay: 105ms; }
+list.boxed-list > row:nth-child(9), flowbox > flowboxchild:nth-child(9), .appear-8 { animation-delay: 120ms; }
+list.boxed-list > row:nth-child(10), flowbox > flowboxchild:nth-child(10), .appear-9 { animation-delay: 135ms; }
+list.boxed-list > row:nth-child(11), flowbox > flowboxchild:nth-child(11), .appear-10 { animation-delay: 150ms; }
+list.boxed-list > row:nth-child(12), flowbox > flowboxchild:nth-child(12), .appear-11 { animation-delay: 165ms; }
+list.boxed-list > row:nth-child(n+13), flowbox > flowboxchild:nth-child(n+13) { animation-delay: 180ms; }
 .settled list.boxed-list > row,
 .settled flowbox > flowboxchild { animation: none; }
 .skeleton { border-radius: 7px; }
