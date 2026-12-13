@@ -391,6 +391,11 @@ pub fn package_for_app(app_id: &str, name: &str) -> Option<Package> {
         .map(|(p, _)| p)
 }
 
+/// True once the AppStream file is loaded.
+pub(crate) fn is_ready() -> bool {
+    DB.get().is_some()
+}
+
 /// The AppStream entry of `p`, by name then attr. Curated mappings win
 /// both ways: `zoom` is not `us.zoom.Zoom`.
 pub(crate) fn lookup_package(p: &Package) -> Option<&'static Entry> {
