@@ -228,6 +228,8 @@ struct Page {
     detail: gtk::Box,
     logs: gtk::Button,
     points: Rc<RefCell<Vec<HistoryPoint>>>,
+    /// The installed apps, read with the points.
+    apps: Rc<RefCell<HashMap<String, PathBuf>>>,
     /// Each row's generation, lane and drawn piece of the tree.
     rows: Rc<RefCell<Vec<(u32, usize, gtk::DrawingArea)>>>,
     /// The marker goes from the first generation to the second; the third
@@ -301,6 +303,7 @@ pub fn page() -> gtk::Widget {
         detail,
         logs,
         points: Rc::default(),
+        apps: Rc::default(),
         rows: Rc::default(),
         slide: Rc::new(RefCell::new((0, 0, 1.0))),
     };
@@ -329,10 +332,28 @@ pub fn page() -> gtk::Widget {
 }
 
 impl Page {
+    /// Reads the generations off the main thread, then shows them.
     fn reload(&self) {
-        self.logs
-            .set_visible(!nix_app_center_core::task_logs().is_empty());
-        let points = nix_app_center_core::history();
+        let page = self.clone();
+        gtk::glib::spawn_future_local(async move {
+            let read = || {
+                let logs = !nix_app_center_core::task_logs().is_empty();
+                (logs, nix_app_center_core::history(), desktop_files())
+            };
+            if let Ok((logs, points, apps)) = gtk::gio::spawn_blocking(read).await {
+                page.show(logs, points, apps);
+            }
+        });
+    }
+
+    fn show(&self, logs: bool, points: Vec<HistoryPoint>, apps: HashMap<String, PathBuf>) {
+        self.logs.set_visible(logs);
+        // Nothing changed: keep the rows and the selection.
+        let built = self.list.row_at_index(0).is_some();
+        if built && *self.points.borrow() == points && *self.apps.borrow() == apps {
+            return;
+        }
+        *self.apps.borrow_mut() = apps;
         while let Some(row) = self.list.row_at_index(0) {
             self.list.remove(&row);
         }
@@ -359,7 +380,7 @@ impl Page {
             .unwrap_or(1);
         let current = points.iter().find(|p| p.current).map(|p| p.number);
         let lineage = lineage(&points, current);
-        let apps = desktop_files();
+        let apps = self.apps.borrow();
         for (p, lane) in points.iter().zip(&lanes) {
             let parent = p.parent.and_then(|n| points.iter().find(|q| q.number == n));
             let ahead = !lineage.contains(&p.number);
@@ -367,6 +388,7 @@ impl Page {
             self.list.append(&row);
             self.rows.borrow_mut().push((p.number, lane.col, rail));
         }
+        drop(apps);
         let at = current.unwrap_or(points[0].number);
         *self.slide.borrow_mut() = (at, at, 1.0);
         *self.points.borrow_mut() = points;
@@ -520,7 +542,7 @@ impl Page {
             self.detail
                 .append(&crate::util::dim_label(&format!("NixOS {v}")));
         }
-        let apps = desktop_files();
+        let apps = self.apps.borrow();
         let (heading, cards) = if p.current {
             let parent = p
                 .parent
