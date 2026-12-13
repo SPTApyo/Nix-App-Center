@@ -200,13 +200,12 @@ pub struct SearchResult {
 /// database, else from one Flathub query, else from nixsoftware.org.
 pub fn search_apps(query: &str) -> Vec<SearchResult> {
     let rate_handle = std::thread::spawn(odrs_ratings);
-    let db_ready = appstream_db::is_ready();
 
     // Fetch Flathub while `nix search` runs.
-    let icon_handle = (!db_ready).then(|| {
+    let icon_handle = {
         let q = query.to_string();
         std::thread::spawn(move || flathub_icon_map(&q))
-    });
+    };
 
     // Curated apps of nixsoftware.org fill what both miss.
     let ns_handle = {
@@ -222,16 +221,7 @@ pub fn search_apps(query: &str) -> Vec<SearchResult> {
 
     let pkgs = search(query);
 
-    let hits = match icon_handle {
-        Some(h) => h.join().unwrap_or_default(),
-        None if pkgs
-            .iter()
-            .any(|p| appstream_db::lookup_package(p).is_none()) =>
-        {
-            flathub_icon_map(query)
-        }
-        None => HashMap::new(),
-    };
+    let hits = icon_handle.join().unwrap_or_default();
 
     let _ = rate_handle.join();
     let ns = ns_handle.join().unwrap_or_default();
