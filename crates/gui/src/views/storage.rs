@@ -498,8 +498,10 @@ fn overview(
     pie.set_content_height(200);
     pie.set_valign(gtk::Align::Center);
     let parts = slices.clone();
-    // Share of the circle drawn, animated once.
-    let progress = std::rc::Rc::new(std::cell::Cell::new(0.0_f64));
+    // Share of the circle drawn, swept once per session.
+    static SWEPT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    let swept = SWEPT.load(std::sync::atomic::Ordering::Relaxed);
+    let progress = std::rc::Rc::new(std::cell::Cell::new(if swept { 1.0 } else { 0.0 }));
     let drawn = progress.clone();
     pie.set_draw_func(move |_, cr, w, h| {
         let (cx, cy) = (f64::from(w) / 2.0, f64::from(h) / 2.0);
@@ -527,10 +529,14 @@ fn overview(
             pie.queue_draw();
         }
     });
-    let sweep = adw::TimedAnimation::new(&pie, 0.0, 1.0, 900, target);
+    let sweep = adw::TimedAnimation::new(&pie, 0.0, 1.0, 600, target);
     sweep.set_easing(adw::Easing::EaseOutCubic);
     // Unmapped widgets skip animations.
-    pie.connect_map(move |_| sweep.play());
+    pie.connect_map(move |_| {
+        if !SWEPT.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            sweep.play();
+        }
+    });
 
     let legend = gtk::Box::new(gtk::Orientation::Vertical, 8);
     legend.set_hexpand(true);
