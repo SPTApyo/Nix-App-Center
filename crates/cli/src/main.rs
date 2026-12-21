@@ -339,11 +339,11 @@ fn main() -> ExitCode {
                 let _ = std::io::stdin().read_to_string(&mut block);
                 let block = block.trim().to_string();
                 let home = (!block.is_empty()).then(|| block.clone());
-                if let Some(b) = &home {
-                    if let Err(e) = nix_app_center_core::parse_block(b) {
-                        eprintln!("invalid Nix syntax:\n{e}");
-                        return ExitCode::FAILURE;
-                    }
+                if let Some(b) = &home
+                    && let Err(e) = nix_app_center_core::parse_block(b)
+                {
+                    eprintln!("invalid Nix syntax:\n{e}");
+                    return ExitCode::FAILURE;
                 }
                 let pkg = Package::from_attr(attr);
                 match nix_app_center_core::set_blocks(&pkg, home, None) {

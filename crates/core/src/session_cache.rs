@@ -1,6 +1,6 @@
 //! Session memory of app metadata and image bytes.
 
-use crate::app_meta::{app_meta, AppMeta};
+use crate::app_meta::{AppMeta, app_meta};
 use crate::package::Package;
 use std::collections::{HashMap, VecDeque};
 use std::io::Read;
@@ -94,16 +94,16 @@ fn fetch_one(url: &str) -> Option<Vec<u8>> {
 /// `app_meta` memoized for the session, unless computed while the
 /// AppStream database was still loading.
 pub fn cached_app_meta(pkg: &Package, screenshot_target_w: u32) -> AppMeta {
-    if let Ok(cache) = APP_META_CACHE.lock() {
-        if let Some(m) = cache.get(&pkg.attr) {
-            return m.clone();
-        }
+    if let Ok(cache) = APP_META_CACHE.lock()
+        && let Some(m) = cache.get(&pkg.attr)
+    {
+        return m.clone();
     }
     let m = app_meta(pkg, screenshot_target_w);
-    if crate::appstream_db::is_settled() {
-        if let Ok(mut cache) = APP_META_CACHE.lock() {
-            cache.insert(pkg.attr.clone(), m.clone());
-        }
+    if crate::appstream_db::is_settled()
+        && let Ok(mut cache) = APP_META_CACHE.lock()
+    {
+        cache.insert(pkg.attr.clone(), m.clone());
     }
     m
 }
@@ -117,10 +117,10 @@ pub fn forget_app_meta(attr: &str) {
 
 /// `fetch_bytes` memoized for the session.
 pub fn cached_fetch_bytes(url: &str) -> Option<Vec<u8>> {
-    if let Ok(cache) = BYTES_CACHE.lock() {
-        if let Some(b) = cache.get(url) {
-            return Some(b);
-        }
+    if let Ok(cache) = BYTES_CACHE.lock()
+        && let Some(b) = cache.get(url)
+    {
+        return Some(b);
     }
     let b = fetch_bytes(url)?;
     if let Ok(mut cache) = BYTES_CACHE.lock() {

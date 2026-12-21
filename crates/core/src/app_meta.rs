@@ -1,8 +1,8 @@
 //! Details page metadata: AppStream first, Nix as fallback.
 
 use crate::appstream_db;
-use crate::detail::{detail, PackageDetail};
-use crate::flathub::{flathub_meta, meta_from_db, FlathubMeta, Release};
+use crate::detail::{PackageDetail, detail};
+use crate::flathub::{FlathubMeta, Release, flathub_meta, meta_from_db};
 use crate::package::Package;
 
 /// Metadata of the details page; an empty field hides its section.
@@ -459,8 +459,14 @@ mod tests {
     #[test]
     fn source_url_points_at_the_recipe_line() {
         assert_eq!(
-            source_url("/nix/store/abc-source/pkgs/by-name/vl/vlc/package.nix:315", "cf5e765").as_deref(),
-            Some("https://github.com/NixOS/nixpkgs/blob/cf5e765/pkgs/by-name/vl/vlc/package.nix#L315")
+            source_url(
+                "/nix/store/abc-source/pkgs/by-name/vl/vlc/package.nix:315",
+                "cf5e765"
+            )
+            .as_deref(),
+            Some(
+                "https://github.com/NixOS/nixpkgs/blob/cf5e765/pkgs/by-name/vl/vlc/package.nix#L315"
+            )
         );
         assert_eq!(source_url("/home/me/overlay.nix:3", "x"), None);
     }

@@ -118,16 +118,15 @@ fn resolve_apps(apps: Vec<FlathubApp>) -> Vec<(FlathubApp, Package)> {
         if let Some(pkg) = candidate_attrs(&a.name, &a.app_id)
             .iter()
             .find_map(|k| attr_map.get(k))
+            && seen.insert(pkg.attr.clone())
         {
-            if seen.insert(pkg.attr.clone()) {
-                let mut pkg = pkg.clone();
-                pkg.name = a.name.clone();
-                // AppStream summaries read better than nix descriptions.
-                if let Some(summary) = a.summary.clone().filter(|s| !s.trim().is_empty()) {
-                    pkg.description = summary;
-                }
-                out.push((a, pkg));
+            let mut pkg = pkg.clone();
+            pkg.name = a.name.clone();
+            // AppStream summaries read better than nix descriptions.
+            if let Some(summary) = a.summary.clone().filter(|s| !s.trim().is_empty()) {
+                pkg.description = summary;
             }
+            out.push((a, pkg));
         }
     }
     out
@@ -314,7 +313,7 @@ mod tests {
         let _g = crate::env_lock();
         let dir = std::env::temp_dir().join(format!("nix-app-center-cand-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::env::set_var("XDG_DATA_HOME", &dir);
+        crate::set_env("XDG_DATA_HOME", &dir);
 
         // The curated vscode mapping vetoes `code`.
         assert_eq!(
@@ -326,7 +325,7 @@ mod tests {
         assert!(keys.contains(&"steamlink".to_string()));
         assert!(!keys.contains(&"steam".to_string()));
 
-        std::env::remove_var("XDG_DATA_HOME");
+        crate::remove_env("XDG_DATA_HOME");
     }
 
     #[test]

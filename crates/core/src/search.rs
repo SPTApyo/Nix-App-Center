@@ -3,7 +3,7 @@
 use crate::appstream_db;
 use crate::flathub::flathub_icon_map;
 use crate::package::Package;
-use crate::ratings::{odrs_ratings, rating_for, Rating};
+use crate::ratings::{Rating, odrs_ratings, rating_for};
 use crate::util::{regex_escape, sanitize};
 use serde::Deserialize;
 use std::collections::HashMap;

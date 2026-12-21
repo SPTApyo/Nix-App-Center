@@ -48,102 +48,115 @@ mod util;
 mod versions;
 mod why;
 
-pub use app_meta::{app_meta, nix_releases, AppMeta};
+pub use app_meta::{AppMeta, app_meta, nix_releases};
 pub use appstream_db::{
-    apps_for_file_type, brand_colors, init_background as init_appstream_db,
+    LocalHit, apps_for_file_type, brand_colors, init_background as init_appstream_db,
     is_settled as appstream_settled, local_app, package_for_app, search_local, wait_appstream,
-    LocalHit,
 };
 pub use build_flags::BuildFlag;
-pub use caches::{cache_trusted, flake_cache, trusted_caches, untrust_cache, Cache};
+pub use caches::{Cache, cache_trusted, flake_cache, trusted_caches, untrust_cache};
 pub use categories::{
     category_sections_union, popular_packages, recently_updated_packages, resolve_dev_apps,
 };
-pub use changes::{parse as parse_changes, Change, ChangeSet, Kind as ChangeKind};
+pub use changes::{Change, ChangeSet, Kind as ChangeKind, parse as parse_changes};
 pub use config_attach::{
-    commit as attach_commit, detach, is_attached, plan as attach_plan, AttachPlan,
+    AttachPlan, commit as attach_commit, detach, is_attached, plan as attach_plan,
 };
 pub use config_gen::{
-    apply_argv, apply_config, run_reviewed, run_streaming, stop_running, ApplyOutcome,
+    ApplyOutcome, apply_argv, apply_config, run_reviewed, run_streaming, stop_running,
 };
 pub use config_gen::{default_home_block, written_line};
 pub use config_layout::{
-    detect as detect_layout, suggested_flakes, verify as verify_layout, Layout, LayoutKind,
-    ScopeTarget, Verified,
+    Layout, LayoutKind, ScopeTarget, Verified, detect as detect_layout, suggested_flakes,
+    verify as verify_layout,
 };
-pub use detail::{closure_size, detail, PackageDetail};
+pub use detail::{PackageDetail, closure_size, detail};
 pub use enabled::{config_allows, declared_in, enabled_modules};
 pub use extensions::{
-    extension_name, extensions, extensions_exclusive, takes_extensions, Extension,
+    Extension, extension_name, extensions, extensions_exclusive, takes_extensions,
 };
-pub use flathub::{flathub_installs, Addon, DevApp, Release};
+pub use flathub::{Addon, DevApp, Release, flathub_installs};
 pub use foreign::{appimage_files, installer_name, remove_foreign};
 pub use history::{
-    apps_diff, go_back_steps, history, kept_diff, needs_restart, pending_changes,
-    record as record_history, restore as restore_history, running_specialisation, AppsDiff,
-    Point as HistoryPoint, Scope as HistoryScope,
+    AppsDiff, Point as HistoryPoint, Scope as HistoryScope, apps_diff, go_back_steps, history,
+    kept_diff, needs_restart, pending_changes, record as record_history,
+    restore as restore_history, running_specialisation,
 };
 pub use http::exists as url_exists;
-pub use installed::{find as find_installed, installed_index, Installed, Origin};
-pub use launch::{run, run_command, run_failure, shell, shell_command, ShellOutcome};
+pub use installed::{Installed, Origin, find as find_installed, installed_index};
+pub use launch::{ShellOutcome, run, run_command, run_failure, shell, shell_command};
 pub use locate::{download_locate_db, locate_binary, locate_ready};
 pub use manifest::{
-    allow, applied, applied_since, apply_pending, import_flake_module, keep, keep_allowing,
-    load_manifest, pin_at, pin_current, set_blocks, set_extensions, set_flags, set_mode,
-    set_option, set_options, set_pin, trust_cache, unkeep, unset_option, unset_options, Allowance,
-    InstallMode, KeptEntry, Manifest, Pin,
+    Allowance, InstallMode, KeptEntry, Manifest, Pin, allow, applied, applied_since, apply_pending,
+    import_flake_module, keep, keep_allowing, load_manifest, pin_at, pin_current, set_blocks,
+    set_extensions, set_flags, set_mode, set_option, set_options, set_pin, trust_cache, unkeep,
+    unset_option, unset_options,
 };
-pub use nix_check::{dry_build, parse_block, DryRun};
+pub use nix_check::{DryRun, dry_build, parse_block};
 pub use nixsoftware::similar_apps;
 pub use options::{
-    hm_module_for, module_for, search_flake_modules, search_hm_options, search_options, NixOption,
-    FLAKE_MODULE,
+    FLAKE_MODULE, NixOption, hm_module_for, module_for, search_flake_modules, search_hm_options,
+    search_options,
 };
-pub use package::{actions_for, Action, Actions, IconKind, Kind, Package};
+pub use package::{Action, Actions, IconKind, Kind, Package, actions_for};
 pub use profiles::{
-    installed_app, profile_apps, profile_packages, store_sizes, ProfileApp, ProfilePackage, Scope,
+    ProfileApp, ProfilePackage, Scope, installed_app, profile_apps, profile_packages, store_sizes,
 };
-pub use progress::{failed_assertions, refusal, FailedAssertion, Phase, Refusal, StreamEvent};
-pub use ratings::{rating_for, Rating};
-pub use required_file::{add_required_file, required_file, RequiredFile};
+pub use progress::{FailedAssertion, Phase, Refusal, StreamEvent, failed_assertions, refusal};
+pub use ratings::{Rating, rating_for};
+pub use required_file::{RequiredFile, add_required_file, required_file};
 pub use resolve::{report_mapping, resolve_app_id};
-pub use reviews::{act_on_review, reviews_for, submit_review, Review, ReviewAction};
-pub use search::{results_meta, search, search_apps, ResultMeta, SearchResult};
+pub use reviews::{Review, ReviewAction, act_on_review, reviews_for, submit_review};
+pub use search::{ResultMeta, SearchResult, results_meta, search, search_apps};
 /// A setting's value, as JSON.
 pub use serde_json::Value as SettingValue;
 pub use session_cache::{
     cached_app_meta, cached_bytes_if_present, cached_fetch_bytes, forget_app_meta, known_icon_url,
     remember_icon_url,
 };
-pub use settings::{load_settings, save_settings, Settings};
+pub use settings::{Settings, load_settings, save_settings};
 pub use storage::{
-    auto_cleanup, auto_optimise_on, clear_cache, home_usage, last_storage_report, optimise_command,
-    set_auto_cleanup, storage_report, store_free_space, AppOrigin, AppSize, AutoCleanup, Category,
-    GenProfile, Generation, HomeDir, HomeKind, StorageReport,
+    AppOrigin, AppSize, AutoCleanup, Category, GenProfile, Generation, HomeDir, HomeKind,
+    StorageReport, auto_cleanup, auto_optimise_on, clear_cache, home_usage, last_storage_report,
+    optimise_command, set_auto_cleanup, storage_report, store_free_space,
 };
 pub use system_settings::{
-    load_settings as load_system_settings, update_inputs_steps,
-    write_settings as write_system_settings, Setting, SettingKind,
+    Setting, SettingKind, load_settings as load_system_settings, update_inputs_steps,
+    write_settings as write_system_settings,
 };
-pub use task_log::{save_task_log, task_logs, TaskLog};
-pub use tried::{garbage_collect, load_tried, record_tried, remove_tried, TriedEntry, TriedLog};
+pub use task_log::{TaskLog, save_task_log, task_logs};
+pub use tried::{TriedEntry, TriedLog, garbage_collect, load_tried, record_tried, remove_tried};
 pub use updates::{
-    app_updates, current_source, drop_release_backup, flake_inputs, input_latest,
-    inputs_update_command, installable, latest, newer_in_unstable, newer_release, nixpkgs_ref,
-    pinned_rev, release_mismatch, release_plan, revert_release_edit, updatable_apps,
-    update_command, version_newer, write_release_edit, AppUpdate, FlakeInput, Latest, ReleaseEdit,
-    ReleasePlan, Source, UpdateMethod,
+    AppUpdate, FlakeInput, Latest, ReleaseEdit, ReleasePlan, Source, UpdateMethod, app_updates,
+    current_source, drop_release_backup, flake_inputs, input_latest, inputs_update_command,
+    installable, latest, newer_in_unstable, newer_release, nixpkgs_ref, pinned_rev,
+    release_mismatch, release_plan, revert_release_edit, updatable_apps, update_command,
+    version_newer, write_release_edit,
 };
 pub use user_profile::{
-    nix_env_names, nix_env_remove, profile_add, profile_elements, profile_remove, ProfileElement,
+    ProfileElement, nix_env_names, nix_env_remove, profile_add, profile_elements, profile_remove,
 };
-pub use util::{is_root, now_unix, ROOT_REFUSAL};
-pub use versions::{versions, VersionChoice};
-pub use why::{why, Keeper};
+pub use util::{ROOT_REFUSAL, is_root, now_unix};
+pub use versions::{VersionChoice, versions};
+pub use why::{Keeper, why};
 
 // Serializes tests that change environment variables.
 #[cfg(test)]
 pub(crate) fn env_lock() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// `std::env::set_var` for a test holding `env_lock`.
+#[cfg(test)]
+pub(crate) fn set_env(key: &str, value: impl AsRef<std::ffi::OsStr>) {
+    // SAFETY: tests touching the environment hold env_lock.
+    unsafe { std::env::set_var(key, value) }
+}
+
+/// `std::env::remove_var` for a test holding `env_lock`.
+#[cfg(test)]
+pub(crate) fn remove_env(key: &str) {
+    // SAFETY: tests touching the environment hold env_lock.
+    unsafe { std::env::remove_var(key) }
 }

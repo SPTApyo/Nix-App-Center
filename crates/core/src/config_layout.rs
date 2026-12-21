@@ -459,11 +459,11 @@ fn nixos_hosts(flake_src: &str) -> Vec<String> {
     for (idx, _) in flake_src.match_indices("nixosConfigurations") {
         let rest = &flake_src[idx + "nixosConfigurations".len()..];
         // `nixosConfigurations.laptop = …`
-        if let Some(after_dot) = rest.strip_prefix('.') {
-            if let Some(name) = take_ident(after_dot) {
-                out.push(name);
-                continue;
-            }
+        if let Some(after_dot) = rest.strip_prefix('.')
+            && let Some(name) = take_ident(after_dot)
+        {
+            out.push(name);
+            continue;
         }
         // `nixosConfigurations = { laptop = … }`
         if let Some(brace) = rest.find('{') {
@@ -492,10 +492,10 @@ fn hm_user_in_dir(dir: &Path) -> Option<String> {
     let entries = std::fs::read_dir(dir).ok()?;
     for entry in entries.filter_map(Result::ok) {
         let path = entry.path();
-        if path.extension().is_some_and(|e| e == "nix") {
-            if let Some(user) = hm_user_in_src(&read(&path)) {
-                return Some(user);
-            }
+        if path.extension().is_some_and(|e| e == "nix")
+            && let Some(user) = hm_user_in_src(&read(&path))
+        {
+            return Some(user);
         }
     }
     None
@@ -667,9 +667,10 @@ mod tests {
                 "nixos-config",
                 "git+file:///home/u/nixos-config"
             ]));
-        assert!(args
-            .windows(3)
-            .any(|w| w == ["--override-input", "local", "path:/home/u/mods"]));
+        assert!(
+            args.windows(3)
+                .any(|w| w == ["--override-input", "local", "path:/home/u/mods"])
+        );
         assert!(
             !args.iter().any(|a| a == "nixpkgs"),
             "remote inputs stay locked"
@@ -719,10 +720,10 @@ mod tests {
             "{ imports = [ ./hardware-configuration.nix ]; }",
         );
         write(&dir, "home.nix", "{ home-manager.users.alice = { ... }; }");
-        std::env::set_var("NIX_APP_CENTER_CONFIG_DIR", &dir);
+        crate::set_env("NIX_APP_CENTER_CONFIG_DIR", &dir);
 
         let layout = detect();
-        std::env::remove_var("NIX_APP_CENTER_CONFIG_DIR");
+        crate::remove_env("NIX_APP_CENTER_CONFIG_DIR");
 
         assert_eq!(
             layout.kind,
@@ -762,28 +763,27 @@ mod tests {
         let _g = crate::env_lock();
         let dir = fixture("legacy");
         write(&dir, "configuration.nix", "{ imports = [ ]; }");
-        std::env::set_var("NIX_APP_CENTER_CONFIG_DIR", &dir);
+        crate::set_env("NIX_APP_CENTER_CONFIG_DIR", &dir);
 
         let layout = detect();
-        std::env::remove_var("NIX_APP_CENTER_CONFIG_DIR");
+        crate::remove_env("NIX_APP_CENTER_CONFIG_DIR");
 
         assert_eq!(layout.kind, LayoutKind::NixosLegacy { dir });
         assert_eq!(layout.apply, ["sudo", "nixos-rebuild", "switch"]);
         assert!(layout.system.is_some());
     }
 
-    const FLAKE_PARTS: &str =
-        "outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } { imports = [ ./hosts.nix ]; };";
+    const FLAKE_PARTS: &str = "outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } { imports = [ ./hosts.nix ]; };";
 
     #[test]
     fn hosts_declared_outside_flake_nix_use_the_machine_name() {
         let _g = crate::env_lock();
         let dir = fixture("flake-parts");
         write(&dir, "flake.nix", FLAKE_PARTS);
-        std::env::set_var("NIX_APP_CENTER_CONFIG_DIR", &dir);
+        crate::set_env("NIX_APP_CENTER_CONFIG_DIR", &dir);
 
         let layout = detect();
-        std::env::remove_var("NIX_APP_CENTER_CONFIG_DIR");
+        crate::remove_env("NIX_APP_CENTER_CONFIG_DIR");
 
         let host = hostname().expect("the test machine has a hostname");
         assert_eq!(
@@ -799,10 +799,10 @@ mod tests {
         let dir = fixture("flake-and-legacy");
         write(&dir, "flake.nix", FLAKE_PARTS);
         write(&dir, "configuration.nix", "{ imports = [ ]; }");
-        std::env::set_var("NIX_APP_CENTER_CONFIG_DIR", &dir);
+        crate::set_env("NIX_APP_CENTER_CONFIG_DIR", &dir);
 
         let layout = detect();
-        std::env::remove_var("NIX_APP_CENTER_CONFIG_DIR");
+        crate::remove_env("NIX_APP_CENTER_CONFIG_DIR");
 
         assert_eq!(layout.kind, LayoutKind::NixosLegacy { dir });
     }
@@ -829,11 +829,11 @@ mod tests {
         let _g = crate::env_lock();
         let dir = fixture("vide");
         let home = fixture("home-vide");
-        std::env::set_var("NIX_APP_CENTER_CONFIG_DIR", &dir);
-        std::env::set_var("HOME", &home);
+        crate::set_env("NIX_APP_CENTER_CONFIG_DIR", &dir);
+        crate::set_env("HOME", &home);
 
         let layout = detect();
-        std::env::remove_var("NIX_APP_CENTER_CONFIG_DIR");
+        crate::remove_env("NIX_APP_CENTER_CONFIG_DIR");
 
         assert_eq!(layout.kind, LayoutKind::Unknown);
         assert!(layout.apply.is_empty(), "no apply may be offered");

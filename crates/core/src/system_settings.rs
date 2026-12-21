@@ -2,7 +2,7 @@
 //! its own files, whatever their name), read in one eval, and the file Nix
 //! App Center writes the changed ones to.
 
-use crate::config_layout::{detect, local_overrides, Layout, LayoutKind};
+use crate::config_layout::{Layout, LayoutKind, detect, local_overrides};
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::BTreeMap;

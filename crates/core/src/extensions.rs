@@ -18,7 +18,13 @@ struct Host {
 
 const HOSTS: &[Host] = &[
     Host {
-        attrs: &["vscode", "vscodium", "code-cursor", "windsurf", "antigravity"],
+        attrs: &[
+            "vscode",
+            "vscodium",
+            "code-cursor",
+            "windsurf",
+            "antigravity",
+        ],
         set: "vscode-extensions",
         build: "{pkgs}.vscode-with-extensions.override { vscode = {base}; vscodeExtensions = {list}; }",
         exclusive: true,

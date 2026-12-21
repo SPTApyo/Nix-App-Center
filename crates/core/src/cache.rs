@@ -51,14 +51,12 @@ pub fn cached_search<F: FnOnce() -> Vec<Package>>(
     compute: F,
 ) -> Vec<Package> {
     let path = key_path(key);
-    if ttl_secs > 0 {
-        if let Ok(bytes) = std::fs::read(&path) {
-            if let Ok(e) = serde_json::from_slice::<Entry>(&bytes) {
-                if now().saturating_sub(e.at) < ttl_secs {
-                    return e.results;
-                }
-            }
-        }
+    if ttl_secs > 0
+        && let Ok(bytes) = std::fs::read(&path)
+        && let Ok(e) = serde_json::from_slice::<Entry>(&bytes)
+        && now().saturating_sub(e.at) < ttl_secs
+    {
+        return e.results;
     }
     let results = compute();
     let _ = std::fs::create_dir_all(cache_dir());
@@ -80,7 +78,7 @@ mod tests {
     /// `set_var` is process global (see `crate::env_lock`).
     fn iso() -> std::sync::MutexGuard<'static, ()> {
         let guard = crate::env_lock();
-        std::env::set_var(
+        crate::set_env(
             "XDG_CACHE_HOME",
             std::env::temp_dir().join(format!("nix-app-center-cache-{}", std::process::id())),
         );

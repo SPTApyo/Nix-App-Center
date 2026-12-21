@@ -114,14 +114,8 @@ impl SimpleComponent for FeaturedCarousel {
                 for (idx, item) in items.into_iter().take(6).enumerate() {
                     let slide = build_slide(&item, idx, &sender);
                     // The app's brand color when declared.
-                    let brand =
-                        nix_app_center_core::brand_colors(&item.package).and_then(|(light, d)| {
-                            if dark {
-                                d.or(light)
-                            } else {
-                                light.or(d)
-                            }
-                        });
+                    let brand = nix_app_center_core::brand_colors(&item.package)
+                        .and_then(|(light, d)| if dark { d.or(light) } else { light.or(d) });
                     // Colors are validated `#rrggbb`.
                     if let Some(color) = brand {
                         slide.add_css_class(&format!("brand-{idx}"));

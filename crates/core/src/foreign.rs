@@ -246,13 +246,13 @@ mod tests {
         std::fs::set_permissions(&fake, std::os::unix::fs::PermissionsExt::from_mode(0o755))
             .unwrap();
         let path = std::env::var_os("PATH").unwrap_or_default();
-        std::env::set_var(
+        crate::set_env(
             "PATH",
             format!("{}:{}", dir.display(), path.to_string_lossy()),
         );
         let item = parse_flatpak_list("org.videolan.VLC\t3.0\tuser\n").remove(0);
         let res = remove_foreign(&item);
-        std::env::set_var("PATH", path);
+        crate::set_env("PATH", path);
         res.unwrap();
         assert_eq!(
             std::fs::read_to_string(&log).unwrap().trim(),

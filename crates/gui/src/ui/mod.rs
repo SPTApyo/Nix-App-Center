@@ -14,11 +14,11 @@ mod stars;
 mod text;
 pub mod tokens;
 
-pub use app_icon::{theme_icon, AppIcon};
-pub use badge::{badge, installed, installed_pill, live_pill, refresh_installed, Tone};
-pub use button::{action, icon_button, icon_label, row_button, Kind};
-pub use card::{card, code_block, code_view, mini_card, notice, Notice};
-pub use dialog::{dialog, dialog_with, Size};
+pub use app_icon::{AppIcon, theme_icon};
+pub use badge::{Tone, badge, installed, installed_pill, live_pill, refresh_installed};
+pub use button::{Kind, action, icon_button, icon_label, row_button};
+pub use card::{Notice, card, code_block, code_view, mini_card, notice};
+pub use dialog::{Size, dialog, dialog_with};
 pub use page::{
     boxed_list, clear, column, empty_page, fill_page, loading_page, mini_grid, pad_panel, section,
     tile_grid,

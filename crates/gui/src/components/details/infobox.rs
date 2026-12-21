@@ -2,7 +2,7 @@
 //! that sets an app up.
 
 use crate::i18n::t;
-use crate::ui::{action, notice, Kind, Notice};
+use crate::ui::{Kind, Notice, action, notice};
 use gtk::prelude::*;
 
 /// The broken or insecure infobar; `None` when nixpkgs reports nothing.
@@ -44,8 +44,12 @@ pub fn held(pin: &nix_app_center_core::Pin, on_release: impl Fn() + 'static) -> 
         t("Held Version")
     };
     let template = match pin.version {
-        Some(_) => t("This app stays at version {version} from nixpkgs {rev}, held {age}. It gets no security updates until you release it."),
-        None => t("This app stays at nixpkgs {rev}, held {age}. It gets no security updates until you release it."),
+        Some(_) => t(
+            "This app stays at version {version} from nixpkgs {rev}, held {age}. It gets no security updates until you release it.",
+        ),
+        None => t(
+            "This app stays at nixpkgs {rev}, held {age}. It gets no security updates until you release it.",
+        ),
     };
     let text = template
         .replace("{version}", pin.version.as_deref().unwrap_or_default())

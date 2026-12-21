@@ -7,7 +7,7 @@ use adw::prelude::*;
 use nix_app_center_core::{AppUpdate, Package};
 
 use crate::i18n::t;
-use crate::ui::{self, action, icon, space, Kind};
+use crate::ui::{self, Kind, action, icon, space};
 use crate::util::AppItem;
 
 /// How many apps the try shelf shows.

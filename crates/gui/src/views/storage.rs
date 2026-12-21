@@ -9,7 +9,7 @@ use nix_app_center_core::{Category, HomeDir, HomeKind, StorageReport};
 use relm4::prelude::*;
 
 use crate::i18n::t;
-use crate::ui::{self, space, width, Kind};
+use crate::ui::{self, Kind, space, width};
 use crate::util::{self, esc};
 
 const RELOAD_AFTER: Duration = Duration::from_secs(60);
@@ -657,7 +657,9 @@ fn confirm_clear(parent: &gtk::ListBox, dir: HomeDir, s: relm4::Sender<StorageMs
 fn confirm_delete_generations(parent: &gtk::Box, s: relm4::Sender<StorageMsg>) {
     let dialog = adw::AlertDialog::new(
         Some(&t("Delete Old Generations?")),
-        Some(&t("You will not be able to roll back to them. The current system and your current user setup stay.")),
+        Some(&t(
+            "You will not be able to roll back to them. The current system and your current user setup stay.",
+        )),
     );
     dialog.add_response("cancel", &t("_Cancel"));
     dialog.add_response("delete", &t("_Delete"));

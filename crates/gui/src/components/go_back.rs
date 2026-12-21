@@ -28,8 +28,12 @@ pub fn confirm(
     done: impl Fn(String) + 'static,
 ) {
     let mut body = match &point.kept {
-        Some(_) => t("Your system switches to this version, and the apps you added with Nix App Center go back to what they were then."),
-        None => t("Your system switches to this version. It was not made by Nix App Center, so your configuration stays as it is: the next apply brings the newer version back."),
+        Some(_) => t(
+            "Your system switches to this version, and the apps you added with Nix App Center go back to what they were then.",
+        ),
+        None => t(
+            "Your system switches to this version. It was not made by Nix App Center, so your configuration stays as it is: the next apply brings the newer version back.",
+        ),
     };
     if point.scope == HistoryScope::System {
         body.push_str("\n\n");

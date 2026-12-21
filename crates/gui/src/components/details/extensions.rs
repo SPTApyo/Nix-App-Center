@@ -5,10 +5,10 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use nix_app_center_core::{extension_name, Extension};
+use nix_app_center_core::{Extension, extension_name};
 
 use crate::i18n::t;
-use crate::ui::{self, space, Kind, Size, Tone};
+use crate::ui::{self, Kind, Size, Tone, space};
 use crate::util::{esc, plural};
 
 /// What an app's page knows of its extensions.

@@ -3,7 +3,7 @@
 use crate::i18n::t;
 use adw::prelude::*;
 
-use super::lozenge::{circular, Content};
+use super::lozenge::{Content, circular};
 use crate::ui::{self, space};
 
 const COMMUNITY_ICONS: [&str; 3] = [

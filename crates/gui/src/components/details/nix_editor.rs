@@ -2,7 +2,7 @@
 //! while typing; a full dry build runs on demand.
 
 use crate::i18n::t;
-use crate::ui::{self, space, Kind, Size};
+use crate::ui::{self, Kind, Size, space};
 use adw::prelude::*;
 use gtk::glib;
 use nix_app_center_core::Package;
@@ -125,10 +125,10 @@ pub fn present(
                 (t("User scope:"), &home_buf),
                 (t("System scope:"), &system_buf),
             ] {
-                if let Some(block) = block_or_none(buf) {
-                    if let Err(e) = nix_app_center_core::parse_block(&block) {
-                        errs.push(format!("{scope}\n{e}"));
-                    }
+                if let Some(block) = block_or_none(buf)
+                    && let Err(e) = nix_app_center_core::parse_block(&block)
+                {
+                    errs.push(format!("{scope}\n{e}"));
                 }
             }
             if errs.is_empty() {

@@ -6,7 +6,7 @@ use adw::prelude::*;
 use nix_app_center_core::Package;
 use relm4::prelude::*;
 
-use crate::ui::{self, icon, space, width, Kind, Notice, Tone};
+use crate::ui::{self, Kind, Notice, Tone, icon, space, width};
 use crate::views::home::{HomeModel, HomeOutput};
 
 /// (label, query, what to check).
@@ -36,17 +36,32 @@ const SEARCH_SCENARIOS: &[(&str, &str, &str)] = &[
 
 /// (label, attr, what to check).
 const DETAIL_SCENARIOS: &[(&str, &str, &str)] = &[
-    ("Full listing", "steam",
-     "Screenshots; Add-ons = NON clickable grid; Other apps = CLICKABLE grid; age tile; proprietary license"),
-    ("Free software + reviews", "firefox",
-     "“Free Software” tile; review histogram; version history"),
-    ("Plain runnable Nix", "ripgrep",
-     "Little metadata; Run button; no screenshots"),
-    ("Keep-only / no metadata", "zlib",
-     "No mainProgram; “No metadata” card"),
+    (
+        "Full listing",
+        "steam",
+        "Screenshots; Add-ons = NON clickable grid; Other apps = CLICKABLE grid; age tile; proprietary license",
+    ),
+    (
+        "Free software + reviews",
+        "firefox",
+        "“Free Software” tile; review histogram; version history",
+    ),
+    (
+        "Plain runnable Nix",
+        "ripgrep",
+        "Little metadata; Run button; no screenshots",
+    ),
+    (
+        "Keep-only / no metadata",
+        "zlib",
+        "No mainProgram; “No metadata” card",
+    ),
     // python27 is marked insecure.
-    ("Vulnerable (insecure)", "python27",
-     "Red “Vulnerable” tile + problems banner"),
+    (
+        "Vulnerable (insecure)",
+        "python27",
+        "Red “Vulnerable” tile + problems banner",
+    ),
 ];
 
 pub struct GalleryModel {

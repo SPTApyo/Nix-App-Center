@@ -5,8 +5,8 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use crate::flathub::FlathubMeta;
 use crate::Package;
+use crate::flathub::FlathubMeta;
 
 const API: &str = "https://api.nixsoftware.org/api";
 

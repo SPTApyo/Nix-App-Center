@@ -5,7 +5,7 @@ use adw::prelude::*;
 use nix_app_center_core::Package;
 
 use crate::i18n::t;
-use crate::ui::{self, icon, space, AppIcon, Kind};
+use crate::ui::{self, AppIcon, Kind, icon, space};
 
 /// Changes named in the card; the rest are counted.
 const NAMED: usize = 3;

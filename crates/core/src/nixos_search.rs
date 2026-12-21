@@ -3,7 +3,7 @@
 //! each package. Every call returns nothing when the index cannot answer.
 
 use crate::package::Package;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Mutex;
 use std::time::Duration;

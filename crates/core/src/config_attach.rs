@@ -263,13 +263,12 @@ fn find_list_bracket(src: &str, key: &str) -> Option<usize> {
 
         let rest = &src[from..];
         let after_eq = rest.trim_start();
-        if let Some(list) = after_eq.strip_prefix('=') {
-            if let Some(bracket_rel) = list.find(|c: char| !c.is_whitespace()) {
-                if list.as_bytes()[bracket_rel] == b'[' {
-                    let offset = rest.len() - after_eq.len() + 1 + bracket_rel;
-                    return Some(from + offset);
-                }
-            }
+        if let Some(list) = after_eq.strip_prefix('=')
+            && let Some(bracket_rel) = list.find(|c: char| !c.is_whitespace())
+            && list.as_bytes()[bracket_rel] == b'['
+        {
+            let offset = rest.len() - after_eq.len() + 1 + bracket_rel;
+            return Some(from + offset);
         }
     }
     None

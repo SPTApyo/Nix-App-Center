@@ -4,7 +4,7 @@
 use adw::prelude::*;
 
 use crate::i18n::t;
-use crate::ui::{self, icon, space, Kind, Size};
+use crate::ui::{self, Kind, Size, icon, space};
 
 /// One page: an icon, a title, a text, and an optional extra widget.
 fn page(name: &str, title: &str, body: &str, extra: Option<gtk::Widget>) -> gtk::Box {
@@ -137,37 +137,49 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
         page(
             "io.github.sptapyo.NixAppCenter",
             &t("Welcome to Nix App Center"),
-            &t("An app store for NixOS and Home Manager. In one minute, see how it works and check that it found your configuration."),
+            &t(
+                "An app store for NixOS and Home Manager. In one minute, see how it works and check that it found your configuration.",
+            ),
             None,
         ),
         page(
             "media-playback-start-symbolic",
             &t("Try Apps Without Installing"),
-            &t("Try starts any app right away. Nothing is installed and nothing changes on your system: close the app and it is gone."),
+            &t(
+                "Try starts any app right away. Nothing is installed and nothing changes on your system: close the app and it is gone.",
+            ),
             None,
         ),
         page(
             "bookmark-new-symbolic",
             &t("Keep the Ones You Like"),
-            &t("Add to Configuration writes the app into two small files that belong to Nix App Center. Your own files are touched once, to import them, and only after you approve the exact change."),
+            &t(
+                "Add to Configuration writes the app into two small files that belong to Nix App Center. Your own files are touched once, to import them, and only after you approve the exact change.",
+            ),
             None,
         ),
         page(
             "computer-symbolic",
             &t("Your Configuration"),
-            &t("This is where Nix App Center found your system. If it is wrong, correct it now: apps would otherwise be added to the wrong place."),
+            &t(
+                "This is where Nix App Center found your system. If it is wrong, correct it now: apps would otherwise be added to the wrong place.",
+            ),
             Some(config_extra()),
         ),
         page(
             "view-refresh-symbolic",
             &t("Apply When You Are Ready"),
-            &t("Apply rebuilds your system with the apps you added. A bar shows how far it is; you can close it and keep browsing."),
+            &t(
+                "Apply rebuilds your system with the apps you added. A bar shows how far it is; you can close it and keep browsing.",
+            ),
             Some(settings_extra()),
         ),
         page(
             "io.github.sptapyo.NixAppCenter",
             &t("You Are All Set"),
-            &t("Explore apps, look at Updates for new versions and at Storage to free space. This tour stays in the main menu."),
+            &t(
+                "Explore apps, look at Updates for new versions and at Storage to free space. This tour stays in the main menu.",
+            ),
             None,
         ),
     ];

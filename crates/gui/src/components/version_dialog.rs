@@ -5,7 +5,7 @@ use adw::prelude::*;
 use nix_app_center_core::VersionChoice;
 
 use crate::i18n::t;
-use crate::ui::{self, space, Size, Tone};
+use crate::ui::{self, Size, Tone, space};
 use crate::util::esc;
 
 /// What the user picked.

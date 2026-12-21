@@ -6,7 +6,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use nix_app_center_core::{Release, VersionChoice};
 
-use super::version_history_row::{row, Version};
+use super::version_history_row::{Version, row};
 use crate::i18n::{pgettext, t};
 use crate::ui::{self, Kind, Size, Tone};
 use crate::util::{long_date, long_day, lowercase_first};

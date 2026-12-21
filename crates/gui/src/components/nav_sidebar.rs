@@ -4,7 +4,7 @@
 
 use adw::prelude::*;
 
-use crate::ui::{self, space, Tone};
+use crate::ui::{self, Tone, space};
 
 /// The sidebar, and the label counting pending updates.
 pub struct Sidebar {

@@ -3,8 +3,8 @@
 
 use adw::prelude::*;
 use nix_app_center_core::{Package, Rating};
-use relm4::factory::{DynamicIndex, FactoryComponent, FactorySender};
 use relm4::RelmWidgetExt;
+use relm4::factory::{DynamicIndex, FactoryComponent, FactorySender};
 
 use crate::ui::{self, icon, space};
 use crate::util::AppItem;

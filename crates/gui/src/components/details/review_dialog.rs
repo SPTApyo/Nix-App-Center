@@ -5,7 +5,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use crate::i18n::t;
-use crate::ui::{self, icon, space, Kind, Size};
+use crate::ui::{self, Kind, Size, icon, space};
 
 pub fn present(
     parent: &impl IsA<gtk::Widget>,

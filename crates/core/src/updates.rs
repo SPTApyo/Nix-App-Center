@@ -1,7 +1,7 @@
 //! Updates: every package follows one nixpkgs revision the config pins.
 //! Updating moves that pin to the head of its branch, then applies.
 
-use crate::config_layout::{detect, Layout, LayoutKind};
+use crate::config_layout::{Layout, LayoutKind, detect};
 use crate::profiles::ProfileApp;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -793,22 +793,26 @@ pub fn update_command(source: &Source, layout: &Layout) -> Option<Vec<Vec<String
             );
             Some(vec![update, apply])
         }
-        UpdateMethod::Channel => Some(vec![["sudo", "nixos-rebuild", "switch", "--upgrade"]
+        UpdateMethod::Channel => Some(vec![
+            ["sudo", "nixos-rebuild", "switch", "--upgrade"]
+                .map(String::from)
+                .to_vec(),
+        ]),
+        UpdateMethod::Profile => Some(vec![
+            [
+                "env",
+                "NIXPKGS_ALLOW_UNFREE=1",
+                "nix",
+                "--extra-experimental-features",
+                "nix-command flakes",
+                "profile",
+                "upgrade",
+                "--all",
+                "--impure",
+            ]
             .map(String::from)
-            .to_vec()]),
-        UpdateMethod::Profile => Some(vec![[
-            "env",
-            "NIXPKGS_ALLOW_UNFREE=1",
-            "nix",
-            "--extra-experimental-features",
-            "nix-command flakes",
-            "profile",
-            "upgrade",
-            "--all",
-            "--impure",
-        ]
-        .map(String::from)
-        .to_vec()]),
+            .to_vec(),
+        ]),
         UpdateMethod::HmChannel if !apply.is_empty() => {
             Some(vec![vec!["nix-channel".into(), "--update".into()], apply])
         }
@@ -918,10 +922,10 @@ mod tests {
             "version": 7
         });
         std::fs::write(dir.join("flake.lock"), lock.to_string()).unwrap();
-        std::env::set_var("NIX_APP_CENTER_CONFIG_DIR", &dir);
+        crate::set_env("NIX_APP_CENTER_CONFIG_DIR", &dir);
         let inputs = flake_inputs(&current_source());
         let plan = release_plan("26.11");
-        std::env::remove_var("NIX_APP_CENTER_CONFIG_DIR");
+        crate::remove_env("NIX_APP_CENTER_CONFIG_DIR");
         assert_eq!(
             inputs.iter().map(|i| i.name.as_str()).collect::<Vec<_>>(),
             ["home-manager"]
