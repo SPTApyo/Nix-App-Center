@@ -746,8 +746,8 @@ msgid ""
 "Your configuration did not pass these NixOS checks. Change it, then try "
 "again."
 msgstr ""
-"Tu configuración no superó estas comprobaciones de NixOS. Cámbiala y vuelve a "
-"intentarlo."
+"Tu configuración no superó estas comprobaciones de NixOS. Cámbiala y vuelve "
+"a intentarlo."
 
 #: crates/gui/src/components/apply_dialog.rs:772
 #, rust-format
