@@ -3,6 +3,7 @@
 
 pub mod attach_dialog;
 pub mod context_bar;
+pub mod extensions;
 pub mod infobox;
 pub mod license_tile;
 pub mod lozenge;

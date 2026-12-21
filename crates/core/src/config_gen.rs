@@ -153,10 +153,10 @@ fn source(e: &KeptEntry) -> Option<Source<'_>> {
     (s.rev.is_some() || s.unfree || s.insecure).then_some(s)
 }
 
-/// The package expression of a plain entry: its attr, from the held
-/// revision when pinned, with its build options.
-/// The Nix expression of an entry; `None` when its names are not plain
-/// identifiers, since they come from other flakes and end up run as root.
+/// The Nix expression of an entry: its attr, from the held revision when
+/// pinned, with its build options and extensions. `None` when its names are
+/// not plain identifiers, since they come from other flakes and end up run
+/// as root.
 fn package_expr(e: &KeptEntry) -> Option<String> {
     let attr = &e.package.attr;
     let ident = |s: &str, dots: bool| {
@@ -195,14 +195,17 @@ fn package_expr(e: &KeptEntry) -> Option<String> {
         ));
     }
     let src = source(e);
-    if src.is_none() && e.flags.is_empty() {
+    if src.is_none() && e.flags.is_empty() && e.extensions.is_empty() {
         return Some(attr.clone());
     }
-    let base = match src {
-        Some(s) => format!("{}.{attr}", s.binding()),
-        None => format!("pkgs.{attr}"),
-    };
-    Some(crate::build_flags::with_flags(&base, &e.flags))
+    let pkgs = src.map_or_else(|| "pkgs".to_string(), |s| s.binding());
+    let app = crate::build_flags::with_flags(&format!("{pkgs}.{attr}"), &e.flags);
+    Some(crate::extensions::with_extensions(
+        &pkgs,
+        attr,
+        app,
+        &e.extensions,
+    ))
 }
 
 /// The entry's hold, when its revision and hash are safe to write as Nix.

@@ -7,7 +7,7 @@ use relm4::factory::FactoryVecDeque;
 use relm4::prelude::*;
 
 use crate::components::details::{
-    attach_dialog, context_bar, infobox, license_tile, lozenge::Content, nix_editor,
+    attach_dialog, context_bar, extensions, infobox, license_tile, lozenge::Content, nix_editor,
     review_histogram, review_row, screenshot_carousel::ScreenshotCarousel, versions,
 };
 use crate::components::AppTile;
@@ -79,6 +79,11 @@ pub struct DetailModel {
     installs_label: gtk::Label,
     ctx_bar: gtk::Box,
     addons_box: gtk::Box,
+    extensions_box: gtk::Box,
+    /// The extensions this app can have; `None` until they are read.
+    extensions: Option<Vec<nix_app_center_core::Extension>>,
+    /// A chosen extension that is proprietary, though the app may not be.
+    unfree_extension: Option<String>,
     version_box: gtk::Box,
     problems_box: gtk::Box,
     license_box: gtk::Box,
@@ -152,6 +157,9 @@ pub enum DetailMsg {
     TakeOver,
     /// Keeps the app with the switched build options.
     SaveBuildOptions,
+    ExtensionsLoaded(Vec<nix_app_center_core::Extension>),
+    /// Keeps the app with exactly these extensions.
+    SetExtensions(Vec<String>),
     /// Holds the app at the revision in use, or releases it.
     ToggleHold,
     /// Holds the app at an earlier version.
@@ -668,13 +676,21 @@ impl SimpleComponent for DetailModel {
                                     },
                                 },
 
-                                // 5. Context tiles
+                                // 5. Extensions
+                                ui::column(width::PAGE) -> adw::Clamp {
+                                    #[local_ref]
+                                    extensions_box -> gtk::Box {
+                                        set_visible: false,
+                                    },
+                                },
+
+                                // 6. Context tiles
                                 ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     ctx_bar -> gtk::Box {},
                                 },
 
-                                // 6. Version history
+                                // 7. Version history
                                 ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     version_box -> gtk::Box {
@@ -682,7 +698,7 @@ impl SimpleComponent for DetailModel {
                                     },
                                 },
 
-                                // 7. Infobars
+                                // 8. Infobars
                                 ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     problems_box -> gtk::Box {
@@ -690,7 +706,7 @@ impl SimpleComponent for DetailModel {
                                     },
                                 },
 
-                                // 8. Build options
+                                // 9. Build options
                                 ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     build_box -> gtk::Box {
@@ -698,13 +714,13 @@ impl SimpleComponent for DetailModel {
                                     },
                                 },
 
-                                // 9. License and links
+                                // 10. License and links
                                 ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     license_box -> gtk::Box {},
                                 },
 
-                                // 10. Ratings and reviews
+                                // 11. Ratings and reviews
                                 ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     reviews_box -> gtk::Box {
@@ -712,7 +728,7 @@ impl SimpleComponent for DetailModel {
                                     },
                                 },
 
-                                // 11. Other apps by the developer
+                                // 12. Other apps by the developer
                                 ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     dev_apps_box -> gtk::Box {
@@ -720,7 +736,7 @@ impl SimpleComponent for DetailModel {
                                     },
                                 },
 
-                                // 12. Similar apps
+                                // 13. Similar apps
                                 ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     similar_box -> gtk::Box {
@@ -799,6 +815,7 @@ impl SimpleComponent for DetailModel {
         let installs_label = gtk::Label::new(None);
         let ctx_bar = context_bar::container();
         let addons_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+        let extensions_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
         let version_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
         let problems_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
         let license_box = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
@@ -893,6 +910,9 @@ impl SimpleComponent for DetailModel {
             installs_label: installs_label.clone(),
             ctx_bar: ctx_bar.clone(),
             addons_box: addons_box.clone(),
+            extensions_box: extensions_box.clone(),
+            extensions: None,
+            unfree_extension: None,
             version_box: version_box.clone(),
             problems_box: problems_box.clone(),
             license_box: license_box.clone(),
@@ -932,6 +952,7 @@ impl SimpleComponent for DetailModel {
             widgets.header_box.clone().upcast::<gtk::Widget>(),
             widgets.application_details.clone().upcast(),
             addons_box.clone().upcast(),
+            extensions_box.clone().upcast(),
             ctx_bar.clone().upcast(),
             version_box.clone().upcast(),
             problems_box.clone().upcast(),
@@ -945,6 +966,7 @@ impl SimpleComponent for DetailModel {
         // A hidden section hides its clamp, so no spacing is left behind.
         for section in [
             &addons_box,
+            &extensions_box,
             &version_box,
             &problems_box,
             &build_box,
@@ -1080,7 +1102,6 @@ impl SimpleComponent for DetailModel {
                     g.push_back(AppItem::new(pkg, a.icon_url.clone()));
                 }
                 drop(g);
-                self.addons_box.set_visible(!meta.addons.is_empty());
                 self.rebuild_versions(&meta, &sender);
                 if let Some(current) = meta.version.clone() {
                     let attr = self.package.attr.clone();
@@ -1089,6 +1110,16 @@ impl SimpleComponent for DetailModel {
                         let _ = s.send(DetailMsg::UnstableLoaded(
                             nix_app_center_core::newer_in_unstable(&attr, &current),
                         ));
+                    });
+                }
+                self.rebuild_extensions(&sender);
+                if self.can_extend() && self.extensions.is_none() {
+                    let attr = self.package.attr.clone();
+                    let rev = self.pin.as_ref().map(|p| p.rev.clone());
+                    let s = sender.input_sender().clone();
+                    std::thread::spawn(move || {
+                        let found = nix_app_center_core::extensions(&attr, rev.as_deref());
+                        let _ = s.send(DetailMsg::ExtensionsLoaded(found.unwrap_or_default()));
                     });
                 }
                 if self.nix_versions.is_none() {
@@ -1339,6 +1370,23 @@ impl SimpleComponent for DetailModel {
                 let res = nix_app_center_core::set_flags(&self.package, changes)
                     .map_err(|e| e.to_string());
                 sender.input(DetailMsg::BlocksSaved(res));
+            }
+            DetailMsg::ExtensionsLoaded(found) => {
+                self.extensions = Some(found);
+                self.rebuild_extensions(&sender);
+            }
+            DetailMsg::SetExtensions(chosen) => {
+                self.unfree_extension = self
+                    .extensions
+                    .iter()
+                    .flatten()
+                    .find(|e| e.unfree && chosen.contains(&e.attr))
+                    .map(|e| e.name().to_string());
+                if self.consented(DetailMsg::SetExtensions(chosen.clone()), &sender) {
+                    let res = nix_app_center_core::set_extensions(&self.package, chosen)
+                        .map_err(|e| e.to_string());
+                    sender.input(DetailMsg::BlocksSaved(res));
+                }
             }
             DetailMsg::ToggleHold
                 if self.pin.is_none() && !self.consented(DetailMsg::ToggleHold, &sender) => {}
@@ -1794,6 +1842,7 @@ impl SimpleComponent for DetailModel {
                 Ok(()) => {
                     self.kept = false;
                     self.pin = None;
+                    self.rebuild_extensions(&sender);
                     apply_toast(
                         &self.toast_overlay,
                         &sender,
@@ -1848,6 +1897,7 @@ impl SimpleComponent for DetailModel {
                         self.rebuild_problems(&meta, &sender);
                         self.rebuild_build_options(&meta, &sender);
                     }
+                    self.rebuild_extensions(&sender);
                     self.prompt_apply_or_attach(&sender);
                 }
                 Err(e) => crate::util::toast(&self.toast_overlay, &crate::util::failed(&e)),
@@ -2014,7 +2064,7 @@ impl DetailModel {
             .unwrap_or_default();
         let insecure = self.meta.as_ref().is_some_and(|m| m.insecure);
         nix_app_center_core::Allowance {
-            unfree: self.unfree()
+            unfree: self.needs_unfree()
                 && !self.consent.unfree
                 && !entry.0
                 && !nix_app_center_core::load_settings().allow_all_unfree,
@@ -2030,7 +2080,10 @@ impl DetailModel {
             return true;
         }
         let s = sender.input_sender().clone();
-        let name = meta_name(&self.meta, &self.package.name);
+        let name = match &self.unfree_extension {
+            Some(extension) if missing.unfree && !self.unfree() => extension.clone(),
+            _ => meta_name(&self.meta, &self.package.name),
+        };
         let vulnerabilities = self
             .meta
             .as_ref()
@@ -2053,12 +2106,17 @@ impl DetailModel {
         let insecure = self.meta.as_ref().is_some_and(|m| m.insecure);
         let all = nix_app_center_core::load_settings().allow_all_unfree;
         let allow = nix_app_center_core::Allowance {
-            unfree: self.unfree() && (self.consent.unfree || all),
+            unfree: self.needs_unfree() && (self.consent.unfree || all),
             insecure: insecure && self.consent.insecure,
         };
         if let Err(e) = nix_app_center_core::allow(&self.package.attr, allow) {
             crate::util::toast(&self.toast_overlay, &crate::util::failed(&e));
         }
+    }
+
+    /// True when the app or a chosen extension is proprietary.
+    fn needs_unfree(&self) -> bool {
+        self.unfree() || self.unfree_extension.is_some()
     }
 
     /// True when the license is known to be unfree.
@@ -2221,6 +2279,47 @@ impl DetailModel {
         }
         self.problems_box
             .set_visible(self.problems_box.first_child().is_some());
+    }
+
+    /// True when the app takes extensions and Nix App Center can write them:
+    /// a module has its own option for them.
+    fn can_extend(&self) -> bool {
+        let entry = nix_app_center_core::load_manifest()
+            .entry(&self.package.attr)
+            .cloned();
+        self.managed
+            && nix_app_center_core::takes_extensions(&self.package.attr)
+            && match entry {
+                Some(entry) => !entry.is_promoted(),
+                None => !ui::installed(&self.package).is_some_and(|i| i.module),
+            }
+    }
+
+    fn rebuild_extensions(&self, sender: &ComponentSender<Self>) {
+        ui::clear(&self.extensions_box);
+        let editable = self.can_extend();
+        self.extensions_box.set_visible(editable);
+        self.addons_box
+            .set_visible(!editable && !self.addon_tiles.is_empty());
+        if !editable {
+            return;
+        }
+        let chosen = nix_app_center_core::load_manifest()
+            .entry(&self.package.attr)
+            .map(|e| e.extensions.clone())
+            .unwrap_or_default();
+        let s = sender.input_sender().clone();
+        self.extensions_box.append(&extensions::section(
+            &extensions::Extensions {
+                app: &meta_name(&self.meta, &self.package.name),
+                attr: &self.package.attr,
+                chosen: &chosen,
+                known: self.extensions.as_deref(),
+            },
+            move |chosen| {
+                let _ = s.send(DetailMsg::SetExtensions(chosen));
+            },
+        ));
     }
 
     /// The build options section: a switch per recipe flag. Only where Nix App

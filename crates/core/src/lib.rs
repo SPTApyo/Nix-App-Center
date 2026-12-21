@@ -13,6 +13,7 @@ mod config_gen;
 mod config_layout;
 mod detail;
 mod enabled;
+mod extensions;
 mod flathub;
 mod foreign;
 mod history;
@@ -71,6 +72,9 @@ pub use config_layout::{
 };
 pub use detail::{closure_size, detail, PackageDetail};
 pub use enabled::{config_allows, declared_in, enabled_modules};
+pub use extensions::{
+    extension_name, extensions, extensions_exclusive, takes_extensions, Extension,
+};
 pub use flathub::{flathub_installs, Addon, DevApp, Release};
 pub use foreign::{appimage_files, installer_name, remove_foreign};
 pub use history::{
@@ -84,8 +88,8 @@ pub use launch::{run, run_command, run_failure, shell, shell_command, ShellOutco
 pub use locate::{download_locate_db, locate_binary, locate_ready};
 pub use manifest::{
     allow, applied, apply_pending, import_flake_module, keep, keep_allowing, load_manifest, pin_at,
-    pin_current, set_blocks, set_flags, set_mode, set_option, set_pin, trust_cache, unkeep,
-    unset_option, Allowance, InstallMode, KeptEntry, Manifest, Pin,
+    pin_current, set_blocks, set_extensions, set_flags, set_mode, set_option, set_pin, trust_cache,
+    unkeep, unset_option, Allowance, InstallMode, KeptEntry, Manifest, Pin,
 };
 pub use nix_check::{dry_build, parse_block, DryRun};
 pub use nixsoftware::similar_apps;

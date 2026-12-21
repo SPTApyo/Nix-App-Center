@@ -38,6 +38,9 @@ pub struct KeptEntry {
     /// Build options switched from their defaults.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub flags: Vec<(String, bool)>,
+    /// Extensions the app is built with, from its package set.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extensions: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pin: Option<Pin>,
     /// An option setting, not a package: `package.attr` is the option.
@@ -396,6 +399,11 @@ fn edit_entry(pkg: &Package, edit: impl FnOnce(&mut KeptEntry)) -> std::io::Resu
 /// Keeps `pkg` with build options `flags` switched from their defaults.
 pub fn set_flags(pkg: &Package, flags: Vec<(String, bool)>) -> std::io::Result<()> {
     edit_entry(pkg, |e| e.flags = flags)
+}
+
+/// Keeps `pkg` with exactly these `extensions`.
+pub fn set_extensions(pkg: &Package, extensions: Vec<String>) -> std::io::Result<()> {
+    edit_entry(pkg, |e| e.extensions = extensions)
 }
 
 /// Keeps `pkg` held at `pin`, or releases it with `None`.
