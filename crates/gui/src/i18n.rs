@@ -1,7 +1,7 @@
 //! gettext translations, following the system locale like GNOME Software.
 //! English strings are the msgids; catalogs live in `po/`.
 
-use gettextrs::{bind_textdomain_codeset, bindtextdomain, setlocale, textdomain, LocaleCategory};
+use gettextrs::{LocaleCategory, bind_textdomain_codeset, bindtextdomain, setlocale, textdomain};
 
 /// Translates a displayed string, like `_()` in C.
 pub use gettextrs::gettext as t;

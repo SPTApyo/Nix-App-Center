@@ -3,7 +3,7 @@
 
 use gtk::prelude::*;
 
-use super::lozenge::{lozenge, Content};
+use super::lozenge::{Content, lozenge};
 use crate::ui::{self, space};
 
 /// A tile: lozenge, title and a short description.

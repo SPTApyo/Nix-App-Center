@@ -527,9 +527,9 @@ mod tests {
         std::fs::create_dir_all(&base).unwrap();
         // A minimal NixOS layout to write to.
         std::fs::write(base.join("configuration.nix"), "{ imports = [ ]; }").unwrap();
-        std::env::set_var("XDG_DATA_HOME", &base);
-        std::env::set_var("XDG_CONFIG_HOME", &base);
-        std::env::set_var("NIX_APP_CENTER_CONFIG_DIR", &base);
+        crate::set_env("XDG_DATA_HOME", &base);
+        crate::set_env("XDG_CONFIG_HOME", &base);
+        crate::set_env("NIX_APP_CENTER_CONFIG_DIR", &base);
         base
     }
 
@@ -554,8 +554,8 @@ mod tests {
     }
 
     fn cleanup() {
-        std::env::remove_var("XDG_DATA_HOME");
-        std::env::remove_var("NIX_APP_CENTER_CONFIG_DIR");
+        crate::remove_env("XDG_DATA_HOME");
+        crate::remove_env("NIX_APP_CENTER_CONFIG_DIR");
     }
 
     #[test]

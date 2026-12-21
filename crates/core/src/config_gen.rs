@@ -2,7 +2,7 @@
 //! configuration. Plain apps go in one package list; apps with their own
 //! Nix block go in marked regions, one per app.
 
-use crate::config_layout::{current_user, detect, Layout, LayoutKind};
+use crate::config_layout::{Layout, LayoutKind, current_user, detect};
 use crate::manifest::KeptEntry;
 use std::process::Command;
 
@@ -756,10 +756,10 @@ fn build_then_activate_home<F: Fn(crate::progress::StreamEvent) + Send + Sync + 
         Ok(built) => built,
         Err(outcome) => return Ok(outcome),
     };
-    if let Some(old) = home_profile() {
-        if !reviewed(shared, &old, &out, false) {
-            return Ok(ApplyOutcome::Cancelled);
-        }
+    if let Some(old) = home_profile()
+        && !reviewed(shared, &old, &out, false)
+    {
+        return Ok(ApplyOutcome::Cancelled);
     }
     run_step(&[format!("{out}/activate")], shared)
 }

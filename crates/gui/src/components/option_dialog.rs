@@ -4,7 +4,7 @@ use adw::prelude::*;
 use nix_app_center_core::NixOption;
 
 use crate::i18n::t;
-use crate::ui::{self, space, Kind, Size};
+use crate::ui::{self, Kind, Size, space};
 use crate::util::esc;
 
 pub fn present(parent: &impl IsA<gtk::Widget>, option: &NixOption) {

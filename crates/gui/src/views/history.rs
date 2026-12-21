@@ -12,7 +12,7 @@ use adw::prelude::*;
 use nix_app_center_core::HistoryPoint;
 
 use crate::i18n::t;
-use crate::ui::{self, icon, space, Kind};
+use crate::ui::{self, Kind, icon, space};
 
 /// Horizontal room before the first lane, for the marker's label.
 const PAD: f64 = 118.0;
@@ -87,13 +87,13 @@ pub(crate) fn app_card(
     let name = attr.rsplit('.').next().unwrap_or(attr);
     let info = apps
         .get(&name.to_lowercase())
-        .and_then(gtk::gio::DesktopAppInfo::from_filename);
+        .and_then(gio_unix::DesktopAppInfo::from_filename);
     installed_card(info, name, detail, tone)
 }
 
 /// The card of an app with a menu entry, or of `name` without one.
 fn installed_card(
-    info: Option<gtk::gio::DesktopAppInfo>,
+    info: Option<gio_unix::DesktopAppInfo>,
     name: &str,
     detail: &str,
     tone: &str,
@@ -122,7 +122,7 @@ fn changes(
     // Apps with a menu entry, read from both generations.
     let diff = nix_app_center_core::apps_diff(&from.apps, &to.apps);
     let entry = |a: &nix_app_center_core::ProfileApp, detail: &str, tone| {
-        let info = gtk::gio::DesktopAppInfo::from_filename(&a.desktop_file);
+        let info = gio_unix::DesktopAppInfo::from_filename(&a.desktop_file);
         installed_card(info, &a.pname, detail, tone)
     };
     cards.extend(diff.added.iter().map(|a| entry(a, &t("added"), "success")));
@@ -159,23 +159,23 @@ fn changes(
                 .map(|a| app_card(a, &t("removed"), "error", apps)),
         );
     }
-    if let (Some(a), Some(b)) = (&from.kernel, &to.kernel) {
-        if a != b {
-            cards.push(system_card(
-                "computer-symbolic",
-                &t("Linux kernel"),
-                &format!("{} → {}", version_of(a), version_of(b)),
-            ));
-        }
+    if let (Some(a), Some(b)) = (&from.kernel, &to.kernel)
+        && a != b
+    {
+        cards.push(system_card(
+            "computer-symbolic",
+            &t("Linux kernel"),
+            &format!("{} → {}", version_of(a), version_of(b)),
+        ));
     }
-    if let (Some(a), Some(b)) = (&from.version, &to.version) {
-        if a != b {
-            cards.push(system_card(
-                "nix-snowflake-symbolic",
-                &t("NixOS"),
-                &format!("{} → {}", short_version(a), short_version(b)),
-            ));
-        }
+    if let (Some(a), Some(b)) = (&from.version, &to.version)
+        && a != b
+    {
+        cards.push(system_card(
+            "nix-snowflake-symbolic",
+            &t("NixOS"),
+            &format!("{} → {}", short_version(a), short_version(b)),
+        ));
     }
     cards
 }
@@ -469,11 +469,7 @@ impl Page {
     fn slide_to(&self, to: u32) {
         let from = {
             let s = self.slide.borrow();
-            if s.2 >= 1.0 {
-                s.1
-            } else {
-                s.0
-            }
+            if s.2 >= 1.0 { s.1 } else { s.0 }
         };
         *self.slide.borrow_mut() = (from, to, 0.0);
         let target = adw::CallbackAnimationTarget::new({

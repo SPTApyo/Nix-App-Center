@@ -10,8 +10,8 @@ use std::{
 
 use flate2::read::GzDecoder;
 use quick_xml::{
-    events::{BytesText, Event},
     Reader,
+    events::{BytesText, Event},
 };
 
 use crate::package::Package;
@@ -1094,13 +1094,13 @@ fn parse_for<R: BufRead>(reader: R, langs: &[String]) -> Vec<Entry> {
 
                 match tag {
                     "component" if depth == comp_depth => {
-                        if let Some(mut entry) = cur.take() {
-                            if !entry.app_id.is_empty() {
-                                if entry.name.is_empty() {
-                                    entry.name = entry.app_id.clone();
-                                }
-                                entries.push(entry);
+                        if let Some(mut entry) = cur.take()
+                            && !entry.app_id.is_empty()
+                        {
+                            if entry.name.is_empty() {
+                                entry.name = entry.app_id.clone();
                             }
+                            entries.push(entry);
                         }
                         in_desc = false;
                         in_screenshots = false;
@@ -1143,10 +1143,11 @@ fn parse_for<R: BufRead>(reader: R, langs: &[String]) -> Vec<Entry> {
                     }
                     "release" if in_release => {
                         in_release = false;
-                        if let Some(e) = cur.as_mut() {
-                            if !cur_rel.version.is_empty() && e.releases.len() < 10 {
-                                e.releases.push(cur_rel.clone());
-                            }
+                        if let Some(e) = cur.as_mut()
+                            && !cur_rel.version.is_empty()
+                            && e.releases.len() < 10
+                        {
+                            e.releases.push(cur_rel.clone());
                         }
                         cur_rel = EntryRelease::default();
                     }
@@ -1435,12 +1436,14 @@ mod tests {
             .into_iter()
             .find(|e| e.app_id == "org.gnome.Gedit")
             .unwrap();
-        assert!(e
-            .oars
-            .contains(&("social-chat".to_string(), "intense".to_string())));
-        assert!(e
-            .oars
-            .contains(&("money-purchasing".to_string(), "intense".to_string())));
+        assert!(
+            e.oars
+                .contains(&("social-chat".to_string(), "intense".to_string()))
+        );
+        assert!(
+            e.oars
+                .contains(&("money-purchasing".to_string(), "intense".to_string()))
+        );
     }
 
     #[test]
@@ -1694,11 +1697,12 @@ mod tests {
             .iter()
             .find(|e| e.app_id == "org.gnome.Gedit")
             .unwrap();
-        assert!(e
-            .bugtracker
-            .as_deref()
-            .unwrap_or("")
-            .contains("gitlab.gnome.org"));
+        assert!(
+            e.bugtracker
+                .as_deref()
+                .unwrap_or("")
+                .contains("gitlab.gnome.org")
+        );
     }
 
     // ── Parser: verified field ────────────────────────────────────────────────

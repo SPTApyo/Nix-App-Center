@@ -37,8 +37,8 @@ Versions follow SemVer, bumped once per release, not per commit:
 
 Numbers never wrap: 0.1.9 is followed by 0.1.10.
 
-1. Bump version in crates/*/Cargo.toml, nix/package.nix and po/update-pot.sh,
-   then run cargo update --workspace and just pot.
+1. Bump version in Cargo.toml (workspace.package), nix/package.nix and the
+   tarball link of README.md, then run cargo update --workspace and just pot.
 2. Add a release entry to
    crates/gui/data/io.github.sptapyo.NixAppCenter.metainfo.xml.
 3. Commit (chore: release vX.Y.Z), tag vX.Y.Z and push the tag.

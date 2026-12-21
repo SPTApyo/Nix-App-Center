@@ -267,15 +267,15 @@ fn value_index(v: &str) -> usize {
 
 fn territory() -> Option<String> {
     for var in ["LC_ALL", "LANG", "LANGUAGE"] {
-        if let Ok(v) = std::env::var(var) {
-            if let Some((_, rest)) = v.split_once('_') {
-                let terr: String = rest
-                    .chars()
-                    .take_while(|c| c.is_ascii_alphabetic())
-                    .collect();
-                if !terr.is_empty() {
-                    return Some(terr.to_uppercase());
-                }
+        if let Ok(v) = std::env::var(var)
+            && let Some((_, rest)) = v.split_once('_')
+        {
+            let terr: String = rest
+                .chars()
+                .take_while(|c| c.is_ascii_alphabetic())
+                .collect();
+            if !terr.is_empty() {
+                return Some(terr.to_uppercase());
             }
         }
     }
@@ -312,10 +312,11 @@ fn rating_in(oars: &[(String, String)], territory: Option<&str>) -> Option<(Stri
     for (id, dvals) in DESC {
         if let Some((_, v)) = oars.iter().find(|(i, _)| i == id) {
             let idx = value_index(v);
-            if idx != 0 && csm(id, idx) == min_age {
-                if let Some(d) = dvals[idx] {
-                    descs.push(d.to_string());
-                }
+            if idx != 0
+                && csm(id, idx) == min_age
+                && let Some(d) = dvals[idx]
+            {
+                descs.push(d.to_string());
             }
         }
     }

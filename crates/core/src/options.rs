@@ -76,10 +76,8 @@ fn load(branch: &str) -> Option<Vec<NixOption>> {
         .ok()
         .and_then(|t| t.elapsed().ok())
         .is_some_and(|age| age < TTL);
-    if !fresh {
-        if let Some(json) = download(branch) {
-            let _ = crate::paths::write_atomic(&path, &json);
-        }
+    if !fresh && let Some(json) = download(branch) {
+        let _ = crate::paths::write_atomic(&path, &json);
     }
     let v: serde_json::Value = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
     Some(parse(&v))

@@ -5,7 +5,7 @@ use adw::prelude::*;
 use gtk::glib::{self, clone};
 
 use crate::i18n::t;
-use crate::ui::{self, space, width, Photo};
+use crate::ui::{self, Photo, space, width};
 
 /// Height of the strip, less when the window is too narrow for a wide shot.
 const HEIGHT: i32 = 400;

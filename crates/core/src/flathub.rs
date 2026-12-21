@@ -297,10 +297,10 @@ pub fn flathub_meta(name: &str, screenshot_target_w: u32) -> Option<FlathubMeta>
 
         if let Some(ss) = d.get("screenshots").and_then(|x| x.as_array()) {
             for s in ss {
-                if let Some(sizes) = s.get("sizes").and_then(|x| x.as_array()) {
-                    if let Some(src) = best_screenshot(sizes, screenshot_target_w) {
-                        meta.screenshot_urls.push(src);
-                    }
+                if let Some(sizes) = s.get("sizes").and_then(|x| x.as_array())
+                    && let Some(src) = best_screenshot(sizes, screenshot_target_w)
+                {
+                    meta.screenshot_urls.push(src);
                 }
             }
         }

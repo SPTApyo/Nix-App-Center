@@ -113,13 +113,11 @@ pub fn config_allows(attr: &str, home: bool, insecure: bool) -> bool {
     let layout = crate::detect_layout();
     let user = layout.hm_user.as_deref().filter(|_| home);
     // Home Manager with its own pkgs only says if unfree is allowed.
-    let system = |s: &str| {
-        match user {
+    let system = |s: &str| match user {
         Some(u) => format!(
             "(if {s}.config.home-manager.useGlobalPkgs or false then {check} {s}.pkgs else !{insecure} && ({s}.config.home-manager.users.\"{u}\".nixpkgs.config.allowUnfree or false) == true)"
         ),
         None => format!("({check} {s}.pkgs)"),
-    }
     };
     let mut cmd = crate::util::nix();
     match &layout.kind {
@@ -228,10 +226,10 @@ fn scan(dir: &Path, out: &mut Vec<(PathBuf, String)>, depth: u8) {
         }
         if path.is_dir() && depth < 6 {
             scan(&path, out, depth + 1);
-        } else if name.ends_with(".nix") {
-            if let Ok(text) = std::fs::read_to_string(&path) {
-                out.push((path, text));
-            }
+        } else if name.ends_with(".nix")
+            && let Ok(text) = std::fs::read_to_string(&path)
+        {
+            out.push((path, text));
         }
     }
 }

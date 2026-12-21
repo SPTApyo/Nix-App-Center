@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 22:00+0100\n"
+"POT-Creation-Date: 2026-12-21 22:23+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -479,7 +479,7 @@ msgid "{} app can be updated."
 msgid_plural "{} apps can be updated."
 msgstr[0] "有 {} 个应用可以更新。"
 
-#: crates/gui/src/app.rs:618 crates/gui/src/views/system_settings.rs:285
+#: crates/gui/src/app.rs:618 crates/gui/src/views/system_settings.rs:287
 msgid "General"
 msgstr "常规"
 
@@ -656,7 +656,7 @@ msgstr "正在启动…"
 
 #: crates/gui/src/components/apply_dialog.rs:354
 #: crates/gui/src/components/apply_dialog.rs:366
-#: crates/gui/src/views/installed.rs:488 crates/gui/src/views/installed.rs:534
+#: crates/gui/src/views/installed.rs:490 crates/gui/src/views/installed.rs:536
 msgid "Show _Details"
 msgstr "显示详情(_D)"
 
@@ -795,9 +795,9 @@ msgstr "这些更改适用于此计算机的所有用户。"
 #: crates/gui/src/components/consent_dialog.rs:40
 #: crates/gui/src/components/details/nix_editor.rs:115
 #: crates/gui/src/components/details/review_row.rs:111
-#: crates/gui/src/components/go_back.rs:53 crates/gui/src/views/detail.rs:1411
+#: crates/gui/src/components/go_back.rs:57 crates/gui/src/views/detail.rs:1411
 #: crates/gui/src/views/detail.rs:1548 crates/gui/src/views/storage.rs:646
-#: crates/gui/src/views/storage.rs:662 crates/gui/src/views/updates.rs:802
+#: crates/gui/src/views/storage.rs:664 crates/gui/src/views/updates.rs:804
 msgid "_Cancel"
 msgstr "取消(_C)"
 
@@ -1007,8 +1007,8 @@ msgid ""
 msgstr "之后 {} 将只包含此处选择的扩展：您在其内部添加的扩展将不再显示。"
 
 #: crates/gui/src/components/details/extensions.rs:59
-#: crates/gui/src/views/installed.rs:579
-#: crates/gui/src/views/system_settings.rs:829
+#: crates/gui/src/views/installed.rs:581
+#: crates/gui/src/views/system_settings.rs:831
 msgid "Remove"
 msgstr "移除"
 
@@ -1085,7 +1085,7 @@ msgstr[0] "已固定 {} 天"
 msgid "Held Version"
 msgstr "固定的版本"
 
-#: crates/gui/src/components/details/infobox.rs:47
+#: crates/gui/src/components/details/infobox.rs:48
 #, rust-format
 msgid ""
 "This app stays at version {version} from nixpkgs {rev}, held {age}. It gets "
@@ -1094,7 +1094,7 @@ msgstr ""
 "此应用停留在 nixpkgs {rev} 的 {version} 版本，已固定 {age}。在您解除固定之"
 "前，它不会收到安全更新。"
 
-#: crates/gui/src/components/details/infobox.rs:48
+#: crates/gui/src/components/details/infobox.rs:51
 #, rust-format
 msgid ""
 "This app stays at nixpkgs {rev}, held {age}. It gets no security updates "
@@ -1103,32 +1103,32 @@ msgstr ""
 "此应用停留在 nixpkgs {rev}，已固定 {age}。在您解除固定之前，它不会收到安全更"
 "新。"
 
-#: crates/gui/src/components/details/infobox.rs:57
-#: crates/gui/src/views/updates.rs:717
+#: crates/gui/src/components/details/infobox.rs:61
+#: crates/gui/src/views/updates.rs:719
 msgid "_Release"
 msgstr "解除固定(_R)"
 
-#: crates/gui/src/components/details/infobox.rs:58
-#: crates/gui/src/views/updates.rs:718
+#: crates/gui/src/components/details/infobox.rs:62
+#: crates/gui/src/views/updates.rs:720
 msgid "Let the app follow your configuration again."
 msgstr "让应用重新跟随您的配置。"
 
-#: crates/gui/src/components/details/infobox.rs:69
+#: crates/gui/src/components/details/infobox.rs:73
 msgid "_Take Over"
 msgstr "接管(_T)"
 
-#: crates/gui/src/components/details/infobox.rs:71
+#: crates/gui/src/components/details/infobox.rs:75
 msgid ""
 "Add the app to the files of Nix App Center. Your own line stays until you "
 "delete it."
 msgstr ""
 "将应用添加到 Nix App Center 的文件中。您自己的那一行会保留，直到您删除它。"
 
-#: crates/gui/src/components/details/infobox.rs:76
+#: crates/gui/src/components/details/infobox.rs:80
 msgid "In Your Configuration"
 msgstr "在您的配置中"
 
-#: crates/gui/src/components/details/infobox.rs:77
+#: crates/gui/src/components/details/infobox.rs:81
 #, rust-format
 msgid ""
 "{file}, line {line}. Nix App Center leaves your files alone. Take the app "
@@ -1137,11 +1137,11 @@ msgstr ""
 "{file}，第 {line} 行。Nix App Center 不会改动您的文件。接管该应用即可在这里管"
 "理它，然后删除那一行。"
 
-#: crates/gui/src/components/details/infobox.rs:89
+#: crates/gui/src/components/details/infobox.rs:93
 msgid "Changed by Your Configuration"
 msgstr "已被您的配置修改"
 
-#: crates/gui/src/components/details/infobox.rs:90
+#: crates/gui/src/components/details/infobox.rs:94
 #, rust-format
 msgid ""
 "Version {installed} is installed, nixpkgs has {nixpkgs}. Your configuration "
@@ -1389,7 +1389,7 @@ msgstr "下一张截图"
 #: crates/gui/src/components/details/version_history_row.rs:41
 #: crates/gui/src/components/details/versions.rs:136
 #: crates/gui/src/components/details/versions.rs:149
-#: crates/gui/src/views/updates.rs:797
+#: crates/gui/src/views/updates.rs:799
 msgid "Release Notes"
 msgstr "发行说明"
 
@@ -1459,14 +1459,14 @@ msgstr "上一个"
 msgid "Next"
 msgstr "下一个"
 
-#: crates/gui/src/components/go_back.rs:31
+#: crates/gui/src/components/go_back.rs:32
 msgid ""
 "Your system switches to this version, and the apps you added with Nix App "
 "Center go back to what they were then."
 msgstr ""
 "系统将切换到此版本，您通过 Nix App Center 添加的应用也会恢复到当时的状态。"
 
-#: crates/gui/src/components/go_back.rs:32
+#: crates/gui/src/components/go_back.rs:35
 msgid ""
 "Your system switches to this version. It was not made by Nix App Center, so "
 "your configuration stays as it is: the next apply brings the newer version "
@@ -1475,45 +1475,45 @@ msgstr ""
 "系统将切换到此版本。它不是由 Nix App Center 生成的，因此您的配置保持不变：下"
 "次应用会恢复较新的版本。"
 
-#: crates/gui/src/components/go_back.rs:36
+#: crates/gui/src/components/go_back.rs:40
 msgid "This affects every user of this computer."
 msgstr "这会影响此计算机的所有用户。"
 
-#: crates/gui/src/components/go_back.rs:39
+#: crates/gui/src/components/go_back.rs:43
 msgid "It uses another kernel: restart to finish."
 msgstr "它使用另一个内核：重新启动以完成。"
 
-#: crates/gui/src/components/go_back.rs:44
+#: crates/gui/src/components/go_back.rs:48
 #, rust-format
 msgid ""
 "You are running the {} specialisation: going back starts the default "
 "configuration of that version."
 msgstr "您正在运行 {} 特化配置：返回将启动该版本的默认配置。"
 
-#: crates/gui/src/components/go_back.rs:50
+#: crates/gui/src/components/go_back.rs:54
 #, rust-format
 msgid "Go Back to {}?"
 msgstr "回到 {}？"
 
-#: crates/gui/src/components/go_back.rs:54
+#: crates/gui/src/components/go_back.rs:58
 msgid "_Go Back"
 msgstr "返回(_G)"
 
-#: crates/gui/src/components/go_back.rs:73
+#: crates/gui/src/components/go_back.rs:77
 msgid "This version no longer exists."
 msgstr "此版本已不存在。"
 
-#: crates/gui/src/components/go_back.rs:89
+#: crates/gui/src/components/go_back.rs:93
 #, rust-format
 msgid "Back to the version of {}."
 msgstr "已回到 {} 的版本。"
 
-#: crates/gui/src/components/go_back.rs:90
+#: crates/gui/src/components/go_back.rs:94
 #, rust-format
 msgid "Back to the version of {}. Your configuration is unchanged."
 msgstr "已回到 {} 的版本。您的配置未改变。"
 
-#: crates/gui/src/components/go_back.rs:100
+#: crates/gui/src/components/go_back.rs:104
 msgid "Going Back"
 msgstr "正在回退"
 
@@ -1604,7 +1604,7 @@ msgid "Open History"
 msgstr "打开历史"
 
 #: crates/gui/src/components/machine_status.rs:119
-#: crates/gui/src/views/history.rs:509
+#: crates/gui/src/views/history.rs:505
 #, rust-format
 msgid "Generation {}"
 msgstr "第 {} 代"
@@ -1762,7 +1762,7 @@ msgstr "每天一次，有应用可以更新时发送通知"
 msgid "Welcome to Nix App Center"
 msgstr "欢迎使用 Nix App Center"
 
-#: crates/gui/src/components/welcome.rs:140
+#: crates/gui/src/components/welcome.rs:141
 msgid ""
 "An app store for NixOS and Home Manager. In one minute, see how it works and "
 "check that it found your configuration."
@@ -1770,11 +1770,11 @@ msgstr ""
 "适用于 NixOS 和 Home Manager 的应用商店。花一分钟了解它的工作方式，并确认它找"
 "到了您的配置。"
 
-#: crates/gui/src/components/welcome.rs:145
+#: crates/gui/src/components/welcome.rs:147
 msgid "Try Apps Without Installing"
 msgstr "无需安装即可试用应用"
 
-#: crates/gui/src/components/welcome.rs:146
+#: crates/gui/src/components/welcome.rs:149
 msgid ""
 "Try starts any app right away. Nothing is installed and nothing changes on "
 "your system: close the app and it is gone."
@@ -1782,11 +1782,11 @@ msgstr ""
 "“试用”会立即启动任意应用。不会安装任何东西，系统也不会有任何变化：关闭应用后"
 "它就消失了。"
 
-#: crates/gui/src/components/welcome.rs:151
+#: crates/gui/src/components/welcome.rs:155
 msgid "Keep the Ones You Like"
 msgstr "保留您喜欢的应用"
 
-#: crates/gui/src/components/welcome.rs:152
+#: crates/gui/src/components/welcome.rs:157
 msgid ""
 "Add to Configuration writes the app into two small files that belong to Nix "
 "App Center. Your own files are touched once, to import them, and only after "
@@ -1795,11 +1795,11 @@ msgstr ""
 "“添加到配置”会把应用写入两个属于 Nix App Center 的小文件。您自己的文件只会被"
 "改动一次，用于导入它们，并且只在您确认具体更改之后。"
 
-#: crates/gui/src/components/welcome.rs:157
+#: crates/gui/src/components/welcome.rs:163
 msgid "Your Configuration"
 msgstr "您的配置"
 
-#: crates/gui/src/components/welcome.rs:158
+#: crates/gui/src/components/welcome.rs:165
 msgid ""
 "This is where Nix App Center found your system. If it is wrong, correct it "
 "now: apps would otherwise be added to the wrong place."
@@ -1807,50 +1807,50 @@ msgstr ""
 "这是 Nix App Center 找到您系统的位置。如果不对，请现在更正，否则应用会被添加"
 "到错误的位置。"
 
-#: crates/gui/src/components/welcome.rs:163
+#: crates/gui/src/components/welcome.rs:171
 msgid "Apply When You Are Ready"
 msgstr "准备好后再应用"
 
-#: crates/gui/src/components/welcome.rs:164
+#: crates/gui/src/components/welcome.rs:173
 msgid ""
 "Apply rebuilds your system with the apps you added. A bar shows how far it "
 "is; you can close it and keep browsing."
 msgstr ""
 "“应用”会用您添加的应用重新构建系统。进度条会显示进度；您可以关闭它继续浏览。"
 
-#: crates/gui/src/components/welcome.rs:169
+#: crates/gui/src/components/welcome.rs:179
 msgid "You Are All Set"
 msgstr "一切就绪"
 
-#: crates/gui/src/components/welcome.rs:170
+#: crates/gui/src/components/welcome.rs:181
 msgid ""
 "Explore apps, look at Updates for new versions and at Storage to free space. "
 "This tour stays in the main menu."
 msgstr ""
 "探索应用，在“更新”中查看新版本，在“存储”中释放空间。此导览会保留在主菜单中。"
 
-#: crates/gui/src/components/welcome.rs:185
+#: crates/gui/src/components/welcome.rs:197
 msgid "_Skip"
 msgstr "跳过(_S)"
 
-#: crates/gui/src/components/welcome.rs:186
+#: crates/gui/src/components/welcome.rs:198
 msgid "Close the tour. It stays in the main menu."
 msgstr "关闭导览。它会保留在主菜单中。"
 
-#: crates/gui/src/components/welcome.rs:187
+#: crates/gui/src/components/welcome.rs:199
 msgid "_Back"
 msgstr "返回(_B)"
 
-#: crates/gui/src/components/welcome.rs:188
-#: crates/gui/src/components/welcome.rs:220
+#: crates/gui/src/components/welcome.rs:200
+#: crates/gui/src/components/welcome.rs:232
 msgid "_Next"
 msgstr "下一步(_N)"
 
-#: crates/gui/src/components/welcome.rs:202
+#: crates/gui/src/components/welcome.rs:214
 msgid "Welcome"
 msgstr "欢迎"
 
-#: crates/gui/src/components/welcome.rs:218
+#: crates/gui/src/components/welcome.rs:230
 msgid "_Start Exploring"
 msgstr "开始探索(_S)"
 
@@ -1918,38 +1918,38 @@ msgid ""
 msgstr ""
 "nixpkgs 现在将 {} 标记为不安全。请打开其页面允许或移除它，然后重新应用。"
 
-#: crates/gui/src/util.rs:71
+#: crates/gui/src/util.rs:67
 #, rust-format
 msgid "Failed: {}"
 msgstr "失败：{}"
 
-#: crates/gui/src/util.rs:196
+#: crates/gui/src/util.rs:190
 msgid "Today"
 msgstr "今天"
 
-#: crates/gui/src/util.rs:197
+#: crates/gui/src/util.rs:191
 msgid "Yesterday"
 msgstr "昨天"
 
-#: crates/gui/src/util.rs:198
+#: crates/gui/src/util.rs:192
 #, rust-format
 msgid "{} day ago"
 msgid_plural "{} days ago"
 msgstr[0] "{} 天前"
 
-#: crates/gui/src/util.rs:199
+#: crates/gui/src/util.rs:193
 #, rust-format
 msgid "{} week ago"
 msgid_plural "{} weeks ago"
 msgstr[0] "{} 周前"
 
-#: crates/gui/src/util.rs:200
+#: crates/gui/src/util.rs:194
 #, rust-format
 msgid "{} month ago"
 msgid_plural "{} months ago"
 msgstr[0] "{} 个月前"
 
-#: crates/gui/src/util.rs:201
+#: crates/gui/src/util.rs:195
 #, rust-format
 msgid "{} year ago"
 msgid_plural "{} years ago"
@@ -2005,7 +2005,7 @@ msgstr "开发者身份已验证"
 msgid "Verified"
 msgstr "已验证"
 
-#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:772
+#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:774
 msgid "_Open"
 msgstr "打开(_O)"
 
@@ -2035,7 +2035,7 @@ msgstr "打开一个可以使用此软件包的终端。不会向系统添加任
 msgid "Start the app without installing it. Nothing is added to your system."
 msgstr "无需安装即可启动应用。不会向系统添加任何东西。"
 
-#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:752
+#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:754
 msgid "More Actions"
 msgstr "更多操作"
 
@@ -2137,7 +2137,7 @@ msgstr ""
 "将删除以下文件：\n"
 "{}"
 
-#: crates/gui/src/views/detail.rs:1412 crates/gui/src/views/storage.rs:663
+#: crates/gui/src/views/detail.rs:1412 crates/gui/src/views/storage.rs:665
 msgid "_Delete"
 msgstr "删除(_D)"
 
@@ -2300,12 +2300,12 @@ msgstr "在您的系统配置中"
 msgid "In Your User Configuration"
 msgstr "在您的用户配置中"
 
-#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:503
-#: crates/gui/src/views/installed.rs:539
+#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:505
+#: crates/gui/src/views/installed.rs:541
 msgid "_Remove from Configuration"
 msgstr "从配置中移除(_R)"
 
-#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:509
+#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:511
 msgid "_Uninstall"
 msgstr "卸载(_U)"
 
@@ -2561,11 +2561,11 @@ msgstr "已添加"
 msgid "removed"
 msgstr "已移除"
 
-#: crates/gui/src/views/history.rs:166
+#: crates/gui/src/views/history.rs:167
 msgid "Linux kernel"
 msgstr "Linux 内核"
 
-#: crates/gui/src/views/history.rs:175
+#: crates/gui/src/views/history.rs:176
 msgid "NixOS"
 msgstr "NixOS"
 
@@ -2597,24 +2597,24 @@ msgstr "暂无历史记录"
 msgid "Started at boot"
 msgstr "开机时启动"
 
-#: crates/gui/src/views/history.rs:430 crates/gui/src/views/history.rs:534
+#: crates/gui/src/views/history.rs:430 crates/gui/src/views/history.rs:530
 msgid "Same apps, updated or reconfigured"
 msgstr "应用相同，已更新或重新配置"
 
-#: crates/gui/src/views/history.rs:522
+#: crates/gui/src/views/history.rs:518
 msgid "Running now"
 msgstr "当前运行"
 
-#: crates/gui/src/views/history.rs:526
+#: crates/gui/src/views/history.rs:522
 msgid "Switching to it changes"
 msgstr "切换到它会改变"
 
-#: crates/gui/src/views/history.rs:540
+#: crates/gui/src/views/history.rs:536
 #, rust-format
 msgid "_Switch to {}"
 msgstr "切换到 {}(_S)"
 
-#: crates/gui/src/views/history.rs:551
+#: crates/gui/src/views/history.rs:547
 #, rust-format
 msgid "Nothing is deleted: you can come back to {} the same way."
 msgstr "不会删除任何内容：您可以用同样的方式回到 {}。"
@@ -2685,78 +2685,78 @@ msgstr "试用过"
 msgid "Every app on this computer, whoever installed it."
 msgstr "此计算机上的所有应用，无论由谁安装。"
 
-#: crates/gui/src/views/installed.rs:430
+#: crates/gui/src/views/installed.rs:431
 msgid ""
 "No command-line tools kept yet. Open a package and choose “Add to "
 "Configuration”."
 msgstr "尚未保留任何命令行工具。打开一个软件包并选择“添加到配置”。"
 
-#: crates/gui/src/views/installed.rs:436
+#: crates/gui/src/views/installed.rs:438
 msgid "Command-Line Tools"
 msgstr "命令行工具"
 
-#: crates/gui/src/views/installed.rs:438
+#: crates/gui/src/views/installed.rs:440
 msgid "Packages without an app window. Open one to see its page or remove it."
 msgstr "没有应用窗口的软件包。打开其中一个可查看其页面或将其移除。"
 
-#: crates/gui/src/views/installed.rs:474 crates/gui/src/views/installed.rs:527
+#: crates/gui/src/views/installed.rs:476 crates/gui/src/views/installed.rs:529
 msgid "Nix App Center"
 msgstr "Nix App Center"
 
-#: crates/gui/src/views/installed.rs:494
+#: crates/gui/src/views/installed.rs:496
 msgid "_Why Is It Here?"
 msgstr "为什么在这里？(_W)"
 
-#: crates/gui/src/views/installed.rs:528 crates/gui/src/views/installed.rs:645
+#: crates/gui/src/views/installed.rs:530 crates/gui/src/views/installed.rs:647
 msgid "Not Applied Yet"
 msgstr "尚未应用"
 
-#: crates/gui/src/views/installed.rs:585
+#: crates/gui/src/views/installed.rs:587
 msgid "Remove deletes what this try downloaded, keeping what other apps need."
 msgstr "“移除”会删除这次试用下载的内容，并保留其他应用需要的部分。"
 
-#: crates/gui/src/views/installed.rs:592
+#: crates/gui/src/views/installed.rs:594
 msgid "_Free Up Space"
 msgstr "释放空间(_F)"
 
-#: crates/gui/src/views/installed.rs:598
+#: crates/gui/src/views/installed.rs:600
 msgid ""
 "Runs nix-collect-garbage: removes everything nothing uses from the store"
 msgstr "运行 nix-collect-garbage：从 store 中移除所有不再使用的内容"
 
-#: crates/gui/src/views/installed.rs:603
+#: crates/gui/src/views/installed.rs:605
 msgid "Recently Tried"
 msgstr "最近试用"
 
-#: crates/gui/src/views/installed.rs:605
+#: crates/gui/src/views/installed.rs:607
 msgid ""
 "Removing a tried app deletes it from the store and keeps what other apps "
 "need."
 msgstr "移除试用过的应用会将其从 store 中删除，并保留其他应用需要的部分。"
 
-#: crates/gui/src/views/installed.rs:611
+#: crates/gui/src/views/installed.rs:613
 msgid "Nothing tried yet. Run a package from search and it will show up here."
 msgstr "还没有试用过任何应用。从搜索中运行一个软件包，它就会显示在这里。"
 
-#: crates/gui/src/views/installed.rs:640
+#: crates/gui/src/views/installed.rs:642
 msgid "Show Details"
 msgstr "显示详情"
 
-#: crates/gui/src/views/installed.rs:762
+#: crates/gui/src/views/installed.rs:764
 #, rust-format
 msgid "{} removed. Nothing to free: your system still uses it."
 msgstr "已移除 {}。无可释放空间：您的系统仍在使用它。"
 
-#: crates/gui/src/views/installed.rs:764
+#: crates/gui/src/views/installed.rs:766
 #, rust-format
 msgid "{name} removed, {size} freed."
 msgstr "已移除 {name}，释放了 {size}。"
 
-#: crates/gui/src/views/installed.rs:841
+#: crates/gui/src/views/installed.rs:843
 msgid "No app matches."
 msgstr "没有匹配的应用。"
 
-#: crates/gui/src/views/installed.rs:843
+#: crates/gui/src/views/installed.rs:845
 msgid "_Search Packages"
 msgstr "搜索软件包(_S)"
 
@@ -2842,7 +2842,7 @@ msgstr "search.nixos.org 推荐的 flake"
 msgid "Search their packages too"
 msgstr "同时搜索它们的软件包"
 
-#: crates/gui/src/views/preferences.rs:274 crates/gui/src/views/updates.rs:685
+#: crates/gui/src/views/preferences.rs:274 crates/gui/src/views/updates.rs:687
 msgid "Other Sources"
 msgstr "其他来源"
 
@@ -3260,7 +3260,7 @@ msgstr "清除(_L)"
 msgid "Delete Old Generations?"
 msgstr "删除旧世代？"
 
-#: crates/gui/src/views/storage.rs:660
+#: crates/gui/src/views/storage.rs:661
 msgid ""
 "You will not be able to roll back to them. The current system and your "
 "current user setup stay."
@@ -3320,7 +3320,7 @@ msgstr "正在更新输入"
 msgid "Could Not Read the Settings"
 msgstr "无法读取设置"
 
-#: crates/gui/src/views/system_settings.rs:218
+#: crates/gui/src/views/system_settings.rs:219
 msgid ""
 "Nix could not evaluate your configuration. The message below says where. Fix "
 "that file, or point Nix App Center to the right folder in Configuration."
@@ -3328,33 +3328,33 @@ msgstr ""
 "Nix 无法求值您的配置。下面的消息会指出位置。请修复该文件，或在“配置”中为 Nix "
 "App Center 指定正确的文件夹。"
 
-#: crates/gui/src/views/system_settings.rs:221
+#: crates/gui/src/views/system_settings.rs:223
 msgid "Not Readable"
 msgstr "无法读取"
 
-#: crates/gui/src/views/system_settings.rs:361
-#: crates/gui/src/views/system_settings.rs:505
-#: crates/gui/src/views/system_settings.rs:511
-#: crates/gui/src/views/system_settings.rs:649
-#: crates/gui/src/views/system_settings.rs:756
+#: crates/gui/src/views/system_settings.rs:363
+#: crates/gui/src/views/system_settings.rs:507
+#: crates/gui/src/views/system_settings.rs:513
+#: crates/gui/src/views/system_settings.rs:651
+#: crates/gui/src/views/system_settings.rs:758
 msgid "None"
 msgstr "无"
 
-#: crates/gui/src/views/system_settings.rs:363
+#: crates/gui/src/views/system_settings.rs:365
 #, rust-format
 msgid "Reset to Default ({})"
 msgstr "恢复为默认值（{}）"
 
-#: crates/gui/src/views/system_settings.rs:365
+#: crates/gui/src/views/system_settings.rs:367
 #, rust-format
 msgid "Use What {} Sets"
 msgstr "使用 {} 中的设置"
 
-#: crates/gui/src/views/system_settings.rs:381
+#: crates/gui/src/views/system_settings.rs:383
 msgid "No System Settings"
 msgstr "没有系统设置"
 
-#: crates/gui/src/views/system_settings.rs:383
+#: crates/gui/src/views/system_settings.rs:385
 msgid ""
 "Your configuration declares no options of its own. Declare one in your files "
 "(options.<name> = lib.mkOption …) and it shows here."
@@ -3362,37 +3362,37 @@ msgstr ""
 "您的配置没有声明自己的选项。在您的文件中声明一个（options.<name> = "
 "lib.mkOption …），它就会显示在这里。"
 
-#: crates/gui/src/views/system_settings.rs:386
+#: crates/gui/src/views/system_settings.rs:388
 msgid "No Settings"
 msgstr "没有设置"
 
-#: crates/gui/src/views/system_settings.rs:406
+#: crates/gui/src/views/system_settings.rs:408
 msgid "Pending changes"
 msgstr "待处理的更改"
 
-#: crates/gui/src/views/system_settings.rs:427
+#: crates/gui/src/views/system_settings.rs:429
 #, rust-format
 msgid "Read from {source}. Changes go to nix-app-center-settings.nix."
 msgstr "读取自 {source}。更改会写入 nix-app-center-settings.nix。"
 
-#: crates/gui/src/views/system_settings.rs:443
+#: crates/gui/src/views/system_settings.rs:445
 #, rust-format
 msgid "{} setting"
 msgid_plural "{} settings"
 msgstr[0] "{} 项设置"
 
-#: crates/gui/src/views/system_settings.rs:447
+#: crates/gui/src/views/system_settings.rs:449
 #, rust-format
 msgid "{} set in another file"
 msgid_plural "{} set in other files"
 msgstr[0] "{} 项在其他文件中设置"
 
-#: crates/gui/src/views/system_settings.rs:480
+#: crates/gui/src/views/system_settings.rs:482
 #, rust-format
 msgid "Set in {}"
 msgstr "在 {} 中设置"
 
-#: crates/gui/src/views/system_settings.rs:484
+#: crates/gui/src/views/system_settings.rs:486
 msgid ""
 "Your own files set these. A value changed here replaces theirs, and your "
 "files stay as they are. Locked ones are forced there: edit them in the file."
@@ -3400,27 +3400,27 @@ msgstr ""
 "这些设置由您自己的文件定义。在此更改的值会替换它们的值，您的文件保持不变。已"
 "锁定的设置在文件中被强制设定：请在文件中修改。"
 
-#: crates/gui/src/views/system_settings.rs:502
+#: crates/gui/src/views/system_settings.rs:504
 msgid "On"
 msgstr "开"
 
-#: crates/gui/src/views/system_settings.rs:503
+#: crates/gui/src/views/system_settings.rs:505
 msgid "Off"
 msgstr "关"
 
-#: crates/gui/src/views/system_settings.rs:526
+#: crates/gui/src/views/system_settings.rs:528
 msgid "Forced in your files"
 msgstr "已在您的文件中强制设置"
 
-#: crates/gui/src/views/system_settings.rs:796
+#: crates/gui/src/views/system_settings.rs:798
 msgid "Edit List"
 msgstr "编辑列表"
 
-#: crates/gui/src/views/system_settings.rs:801
+#: crates/gui/src/views/system_settings.rs:803
 msgid "Add"
 msgstr "添加"
 
-#: crates/gui/src/views/system_settings.rs:944
+#: crates/gui/src/views/system_settings.rs:946
 msgid "Applying System Settings"
 msgstr "正在应用系统设置"
 
@@ -3531,7 +3531,7 @@ msgstr "软件包构建于{new}；你的构建于{old}。"
 msgid "Available: {}"
 msgstr "可用：{}"
 
-#: crates/gui/src/views/updates.rs:539 crates/gui/src/views/updates.rs:653
+#: crates/gui/src/views/updates.rs:539 crates/gui/src/views/updates.rs:655
 msgid "_Update"
 msgstr "更新(_U)"
 
@@ -3539,18 +3539,18 @@ msgstr "更新(_U)"
 msgid "Update _All"
 msgstr "全部更新(_A)"
 
-#: crates/gui/src/views/updates.rs:611
+#: crates/gui/src/views/updates.rs:612
 msgid ""
 "The flakes your configuration uses besides nixpkgs: modules, themes, apps "
 "from other sources."
 msgstr "您的配置在 nixpkgs 之外使用的 flake：模块、主题以及其他来源的应用。"
 
-#: crates/gui/src/views/updates.rs:613
+#: crates/gui/src/views/updates.rs:615
 #, rust-format
 msgid "{n} of the {total} flakes of your configuration have a newer version."
 msgstr "您配置中的 {total} 个 flake 里有 {n} 个有更新的版本。"
 
-#: crates/gui/src/views/updates.rs:620
+#: crates/gui/src/views/updates.rs:622
 #, rust-format
 msgid ""
 "Home Manager follows {hm} while nixpkgs follows {nixpkgs}: Home Manager may "
@@ -3559,67 +3559,67 @@ msgstr ""
 "Home Manager 跟随 {hm}，而 nixpkgs 跟随 {nixpkgs}：Home Manager 可能会报警或"
 "出错。请在 flake.nix 中修改它的分支。"
 
-#: crates/gui/src/views/updates.rs:636
+#: crates/gui/src/views/updates.rs:638
 msgid "Could not check"
 msgstr "无法检查"
 
-#: crates/gui/src/views/updates.rs:638
+#: crates/gui/src/views/updates.rs:640
 #, rust-format
 msgid "Up to date, from {}"
 msgstr "已是最新，来自{}"
 
-#: crates/gui/src/views/updates.rs:640
+#: crates/gui/src/views/updates.rs:642
 #, rust-format
 msgid "New version from {new}, yours is from {old}"
 msgstr "有来自{new}的新版本，您的来自{old}"
 
-#: crates/gui/src/views/updates.rs:674
+#: crates/gui/src/views/updates.rs:676
 #, rust-format
 msgid "{} source up to date"
 msgid_plural "{} sources up to date"
 msgstr[0] "{} 个来源已是最新"
 
-#: crates/gui/src/views/updates.rs:703
+#: crates/gui/src/views/updates.rs:705
 #, rust-format
 msgid "Held {age}, gets no security updates"
 msgstr "已固定 {age}，不会收到安全更新"
 
-#: crates/gui/src/views/updates.rs:730
+#: crates/gui/src/views/updates.rs:732
 msgid "Held Apps"
 msgstr "已固定的应用"
 
-#: crates/gui/src/views/updates.rs:737
+#: crates/gui/src/views/updates.rs:739
 #, rust-format
 msgid ""
 "nixpkgs comes from the “{}” input of your configuration. Update that flake, "
 "then apply."
 msgstr "nixpkgs 来自您配置中的“{}”输入。请更新该 flake，然后应用配置。"
 
-#: crates/gui/src/views/updates.rs:740
+#: crates/gui/src/views/updates.rs:742
 msgid "Nix App Center cannot update this configuration by itself."
 msgstr "Nix App Center 无法自行更新此配置。"
 
-#: crates/gui/src/views/updates.rs:747
+#: crates/gui/src/views/updates.rs:749
 msgid "Check _Again"
 msgstr "再次检查(_A)"
 
-#: crates/gui/src/views/updates.rs:758
+#: crates/gui/src/views/updates.rs:760
 msgid ""
 "Your configuration stays on its release until you switch. The next step "
 "shows what changes."
 msgstr "在你切换之前，你的配置会停留在当前版本。下一步会显示有哪些变化。"
 
-#: crates/gui/src/views/updates.rs:760
+#: crates/gui/src/views/updates.rs:762
 #, rust-format
 msgid "NixOS {0} is available."
 msgstr "NixOS {0} 已发布。"
 
-#: crates/gui/src/views/updates.rs:762
+#: crates/gui/src/views/updates.rs:764
 #, rust-format
 msgid "_Switch to NixOS {0}…"
 msgstr "切换到 NixOS {0}…(_S)"
 
-#: crates/gui/src/views/updates.rs:782
+#: crates/gui/src/views/updates.rs:784
 #, rust-format
 msgid ""
 "Nix App Center changes these lines of {file}, a backup next to it first, "
@@ -3629,7 +3629,7 @@ msgstr ""
 "Nix App Center 会先在旁边创建备份，再修改 {file} 中的这几行，然后更新 flake "
 "并应用。如果出错或您取消，flake.nix 和 flake.lock 会恢复原样。"
 
-#: crates/gui/src/views/updates.rs:784
+#: crates/gui/src/views/updates.rs:786
 msgid ""
 "Nix App Center points the nixos channel to the new release, then upgrades "
 "and applies. If you added Home Manager as a channel, switch it too."
@@ -3637,12 +3637,12 @@ msgstr ""
 "Nix App Center 会将 nixos channel 指向新版本，然后升级并应用。如果您以 "
 "channel 方式添加了 Home Manager，也请一并切换。"
 
-#: crates/gui/src/views/updates.rs:787
+#: crates/gui/src/views/updates.rs:789
 #, rust-format
 msgid "Switch to NixOS {}?"
 msgstr "切换到 NixOS {}？"
 
-#: crates/gui/src/views/updates.rs:793
+#: crates/gui/src/views/updates.rs:795
 msgid ""
 "system.stateVersion stays as it is: it is not the release you run, never "
 "change it to upgrade. Read the release notes first: some options change or "
@@ -3651,10 +3651,10 @@ msgstr ""
 "system.stateVersion 保持不变：它不是您正在运行的版本，升级时绝不要修改它。请"
 "先阅读发行说明：有些选项会更改或移除。"
 
-#: crates/gui/src/views/updates.rs:803
+#: crates/gui/src/views/updates.rs:805
 msgid "_Switch"
 msgstr "切换(_S)"
 
-#: crates/gui/src/views/updates.rs:820
+#: crates/gui/src/views/updates.rs:822
 msgid "Everything is up to date"
 msgstr "一切都是最新的"

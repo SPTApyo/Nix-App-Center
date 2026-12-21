@@ -269,10 +269,11 @@ pub fn record() {
         let before: Option<u32> = std::fs::read_to_string(last_current_path(scope))
             .ok()
             .and_then(|t| t.trim().parse().ok());
-        if let Some(before) = before.filter(|b| *b != current.number) {
-            if !dir.join("parent").exists() && std::fs::create_dir_all(&dir).is_ok() {
-                let _ = std::fs::write(dir.join("parent"), before.to_string());
-            }
+        if let Some(before) = before.filter(|b| *b != current.number)
+            && !dir.join("parent").exists()
+            && std::fs::create_dir_all(&dir).is_ok()
+        {
+            let _ = std::fs::write(dir.join("parent"), before.to_string());
         }
         let _ = std::fs::write(last_current_path(scope), current.number.to_string());
         if std::fs::create_dir_all(&dir).is_ok() {
@@ -541,10 +542,10 @@ mod tests {
         std::fs::create_dir_all(&profiles).unwrap();
         std::os::unix::fs::symlink("/", profiles.join("home-manager-1-link")).unwrap();
         std::os::unix::fs::symlink("home-manager-1-link", profiles.join("home-manager")).unwrap();
-        std::env::set_var("XDG_STATE_HOME", &dir);
+        crate::set_env("XDG_STATE_HOME", &dir);
         assert_eq!(home_profile(), Some(profiles.join("home-manager")));
         let numbers: Vec<u32> = points(Scope::Home).iter().map(|p| p.number).collect();
-        std::env::remove_var("XDG_STATE_HOME");
+        crate::remove_env("XDG_STATE_HOME");
         assert_eq!(numbers, [1]);
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -557,9 +558,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(&base).unwrap();
         std::fs::write(base.join("configuration.nix"), "{ imports = [ ]; }").unwrap();
-        std::env::set_var("XDG_DATA_HOME", &base);
-        std::env::set_var("XDG_CONFIG_HOME", &base);
-        std::env::set_var("NIX_APP_CENTER_CONFIG_DIR", &base);
+        crate::set_env("XDG_DATA_HOME", &base);
+        crate::set_env("XDG_CONFIG_HOME", &base);
+        crate::set_env("NIX_APP_CENTER_CONFIG_DIR", &base);
         let point = |number| Point {
             scope: Scope::System,
             number,
@@ -590,8 +591,8 @@ mod tests {
             !crate::apply_pending(),
             "the restored state is the running one"
         );
-        std::env::remove_var("XDG_DATA_HOME");
-        std::env::remove_var("NIX_APP_CENTER_CONFIG_DIR");
+        crate::remove_env("XDG_DATA_HOME");
+        crate::remove_env("NIX_APP_CENTER_CONFIG_DIR");
         let _ = std::fs::remove_dir_all(&base);
     }
 

@@ -8,7 +8,7 @@ use nix_app_center_core::{AppUpdate, Latest, Source, UpdateMethod};
 use relm4::prelude::*;
 
 use crate::i18n::t;
-use crate::ui::{self, icon, space, width, Kind};
+use crate::ui::{self, Kind, icon, space, width};
 use crate::util::{self, esc};
 
 const RECHECK_AFTER: Duration = Duration::from_secs(600);
@@ -230,12 +230,12 @@ impl SimpleComponent for UpdatesModel {
                 });
             }
             UpdatesMsg::RunRelease(plan) => {
-                if let Some(edit) = &plan.edit {
-                    if let Err(e) = nix_app_center_core::write_release_edit(edit) {
-                        self.status = Some(util::failed(&e));
-                        self.rebuild(&sender);
-                        return;
-                    }
+                if let Some(edit) = &plan.edit
+                    && let Err(e) = nix_app_center_core::write_release_edit(edit)
+                {
+                    self.status = Some(util::failed(&e));
+                    self.rebuild(&sender);
+                    return;
                 }
                 self.updating = true;
                 self.rebuild(&sender);
@@ -408,10 +408,10 @@ impl UpdatesModel {
     fn rebuild(&self, sender: &ComponentSender<Self>) {
         ui::clear(&self.content);
         self.rebuild_updates(sender);
-        if let Some(c) = self.check.as_ref().filter(|_| !self.checking) {
-            if let Some(section) = inputs_section(c, self.updating, sender) {
-                self.content.append(&section);
-            }
+        if let Some(c) = self.check.as_ref().filter(|_| !self.checking)
+            && let Some(section) = inputs_section(c, self.updating, sender)
+        {
+            self.content.append(&section);
         }
     }
 
@@ -608,7 +608,9 @@ fn inputs_section(
         all
     });
     let about = if newer.is_empty() {
-        t("The flakes your configuration uses besides nixpkgs: modules, themes, apps from other sources.")
+        t(
+            "The flakes your configuration uses besides nixpkgs: modules, themes, apps from other sources.",
+        )
     } else {
         t("{n} of the {total} flakes of your configuration have a newer version.")
             .replace("{n}", &newer.len().to_string())

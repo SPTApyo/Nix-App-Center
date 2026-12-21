@@ -6,14 +6,14 @@ use nix_app_center_core::{AppMeta, Package, Rating, Review};
 use relm4::factory::FactoryVecDeque;
 use relm4::prelude::*;
 
+use crate::components::AppTile;
 use crate::components::details::{
     attach_dialog, context_bar, extensions, infobox, license_tile, lozenge::Content, nix_editor,
     review_histogram, review_row, screenshots::Screenshots, versions,
 };
-use crate::components::AppTile;
 use crate::i18n::t;
-use crate::ui::{self, icon, space, width, Kind, Size};
-use crate::util::{esc, AppItem};
+use crate::ui::{self, Kind, Size, icon, space, width};
+use crate::util::{AppItem, esc};
 
 /// Icon of the origin button.
 const ORIGIN_ICON: &str = "nix-snowflake";
@@ -1571,7 +1571,7 @@ impl SimpleComponent for DetailModel {
                 let launched = self
                     .installed
                     .as_ref()
-                    .and_then(|a| gtk::gio::DesktopAppInfo::from_filename(&a.desktop_file))
+                    .and_then(|a| gio_unix::DesktopAppInfo::from_filename(&a.desktop_file))
                     .is_some_and(|app| {
                         app.launch(&[], None::<&gtk::gio::AppLaunchContext>).is_ok()
                     });

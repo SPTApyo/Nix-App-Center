@@ -3,7 +3,7 @@
 use gtk::prelude::*;
 
 use crate::i18n::t;
-use crate::ui::{self, space, Tone};
+use crate::ui::{self, Tone, space};
 
 /// What a version row shows.
 #[derive(Default)]

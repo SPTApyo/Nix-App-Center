@@ -87,11 +87,11 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("nix-app-center-resolve-u-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::env::set_var("XDG_DATA_HOME", &dir);
+        crate::set_env("XDG_DATA_HOME", &dir);
         assert!(!is_unmatched("zoom"));
         report_mapping("zoom", "").unwrap();
         assert!(is_unmatched("zoom"));
-        std::env::remove_var("XDG_DATA_HOME");
+        crate::remove_env("XDG_DATA_HOME");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -101,13 +101,13 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("nix-app-center-resolve-d-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::env::set_var("XDG_DATA_HOME", &dir);
+        crate::set_env("XDG_DATA_HOME", &dir);
         let path = user_overlay_path();
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, "{ broken").unwrap();
         assert!(report_mapping("zoom", "").is_err());
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "{ broken");
-        std::env::remove_var("XDG_DATA_HOME");
+        crate::remove_env("XDG_DATA_HOME");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -117,7 +117,7 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("nix-app-center-resolve-c-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::env::set_var("XDG_DATA_HOME", &dir); // empty user overlay, falls back on community
+        crate::set_env("XDG_DATA_HOME", &dir); // empty user overlay, falls back on community
 
         assert_eq!(
             resolve_app_id("firefox").as_deref(),
@@ -131,7 +131,7 @@ mod tests {
         assert_eq!(resolve_app_id("gimp").as_deref(), Some("org.gimp.GIMP"));
         assert_eq!(resolve_app_id("attr-inexistant-xyz"), None);
 
-        std::env::remove_var("XDG_DATA_HOME");
+        crate::remove_env("XDG_DATA_HOME");
     }
 
     #[test]
@@ -140,7 +140,7 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("nix-app-center-resolve-u-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::env::set_var("XDG_DATA_HOME", &dir);
+        crate::set_env("XDG_DATA_HOME", &dir);
 
         assert_eq!(resolve_app_id("my-own-app"), None);
 
@@ -158,7 +158,7 @@ mod tests {
             Some("org.mozilla.firefox.custom")
         );
 
-        std::env::remove_var("XDG_DATA_HOME");
+        crate::remove_env("XDG_DATA_HOME");
     }
 
     #[test]
@@ -167,7 +167,7 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("nix-app-center-resolve-r-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        std::env::set_var("XDG_DATA_HOME", &dir);
+        crate::set_env("XDG_DATA_HOME", &dir);
 
         assert_eq!(
             attr_for_app_id("com.visualstudio.code").as_deref(),
@@ -179,6 +179,6 @@ mod tests {
         );
         assert_eq!(attr_for_app_id("org.example.Unknown"), None);
 
-        std::env::remove_var("XDG_DATA_HOME");
+        crate::remove_env("XDG_DATA_HOME");
     }
 }

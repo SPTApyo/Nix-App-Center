@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 22:00+0100\n"
+"POT-Creation-Date: 2026-12-21 22:23+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Hindi\n"
@@ -482,7 +482,7 @@ msgid_plural "{} apps can be updated."
 msgstr[0] "{} ऐप अपडेट किया जा सकता है।"
 msgstr[1] "{} ऐप्स अपडेट किए जा सकते हैं।"
 
-#: crates/gui/src/app.rs:618 crates/gui/src/views/system_settings.rs:285
+#: crates/gui/src/app.rs:618 crates/gui/src/views/system_settings.rs:287
 msgid "General"
 msgstr "सामान्य"
 
@@ -662,7 +662,7 @@ msgstr "शुरू हो रहा है…"
 
 #: crates/gui/src/components/apply_dialog.rs:354
 #: crates/gui/src/components/apply_dialog.rs:366
-#: crates/gui/src/views/installed.rs:488 crates/gui/src/views/installed.rs:534
+#: crates/gui/src/views/installed.rs:490 crates/gui/src/views/installed.rs:536
 msgid "Show _Details"
 msgstr "विवरण दिखाएँ (_D)"
 
@@ -808,9 +808,9 @@ msgstr "ये बदलाव इस कंप्यूटर के हर उ
 #: crates/gui/src/components/consent_dialog.rs:40
 #: crates/gui/src/components/details/nix_editor.rs:115
 #: crates/gui/src/components/details/review_row.rs:111
-#: crates/gui/src/components/go_back.rs:53 crates/gui/src/views/detail.rs:1411
+#: crates/gui/src/components/go_back.rs:57 crates/gui/src/views/detail.rs:1411
 #: crates/gui/src/views/detail.rs:1548 crates/gui/src/views/storage.rs:646
-#: crates/gui/src/views/storage.rs:662 crates/gui/src/views/updates.rs:802
+#: crates/gui/src/views/storage.rs:664 crates/gui/src/views/updates.rs:804
 msgid "_Cancel"
 msgstr "रद्द करें (_C)"
 
@@ -1030,8 +1030,8 @@ msgstr ""
 "तब {} में केवल यहाँ चुने गए एक्सटेंशन होंगे: जो आपने उसके अंदर से जोड़े थे, वे दिखना बंद हो जाएँगे।"
 
 #: crates/gui/src/components/details/extensions.rs:59
-#: crates/gui/src/views/installed.rs:579
-#: crates/gui/src/views/system_settings.rs:829
+#: crates/gui/src/views/installed.rs:581
+#: crates/gui/src/views/system_settings.rs:831
 msgid "Remove"
 msgstr "हटाएँ"
 
@@ -1113,7 +1113,7 @@ msgstr[1] "{} दिनों से रोका गया"
 msgid "Held Version"
 msgstr "रोका गया संस्करण"
 
-#: crates/gui/src/components/details/infobox.rs:47
+#: crates/gui/src/components/details/infobox.rs:48
 #, rust-format
 msgid ""
 "This app stays at version {version} from nixpkgs {rev}, held {age}. It gets "
@@ -1122,7 +1122,7 @@ msgstr ""
 "यह ऐप nixpkgs {rev} के संस्करण {version} पर रुका है, {age} रोका गया। जब तक आप इसे "
 "मुक्त नहीं करते, इसे सुरक्षा अपडेट नहीं मिलेंगे।"
 
-#: crates/gui/src/components/details/infobox.rs:48
+#: crates/gui/src/components/details/infobox.rs:51
 #, rust-format
 msgid ""
 "This app stays at nixpkgs {rev}, held {age}. It gets no security updates "
@@ -1131,21 +1131,21 @@ msgstr ""
 "यह ऐप nixpkgs {rev} पर रुका है, {age} रोका गया। जब तक आप इसे मुक्त नहीं करते, इसे "
 "सुरक्षा अपडेट नहीं मिलेंगे।"
 
-#: crates/gui/src/components/details/infobox.rs:57
-#: crates/gui/src/views/updates.rs:717
+#: crates/gui/src/components/details/infobox.rs:61
+#: crates/gui/src/views/updates.rs:719
 msgid "_Release"
 msgstr "मुक्त करें (_R)"
 
-#: crates/gui/src/components/details/infobox.rs:58
-#: crates/gui/src/views/updates.rs:718
+#: crates/gui/src/components/details/infobox.rs:62
+#: crates/gui/src/views/updates.rs:720
 msgid "Let the app follow your configuration again."
 msgstr "ऐप को फिर से आपके कॉन्फ़िगरेशन का पालन करने दें।"
 
-#: crates/gui/src/components/details/infobox.rs:69
+#: crates/gui/src/components/details/infobox.rs:73
 msgid "_Take Over"
 msgstr "अपने हाथ में लें (_T)"
 
-#: crates/gui/src/components/details/infobox.rs:71
+#: crates/gui/src/components/details/infobox.rs:75
 msgid ""
 "Add the app to the files of Nix App Center. Your own line stays until you "
 "delete it."
@@ -1153,11 +1153,11 @@ msgstr ""
 "ऐप को Nix App Center की फ़ाइलों में जोड़ें। आपकी अपनी पंक्ति तब तक रहेगी जब तक आप उसे "
 "हटा नहीं देते।"
 
-#: crates/gui/src/components/details/infobox.rs:76
+#: crates/gui/src/components/details/infobox.rs:80
 msgid "In Your Configuration"
 msgstr "आपके कॉन्फ़िगरेशन में"
 
-#: crates/gui/src/components/details/infobox.rs:77
+#: crates/gui/src/components/details/infobox.rs:81
 #, rust-format
 msgid ""
 "{file}, line {line}. Nix App Center leaves your files alone. Take the app "
@@ -1166,11 +1166,11 @@ msgstr ""
 "{file}, पंक्ति {line}। Nix App Center आपकी फ़ाइलों को नहीं छूता। ऐप को यहाँ प्रबंधित "
 "करने के लिए उसे अपने हाथ में लें, फिर वह पंक्ति हटा दें।"
 
-#: crates/gui/src/components/details/infobox.rs:89
+#: crates/gui/src/components/details/infobox.rs:93
 msgid "Changed by Your Configuration"
 msgstr "आपके कॉन्फ़िगरेशन द्वारा बदला गया"
 
-#: crates/gui/src/components/details/infobox.rs:90
+#: crates/gui/src/components/details/infobox.rs:94
 #, rust-format
 msgid ""
 "Version {installed} is installed, nixpkgs has {nixpkgs}. Your configuration "
@@ -1423,7 +1423,7 @@ msgstr "अगला स्क्रीनशॉट"
 #: crates/gui/src/components/details/version_history_row.rs:41
 #: crates/gui/src/components/details/versions.rs:136
 #: crates/gui/src/components/details/versions.rs:149
-#: crates/gui/src/views/updates.rs:797
+#: crates/gui/src/views/updates.rs:799
 msgid "Release Notes"
 msgstr "रिलीज़ नोट्स"
 
@@ -1494,7 +1494,7 @@ msgstr "पिछला"
 msgid "Next"
 msgstr "अगला"
 
-#: crates/gui/src/components/go_back.rs:31
+#: crates/gui/src/components/go_back.rs:32
 msgid ""
 "Your system switches to this version, and the apps you added with Nix App "
 "Center go back to what they were then."
@@ -1502,7 +1502,7 @@ msgstr ""
 "आपका सिस्टम इस संस्करण पर चला जाता है, और Nix App Center से जोड़े गए ऐप्स भी उस समय "
 "की स्थिति में लौट आते हैं।"
 
-#: crates/gui/src/components/go_back.rs:32
+#: crates/gui/src/components/go_back.rs:35
 msgid ""
 "Your system switches to this version. It was not made by Nix App Center, so "
 "your configuration stays as it is: the next apply brings the newer version "
@@ -1511,15 +1511,15 @@ msgstr ""
 "आपका सिस्टम इस संस्करण पर चला जाता है। इसे Nix App Center ने नहीं बनाया, इसलिए आपका "
 "कॉन्फ़िगरेशन जैसा है वैसा रहता है: अगली बार लागू करने पर नया संस्करण वापस आ जाएगा।"
 
-#: crates/gui/src/components/go_back.rs:36
+#: crates/gui/src/components/go_back.rs:40
 msgid "This affects every user of this computer."
 msgstr "इसका असर इस कंप्यूटर के हर उपयोगकर्ता पर पड़ता है।"
 
-#: crates/gui/src/components/go_back.rs:39
+#: crates/gui/src/components/go_back.rs:43
 msgid "It uses another kernel: restart to finish."
 msgstr "यह दूसरा कर्नेल उपयोग करता है: पूरा करने के लिए पुनः आरंभ करें।"
 
-#: crates/gui/src/components/go_back.rs:44
+#: crates/gui/src/components/go_back.rs:48
 #, rust-format
 msgid ""
 "You are running the {} specialisation: going back starts the default "
@@ -1527,30 +1527,30 @@ msgid ""
 msgstr ""
 "आप {} विशेषीकरण चला रहे हैं: पीछे जाने से उस संस्करण का डिफ़ॉल्ट कॉन्फ़िगरेशन शुरू होता है।"
 
-#: crates/gui/src/components/go_back.rs:50
+#: crates/gui/src/components/go_back.rs:54
 #, rust-format
 msgid "Go Back to {}?"
 msgstr "{} पर वापस जाएँ?"
 
-#: crates/gui/src/components/go_back.rs:54
+#: crates/gui/src/components/go_back.rs:58
 msgid "_Go Back"
 msgstr "वापस जाएँ (_G)"
 
-#: crates/gui/src/components/go_back.rs:73
+#: crates/gui/src/components/go_back.rs:77
 msgid "This version no longer exists."
 msgstr "यह संस्करण अब मौजूद नहीं है।"
 
-#: crates/gui/src/components/go_back.rs:89
+#: crates/gui/src/components/go_back.rs:93
 #, rust-format
 msgid "Back to the version of {}."
 msgstr "{} के संस्करण पर वापस आ गए।"
 
-#: crates/gui/src/components/go_back.rs:90
+#: crates/gui/src/components/go_back.rs:94
 #, rust-format
 msgid "Back to the version of {}. Your configuration is unchanged."
 msgstr "{} के संस्करण पर वापस आ गए। आपका कॉन्फ़िगरेशन नहीं बदला।"
 
-#: crates/gui/src/components/go_back.rs:100
+#: crates/gui/src/components/go_back.rs:104
 msgid "Going Back"
 msgstr "वापस जा रहे हैं"
 
@@ -1642,7 +1642,7 @@ msgid "Open History"
 msgstr "इतिहास खोलें"
 
 #: crates/gui/src/components/machine_status.rs:119
-#: crates/gui/src/views/history.rs:509
+#: crates/gui/src/views/history.rs:505
 #, rust-format
 msgid "Generation {}"
 msgstr "जनरेशन {}"
@@ -1802,7 +1802,7 @@ msgstr "दिन में एक बार, ऐप्स अपडेट ह�
 msgid "Welcome to Nix App Center"
 msgstr "Nix App Center में आपका स्वागत है"
 
-#: crates/gui/src/components/welcome.rs:140
+#: crates/gui/src/components/welcome.rs:141
 msgid ""
 "An app store for NixOS and Home Manager. In one minute, see how it works and "
 "check that it found your configuration."
@@ -1810,11 +1810,11 @@ msgstr ""
 "NixOS और Home Manager के लिए एक ऐप स्टोर। एक मिनट में देखें यह कैसे काम करता है और जाँचें "
 "कि इसे आपका कॉन्फ़िगरेशन मिल गया है।"
 
-#: crates/gui/src/components/welcome.rs:145
+#: crates/gui/src/components/welcome.rs:147
 msgid "Try Apps Without Installing"
 msgstr "बिना इंस्टॉल किए ऐप्स आज़माएँ"
 
-#: crates/gui/src/components/welcome.rs:146
+#: crates/gui/src/components/welcome.rs:149
 msgid ""
 "Try starts any app right away. Nothing is installed and nothing changes on "
 "your system: close the app and it is gone."
@@ -1822,11 +1822,11 @@ msgstr ""
 "आज़माएँ किसी भी ऐप को तुरंत शुरू करता है। कुछ भी इंस्टॉल नहीं होता और आपके सिस्टम में कुछ "
 "नहीं बदलता: ऐप बंद करें और वह चला जाता है।"
 
-#: crates/gui/src/components/welcome.rs:151
+#: crates/gui/src/components/welcome.rs:155
 msgid "Keep the Ones You Like"
 msgstr "जो पसंद आएँ उन्हें रखें"
 
-#: crates/gui/src/components/welcome.rs:152
+#: crates/gui/src/components/welcome.rs:157
 msgid ""
 "Add to Configuration writes the app into two small files that belong to Nix "
 "App Center. Your own files are touched once, to import them, and only after "
@@ -1836,11 +1836,11 @@ msgstr ""
 "अपनी फ़ाइलों को केवल एक बार छुआ जाता है, उन्हें इम्पोर्ट करने के लिए, और वह भी आपके सटीक "
 "बदलाव को मंज़ूरी देने के बाद ही।"
 
-#: crates/gui/src/components/welcome.rs:157
+#: crates/gui/src/components/welcome.rs:163
 msgid "Your Configuration"
 msgstr "आपका कॉन्फ़िगरेशन"
 
-#: crates/gui/src/components/welcome.rs:158
+#: crates/gui/src/components/welcome.rs:165
 msgid ""
 "This is where Nix App Center found your system. If it is wrong, correct it "
 "now: apps would otherwise be added to the wrong place."
@@ -1848,11 +1848,11 @@ msgstr ""
 "Nix App Center को आपका सिस्टम यहाँ मिला। अगर यह गलत है, तो अभी ठीक करें: नहीं तो "
 "ऐप्स गलत जगह जोड़े जाएँगे।"
 
-#: crates/gui/src/components/welcome.rs:163
+#: crates/gui/src/components/welcome.rs:171
 msgid "Apply When You Are Ready"
 msgstr "तैयार होने पर लागू करें"
 
-#: crates/gui/src/components/welcome.rs:164
+#: crates/gui/src/components/welcome.rs:173
 msgid ""
 "Apply rebuilds your system with the apps you added. A bar shows how far it "
 "is; you can close it and keep browsing."
@@ -1860,11 +1860,11 @@ msgstr ""
 "लागू करें आपके जोड़े गए ऐप्स के साथ आपके सिस्टम को फिर से बिल्ड करता है। एक पट्टी प्रगति "
 "दिखाती है; आप इसे बंद करके ब्राउज़ करना जारी रख सकते हैं।"
 
-#: crates/gui/src/components/welcome.rs:169
+#: crates/gui/src/components/welcome.rs:179
 msgid "You Are All Set"
 msgstr "सब तैयार है"
 
-#: crates/gui/src/components/welcome.rs:170
+#: crates/gui/src/components/welcome.rs:181
 msgid ""
 "Explore apps, look at Updates for new versions and at Storage to free space. "
 "This tour stays in the main menu."
@@ -1872,28 +1872,28 @@ msgstr ""
 "ऐप्स खोजें, नए संस्करणों के लिए अपडेट देखें और जगह खाली करने के लिए स्टोरेज देखें। यह टूर मुख्य "
 "मेनू में रहता है।"
 
-#: crates/gui/src/components/welcome.rs:185
+#: crates/gui/src/components/welcome.rs:197
 msgid "_Skip"
 msgstr "छोड़ें (_S)"
 
-#: crates/gui/src/components/welcome.rs:186
+#: crates/gui/src/components/welcome.rs:198
 msgid "Close the tour. It stays in the main menu."
 msgstr "टूर बंद करें। यह मुख्य मेनू में रहता है।"
 
-#: crates/gui/src/components/welcome.rs:187
+#: crates/gui/src/components/welcome.rs:199
 msgid "_Back"
 msgstr "पीछे (_B)"
 
-#: crates/gui/src/components/welcome.rs:188
-#: crates/gui/src/components/welcome.rs:220
+#: crates/gui/src/components/welcome.rs:200
+#: crates/gui/src/components/welcome.rs:232
 msgid "_Next"
 msgstr "आगे (_N)"
 
-#: crates/gui/src/components/welcome.rs:202
+#: crates/gui/src/components/welcome.rs:214
 msgid "Welcome"
 msgstr "स्वागत है"
 
-#: crates/gui/src/components/welcome.rs:218
+#: crates/gui/src/components/welcome.rs:230
 msgid "_Start Exploring"
 msgstr "खोजना शुरू करें (_S)"
 
@@ -1965,41 +1965,41 @@ msgstr ""
 "nixpkgs अब {} को असुरक्षित बताता है। इसकी अनुमति देने या इसे हटाने के लिए इसका पेज "
 "खोलें, फिर दोबारा लागू करें।"
 
-#: crates/gui/src/util.rs:71
+#: crates/gui/src/util.rs:67
 #, rust-format
 msgid "Failed: {}"
 msgstr "विफल: {}"
 
-#: crates/gui/src/util.rs:196
+#: crates/gui/src/util.rs:190
 msgid "Today"
 msgstr "आज"
 
-#: crates/gui/src/util.rs:197
+#: crates/gui/src/util.rs:191
 msgid "Yesterday"
 msgstr "कल"
 
-#: crates/gui/src/util.rs:198
+#: crates/gui/src/util.rs:192
 #, rust-format
 msgid "{} day ago"
 msgid_plural "{} days ago"
 msgstr[0] "{} दिन पहले"
 msgstr[1] "{} दिन पहले"
 
-#: crates/gui/src/util.rs:199
+#: crates/gui/src/util.rs:193
 #, rust-format
 msgid "{} week ago"
 msgid_plural "{} weeks ago"
 msgstr[0] "{} सप्ताह पहले"
 msgstr[1] "{} सप्ताह पहले"
 
-#: crates/gui/src/util.rs:200
+#: crates/gui/src/util.rs:194
 #, rust-format
 msgid "{} month ago"
 msgid_plural "{} months ago"
 msgstr[0] "{} महीना पहले"
 msgstr[1] "{} महीने पहले"
 
-#: crates/gui/src/util.rs:201
+#: crates/gui/src/util.rs:195
 #, rust-format
 msgid "{} year ago"
 msgid_plural "{} years ago"
@@ -2056,7 +2056,7 @@ msgstr "डेवलपर की पहचान सत्यापित ह�
 msgid "Verified"
 msgstr "सत्यापित"
 
-#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:772
+#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:774
 msgid "_Open"
 msgstr "खोलें (_O)"
 
@@ -2087,7 +2087,7 @@ msgstr ""
 msgid "Start the app without installing it. Nothing is added to your system."
 msgstr "ऐप को इंस्टॉल किए बिना शुरू करें। आपके सिस्टम में कुछ नहीं जोड़ा जाता।"
 
-#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:752
+#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:754
 msgid "More Actions"
 msgstr "और कार्य"
 
@@ -2191,7 +2191,7 @@ msgstr ""
 "ये फ़ाइलें हटाई जाएँगी:\n"
 "{}"
 
-#: crates/gui/src/views/detail.rs:1412 crates/gui/src/views/storage.rs:663
+#: crates/gui/src/views/detail.rs:1412 crates/gui/src/views/storage.rs:665
 msgid "_Delete"
 msgstr "हटाएँ (_D)"
 
@@ -2355,12 +2355,12 @@ msgstr "आपके सिस्टम कॉन्फ़िगरेशन म
 msgid "In Your User Configuration"
 msgstr "आपके उपयोगकर्ता कॉन्फ़िगरेशन में"
 
-#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:503
-#: crates/gui/src/views/installed.rs:539
+#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:505
+#: crates/gui/src/views/installed.rs:541
 msgid "_Remove from Configuration"
 msgstr "कॉन्फ़िगरेशन से हटाएँ (_R)"
 
-#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:509
+#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:511
 msgid "_Uninstall"
 msgstr "अनइंस्टॉल करें (_U)"
 
@@ -2617,11 +2617,11 @@ msgstr "जोड़ा गया"
 msgid "removed"
 msgstr "हटाया गया"
 
-#: crates/gui/src/views/history.rs:166
+#: crates/gui/src/views/history.rs:167
 msgid "Linux kernel"
 msgstr "लिनक्स कर्नेल"
 
-#: crates/gui/src/views/history.rs:175
+#: crates/gui/src/views/history.rs:176
 msgid "NixOS"
 msgstr "NixOS"
 
@@ -2653,24 +2653,24 @@ msgstr "अभी कोई इतिहास नहीं"
 msgid "Started at boot"
 msgstr "बूट पर शुरू हुआ"
 
-#: crates/gui/src/views/history.rs:430 crates/gui/src/views/history.rs:534
+#: crates/gui/src/views/history.rs:430 crates/gui/src/views/history.rs:530
 msgid "Same apps, updated or reconfigured"
 msgstr "वही ऐप्स, अपडेट या फिर से कॉन्फ़िगर किए गए"
 
-#: crates/gui/src/views/history.rs:522
+#: crates/gui/src/views/history.rs:518
 msgid "Running now"
 msgstr "अभी चल रहा है"
 
-#: crates/gui/src/views/history.rs:526
+#: crates/gui/src/views/history.rs:522
 msgid "Switching to it changes"
 msgstr "इस पर जाने से बदलेगा"
 
-#: crates/gui/src/views/history.rs:540
+#: crates/gui/src/views/history.rs:536
 #, rust-format
 msgid "_Switch to {}"
 msgstr "{} पर _जाएँ"
 
-#: crates/gui/src/views/history.rs:551
+#: crates/gui/src/views/history.rs:547
 #, rust-format
 msgid "Nothing is deleted: you can come back to {} the same way."
 msgstr "कुछ भी नहीं हटाया जाता: आप इसी तरह {} पर वापस आ सकते हैं।"
@@ -2741,82 +2741,82 @@ msgstr "आज़माए गए"
 msgid "Every app on this computer, whoever installed it."
 msgstr "इस कंप्यूटर पर हर ऐप, चाहे उसे किसी ने भी इंस्टॉल किया हो।"
 
-#: crates/gui/src/views/installed.rs:430
+#: crates/gui/src/views/installed.rs:431
 msgid ""
 "No command-line tools kept yet. Open a package and choose “Add to "
 "Configuration”."
 msgstr ""
 "अभी तक कोई कमांड-लाइन टूल नहीं रखा गया। कोई पैकेज खोलें और “कॉन्फ़िगरेशन में जोड़ें” चुनें।"
 
-#: crates/gui/src/views/installed.rs:436
+#: crates/gui/src/views/installed.rs:438
 msgid "Command-Line Tools"
 msgstr "कमांड-लाइन टूल"
 
-#: crates/gui/src/views/installed.rs:438
+#: crates/gui/src/views/installed.rs:440
 msgid "Packages without an app window. Open one to see its page or remove it."
 msgstr "बिना ऐप विंडो वाले पैकेज। किसी एक को खोलकर उसका पेज देखें या उसे हटाएँ।"
 
-#: crates/gui/src/views/installed.rs:474 crates/gui/src/views/installed.rs:527
+#: crates/gui/src/views/installed.rs:476 crates/gui/src/views/installed.rs:529
 msgid "Nix App Center"
 msgstr "Nix App Center"
 
-#: crates/gui/src/views/installed.rs:494
+#: crates/gui/src/views/installed.rs:496
 msgid "_Why Is It Here?"
 msgstr "यह यहाँ क्यों है? (_W)"
 
-#: crates/gui/src/views/installed.rs:528 crates/gui/src/views/installed.rs:645
+#: crates/gui/src/views/installed.rs:530 crates/gui/src/views/installed.rs:647
 msgid "Not Applied Yet"
 msgstr "अभी लागू नहीं हुआ"
 
-#: crates/gui/src/views/installed.rs:585
+#: crates/gui/src/views/installed.rs:587
 msgid "Remove deletes what this try downloaded, keeping what other apps need."
 msgstr ""
 "हटाएँ इस आज़माइश में डाउनलोड हुई चीज़ें मिटाता है, और अन्य ऐप्स की ज़रूरत की चीज़ें रखता है।"
 
-#: crates/gui/src/views/installed.rs:592
+#: crates/gui/src/views/installed.rs:594
 msgid "_Free Up Space"
 msgstr "जगह खाली करें (_F)"
 
-#: crates/gui/src/views/installed.rs:598
+#: crates/gui/src/views/installed.rs:600
 msgid ""
 "Runs nix-collect-garbage: removes everything nothing uses from the store"
 msgstr ""
 "nix-collect-garbage चलाता है: store से वह सब हटाता है जिसका कोई उपयोग नहीं करता"
 
-#: crates/gui/src/views/installed.rs:603
+#: crates/gui/src/views/installed.rs:605
 msgid "Recently Tried"
 msgstr "हाल में आज़माए गए"
 
-#: crates/gui/src/views/installed.rs:605
+#: crates/gui/src/views/installed.rs:607
 msgid ""
 "Removing a tried app deletes it from the store and keeps what other apps "
 "need."
 msgstr ""
 "आज़माए गए ऐप को हटाने से वह store से मिट जाता है और अन्य ऐप्स की ज़रूरत की चीज़ें रहती हैं।"
 
-#: crates/gui/src/views/installed.rs:611
+#: crates/gui/src/views/installed.rs:613
 msgid "Nothing tried yet. Run a package from search and it will show up here."
 msgstr "अभी तक कुछ नहीं आज़माया। खोज से कोई पैकेज चलाएँ और वह यहाँ दिखेगा।"
 
-#: crates/gui/src/views/installed.rs:640
+#: crates/gui/src/views/installed.rs:642
 msgid "Show Details"
 msgstr "विवरण दिखाएँ"
 
-#: crates/gui/src/views/installed.rs:762
+#: crates/gui/src/views/installed.rs:764
 #, rust-format
 msgid "{} removed. Nothing to free: your system still uses it."
 msgstr "{} हटाया गया। खाली करने को कुछ नहीं: आपका सिस्टम अभी भी इसका उपयोग करता है।"
 
-#: crates/gui/src/views/installed.rs:764
+#: crates/gui/src/views/installed.rs:766
 #, rust-format
 msgid "{name} removed, {size} freed."
 msgstr "{name} हटाया गया, {size} खाली हुआ।"
 
-#: crates/gui/src/views/installed.rs:841
+#: crates/gui/src/views/installed.rs:843
 msgid "No app matches."
 msgstr "कोई ऐप मेल नहीं खाता।"
 
-#: crates/gui/src/views/installed.rs:843
+#: crates/gui/src/views/installed.rs:845
 msgid "_Search Packages"
 msgstr "पैकेज _खोजें"
 
@@ -2903,7 +2903,7 @@ msgstr "search.nixos.org द्वारा सुझाए गए flakes"
 msgid "Search their packages too"
 msgstr "उनके पैकेज भी खोजें"
 
-#: crates/gui/src/views/preferences.rs:274 crates/gui/src/views/updates.rs:685
+#: crates/gui/src/views/preferences.rs:274 crates/gui/src/views/updates.rs:687
 msgid "Other Sources"
 msgstr "अन्य स्रोत"
 
@@ -3331,7 +3331,7 @@ msgstr "साफ़ करें (_L)"
 msgid "Delete Old Generations?"
 msgstr "पुरानी जनरेशन हटाएँ?"
 
-#: crates/gui/src/views/storage.rs:660
+#: crates/gui/src/views/storage.rs:661
 msgid ""
 "You will not be able to roll back to them. The current system and your "
 "current user setup stay."
@@ -3394,7 +3394,7 @@ msgstr "इनपुट अपडेट हो रहे हैं"
 msgid "Could Not Read the Settings"
 msgstr "सेटिंग्स पढ़ी नहीं जा सकीं"
 
-#: crates/gui/src/views/system_settings.rs:218
+#: crates/gui/src/views/system_settings.rs:219
 msgid ""
 "Nix could not evaluate your configuration. The message below says where. Fix "
 "that file, or point Nix App Center to the right folder in Configuration."
@@ -3402,33 +3402,33 @@ msgstr ""
 "Nix आपके कॉन्फ़िगरेशन का मूल्यांकन नहीं कर सका। नीचे का संदेश बताता है कि कहाँ। उस फ़ाइल "
 "को ठीक करें, या कॉन्फ़िगरेशन में Nix App Center को सही फ़ोल्डर बताएँ।"
 
-#: crates/gui/src/views/system_settings.rs:221
+#: crates/gui/src/views/system_settings.rs:223
 msgid "Not Readable"
 msgstr "पढ़ने योग्य नहीं"
 
-#: crates/gui/src/views/system_settings.rs:361
-#: crates/gui/src/views/system_settings.rs:505
-#: crates/gui/src/views/system_settings.rs:511
-#: crates/gui/src/views/system_settings.rs:649
-#: crates/gui/src/views/system_settings.rs:756
+#: crates/gui/src/views/system_settings.rs:363
+#: crates/gui/src/views/system_settings.rs:507
+#: crates/gui/src/views/system_settings.rs:513
+#: crates/gui/src/views/system_settings.rs:651
+#: crates/gui/src/views/system_settings.rs:758
 msgid "None"
 msgstr "कोई नहीं"
 
-#: crates/gui/src/views/system_settings.rs:363
+#: crates/gui/src/views/system_settings.rs:365
 #, rust-format
 msgid "Reset to Default ({})"
 msgstr "डिफ़ॉल्ट पर लौटाएँ ({})"
 
-#: crates/gui/src/views/system_settings.rs:365
+#: crates/gui/src/views/system_settings.rs:367
 #, rust-format
 msgid "Use What {} Sets"
 msgstr "{} में तय मान इस्तेमाल करें"
 
-#: crates/gui/src/views/system_settings.rs:381
+#: crates/gui/src/views/system_settings.rs:383
 msgid "No System Settings"
 msgstr "कोई सिस्टम सेटिंग नहीं"
 
-#: crates/gui/src/views/system_settings.rs:383
+#: crates/gui/src/views/system_settings.rs:385
 msgid ""
 "Your configuration declares no options of its own. Declare one in your files "
 "(options.<name> = lib.mkOption …) and it shows here."
@@ -3436,39 +3436,39 @@ msgstr ""
 "आपका कॉन्फ़िगरेशन अपना कोई विकल्प घोषित नहीं करता। अपनी फ़ाइलों में एक घोषित करें "
 "(options.<name> = lib.mkOption …) और वह यहाँ दिखेगा।"
 
-#: crates/gui/src/views/system_settings.rs:386
+#: crates/gui/src/views/system_settings.rs:388
 msgid "No Settings"
 msgstr "कोई सेटिंग नहीं"
 
-#: crates/gui/src/views/system_settings.rs:406
+#: crates/gui/src/views/system_settings.rs:408
 msgid "Pending changes"
 msgstr "बाकी बदलाव"
 
-#: crates/gui/src/views/system_settings.rs:427
+#: crates/gui/src/views/system_settings.rs:429
 #, rust-format
 msgid "Read from {source}. Changes go to nix-app-center-settings.nix."
 msgstr "{source} से पढ़ा गया। बदलाव nix-app-center-settings.nix में जाते हैं।"
 
-#: crates/gui/src/views/system_settings.rs:443
+#: crates/gui/src/views/system_settings.rs:445
 #, rust-format
 msgid "{} setting"
 msgid_plural "{} settings"
 msgstr[0] "{} सेटिंग"
 msgstr[1] "{} सेटिंग्स"
 
-#: crates/gui/src/views/system_settings.rs:447
+#: crates/gui/src/views/system_settings.rs:449
 #, rust-format
 msgid "{} set in another file"
 msgid_plural "{} set in other files"
 msgstr[0] "{} किसी दूसरी फ़ाइल में सेट है"
 msgstr[1] "{} दूसरी फ़ाइलों में सेट हैं"
 
-#: crates/gui/src/views/system_settings.rs:480
+#: crates/gui/src/views/system_settings.rs:482
 #, rust-format
 msgid "Set in {}"
 msgstr "{} में सेट"
 
-#: crates/gui/src/views/system_settings.rs:484
+#: crates/gui/src/views/system_settings.rs:486
 msgid ""
 "Your own files set these. A value changed here replaces theirs, and your "
 "files stay as they are. Locked ones are forced there: edit them in the file."
@@ -3476,27 +3476,27 @@ msgstr ""
 "ये सेटिंग्स आपकी अपनी फ़ाइलें तय करती हैं। यहाँ बदला गया मान उनके मान की जगह लेता है, और "
 "आपकी फ़ाइलें जैसी हैं वैसी रहती हैं। लॉक की गई सेटिंग्स वहाँ ज़बरदस्ती तय हैं: उन्हें फ़ाइल में बदलें।"
 
-#: crates/gui/src/views/system_settings.rs:502
+#: crates/gui/src/views/system_settings.rs:504
 msgid "On"
 msgstr "चालू"
 
-#: crates/gui/src/views/system_settings.rs:503
+#: crates/gui/src/views/system_settings.rs:505
 msgid "Off"
 msgstr "बंद"
 
-#: crates/gui/src/views/system_settings.rs:526
+#: crates/gui/src/views/system_settings.rs:528
 msgid "Forced in your files"
 msgstr "आपकी फ़ाइलों में तय किया गया"
 
-#: crates/gui/src/views/system_settings.rs:796
+#: crates/gui/src/views/system_settings.rs:798
 msgid "Edit List"
 msgstr "सूची संपादित करें"
 
-#: crates/gui/src/views/system_settings.rs:801
+#: crates/gui/src/views/system_settings.rs:803
 msgid "Add"
 msgstr "जोड़ें"
 
-#: crates/gui/src/views/system_settings.rs:944
+#: crates/gui/src/views/system_settings.rs:946
 msgid "Applying System Settings"
 msgstr "सिस्टम सेटिंग्स लागू की जा रही हैं"
 
@@ -3611,7 +3611,7 @@ msgstr "पैकेज {new} बने; आपके {old} बने थे।"
 msgid "Available: {}"
 msgstr "उपलब्ध: {}"
 
-#: crates/gui/src/views/updates.rs:539 crates/gui/src/views/updates.rs:653
+#: crates/gui/src/views/updates.rs:539 crates/gui/src/views/updates.rs:655
 msgid "_Update"
 msgstr "अपडेट करें (_U)"
 
@@ -3619,7 +3619,7 @@ msgstr "अपडेट करें (_U)"
 msgid "Update _All"
 msgstr "सभी अपडेट करें (_A)"
 
-#: crates/gui/src/views/updates.rs:611
+#: crates/gui/src/views/updates.rs:612
 msgid ""
 "The flakes your configuration uses besides nixpkgs: modules, themes, apps "
 "from other sources."
@@ -3627,12 +3627,12 @@ msgstr ""
 "nixpkgs के अलावा आपका कॉन्फ़िगरेशन जिन flakes का उपयोग करता है: मॉड्यूल, थीम, अन्य "
 "स्रोतों के ऐप्स।"
 
-#: crates/gui/src/views/updates.rs:613
+#: crates/gui/src/views/updates.rs:615
 #, rust-format
 msgid "{n} of the {total} flakes of your configuration have a newer version."
 msgstr "आपके कॉन्फ़िगरेशन के {total} flakes में से {n} का नया संस्करण उपलब्ध है।"
 
-#: crates/gui/src/views/updates.rs:620
+#: crates/gui/src/views/updates.rs:622
 #, rust-format
 msgid ""
 "Home Manager follows {hm} while nixpkgs follows {nixpkgs}: Home Manager may "
@@ -3641,37 +3641,37 @@ msgstr ""
 "Home Manager {hm} का पालन करता है जबकि nixpkgs {nixpkgs} का: Home Manager "
 "चेतावनी दे सकता है या टूट सकता है। अपने flake.nix में इसकी शाखा बदलें।"
 
-#: crates/gui/src/views/updates.rs:636
+#: crates/gui/src/views/updates.rs:638
 msgid "Could not check"
 msgstr "जाँच नहीं हो सकी"
 
-#: crates/gui/src/views/updates.rs:638
+#: crates/gui/src/views/updates.rs:640
 #, rust-format
 msgid "Up to date, from {}"
 msgstr "अप टू डेट, {} का"
 
-#: crates/gui/src/views/updates.rs:640
+#: crates/gui/src/views/updates.rs:642
 #, rust-format
 msgid "New version from {new}, yours is from {old}"
 msgstr "{new} का नया संस्करण, आपका {old} का है"
 
-#: crates/gui/src/views/updates.rs:674
+#: crates/gui/src/views/updates.rs:676
 #, rust-format
 msgid "{} source up to date"
 msgid_plural "{} sources up to date"
 msgstr[0] "{} स्रोत अद्यतित है"
 msgstr[1] "{} स्रोत अद्यतित हैं"
 
-#: crates/gui/src/views/updates.rs:703
+#: crates/gui/src/views/updates.rs:705
 #, rust-format
 msgid "Held {age}, gets no security updates"
 msgstr "{age} रोका गया, सुरक्षा अपडेट नहीं मिलते"
 
-#: crates/gui/src/views/updates.rs:730
+#: crates/gui/src/views/updates.rs:732
 msgid "Held Apps"
 msgstr "रोके गए ऐप्स"
 
-#: crates/gui/src/views/updates.rs:737
+#: crates/gui/src/views/updates.rs:739
 #, rust-format
 msgid ""
 "nixpkgs comes from the “{}” input of your configuration. Update that flake, "
@@ -3679,15 +3679,15 @@ msgid ""
 msgstr ""
 "nixpkgs आपके कॉन्फ़िगरेशन के “{}” इनपुट से आता है। उस flake को अपडेट करें, फिर लागू करें।"
 
-#: crates/gui/src/views/updates.rs:740
+#: crates/gui/src/views/updates.rs:742
 msgid "Nix App Center cannot update this configuration by itself."
 msgstr "Nix App Center इस कॉन्फ़िगरेशन को खुद अपडेट नहीं कर सकता।"
 
-#: crates/gui/src/views/updates.rs:747
+#: crates/gui/src/views/updates.rs:749
 msgid "Check _Again"
 msgstr "फिर से _जाँचें"
 
-#: crates/gui/src/views/updates.rs:758
+#: crates/gui/src/views/updates.rs:760
 msgid ""
 "Your configuration stays on its release until you switch. The next step "
 "shows what changes."
@@ -3695,17 +3695,17 @@ msgstr ""
 "जब तक आप स्विच नहीं करते, आपका कॉन्फ़िगरेशन अपनी रिलीज़ पर रहता है। अगला चरण दिखाता "
 "है कि क्या बदलता है।"
 
-#: crates/gui/src/views/updates.rs:760
+#: crates/gui/src/views/updates.rs:762
 #, rust-format
 msgid "NixOS {0} is available."
 msgstr "NixOS {0} उपलब्ध है।"
 
-#: crates/gui/src/views/updates.rs:762
+#: crates/gui/src/views/updates.rs:764
 #, rust-format
 msgid "_Switch to NixOS {0}…"
 msgstr "NixOS {0} पर स्विच करें… (_S)"
 
-#: crates/gui/src/views/updates.rs:782
+#: crates/gui/src/views/updates.rs:784
 #, rust-format
 msgid ""
 "Nix App Center changes these lines of {file}, a backup next to it first, "
@@ -3716,7 +3716,7 @@ msgstr ""
 "अपडेट करके लागू करता है। कुछ विफल होने या रद्द करने पर flake.nix और flake.lock पहले "
 "जैसे हो जाते हैं।"
 
-#: crates/gui/src/views/updates.rs:784
+#: crates/gui/src/views/updates.rs:786
 msgid ""
 "Nix App Center points the nixos channel to the new release, then upgrades "
 "and applies. If you added Home Manager as a channel, switch it too."
@@ -3724,12 +3724,12 @@ msgstr ""
 "Nix App Center nixos channel को नई रिलीज़ पर ले जाता है, फिर अपग्रेड करके लागू करता "
 "है। अगर आपने Home Manager को channel के रूप में जोड़ा है, तो उसे भी बदलें।"
 
-#: crates/gui/src/views/updates.rs:787
+#: crates/gui/src/views/updates.rs:789
 #, rust-format
 msgid "Switch to NixOS {}?"
 msgstr "NixOS {} पर स्विच करें?"
 
-#: crates/gui/src/views/updates.rs:793
+#: crates/gui/src/views/updates.rs:795
 msgid ""
 "system.stateVersion stays as it is: it is not the release you run, never "
 "change it to upgrade. Read the release notes first: some options change or "
@@ -3738,10 +3738,10 @@ msgstr ""
 "system.stateVersion जैसा है वैसा रहता है: यह वह रिलीज़ नहीं है जो आप चलाते हैं, अपग्रेड "
 "के लिए इसे कभी न बदलें। पहले रिलीज़ नोट्स पढ़ें: कुछ विकल्प बदलते या हट जाते हैं।"
 
-#: crates/gui/src/views/updates.rs:803
+#: crates/gui/src/views/updates.rs:805
 msgid "_Switch"
 msgstr "स्विच करें (_S)"
 
-#: crates/gui/src/views/updates.rs:820
+#: crates/gui/src/views/updates.rs:822
 msgid "Everything is up to date"
 msgstr "सब कुछ अप टू डेट है"

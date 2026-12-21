@@ -1,7 +1,7 @@
 {
   description = "Nix App Center, a declarative app store for Nix";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs =
     { self, nixpkgs }:
@@ -63,6 +63,9 @@
           program = "${package pkgs}/bin/nix-app-center-cli";
         };
       });
+
+      # nix fmt formats every Nix file of the tree.
+      formatter = forAll (pkgs: pkgs.nixfmt-tree);
 
       devShells = forAll (pkgs: {
         default = pkgs.mkShell {

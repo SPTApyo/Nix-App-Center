@@ -11,7 +11,7 @@ use std::rc::Rc;
 
 use crate::components::sidebar::{self, Pages, Section};
 use crate::i18n::t;
-use crate::ui::{self, space, Kind};
+use crate::ui::{self, Kind, space};
 use crate::util::esc;
 
 type Values = Rc<RefCell<BTreeMap<String, SettingValue>>>;
@@ -215,7 +215,9 @@ fn show_error(page: &Page, error: &str) {
     let status = ui::empty_page(
         "dialog-error-symbolic",
         &t("Could Not Read the Settings"),
-        &t("Nix could not evaluate your configuration. The message below says where. Fix that file, or point Nix App Center to the right folder in Configuration."),
+        &t(
+            "Nix could not evaluate your configuration. The message below says where. Fix that file, or point Nix App Center to the right folder in Configuration.",
+        ),
     );
     status.set_child(Some(&body));
     alone(page, t("Not Readable"), "dialog-warning-symbolic", status);

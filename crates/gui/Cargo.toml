@@ -1,9 +1,9 @@
 [package]
 name = "nix-app-center-gui"
-version = "0.3.0"
-edition = "2021"
-license = "GPL-3.0-or-later"
-publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
 
 [[bin]]
 name = "nix-app-center"
@@ -15,14 +15,16 @@ path = "src/main.rs"
 dev-gallery = []
 
 [dependencies]
-nix-app-center-core = { path = "../core" }
-relm4 = { version = "0.9", features = ["libadwaita"] }
-# Same gtk4 and libadwaita versions as relm4 0.9 pulls, so the gtk:: and
+nix-app-center-core.workspace = true
+relm4 = { version = "0.11", features = ["libadwaita"] }
+# Same gtk4 and libadwaita versions as relm4 0.11 pulls, so the gtk:: and
 # adw:: paths its macros generate resolve.
-gtk = { version = "0.9", package = "gtk4", features = ["v4_10"] }
-adw = { version = "0.7", package = "libadwaita", features = ["v1_6"] }
+gtk = { version = "0.11", package = "gtk4", features = ["v4_10"] }
+adw = { version = "0.9", package = "libadwaita", features = ["v1_6"] }
+# DesktopAppInfo, which gio keeps out of its cross-platform crate.
+gio-unix = "0.22"
 # Worker to main thread channel (dry builds in nix_editor), the replacement
 # for the removed glib::MainContext::channel.
 async-channel = "2"
 # i18n: gettext driven by the system locale, like GNOME Software.
-gettext-rs = "0.8"
+gettext-rs = "0.9"

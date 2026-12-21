@@ -935,7 +935,9 @@ mod tests {
 
     #[test]
     fn parses_roots_and_generation_links() {
-        let roots = parse_roots("\"/nix/var/nix/profiles/system-34-link\" -> /nix/store/abc\n{censored} -> /nix/store/x\n");
+        let roots = parse_roots(
+            "\"/nix/var/nix/profiles/system-34-link\" -> /nix/store/abc\n{censored} -> /nix/store/x\n",
+        );
         assert_eq!(roots[0].link, "/nix/var/nix/profiles/system-34-link");
         assert_eq!(roots[0].target, "/nix/store/abc");
         assert_eq!(generation_of(&roots[0].link), Some(("system".into(), 34)));

@@ -9,7 +9,7 @@ use nix_app_center_core::{Package, ProfileApp};
 use relm4::prelude::*;
 
 use crate::i18n::t;
-use crate::ui::{self, icon, space, width, AppIcon, Kind, Tone};
+use crate::ui::{self, AppIcon, Kind, Tone, icon, space, width};
 use crate::util::{self, esc};
 
 /// A kept or tried package and what its row needs.
@@ -285,10 +285,10 @@ impl SimpleComponent for InstalledModel {
                     .and_then(|d| d.tried.iter().find(|i| i.package.attr == attr))
                     .map(|i| display_name(&i.package))
                     .unwrap_or_else(|| attr.clone());
-                if res.is_ok() {
-                    if let Some(d) = self.data.as_mut() {
-                        d.tried.retain(|i| i.package.attr != attr);
-                    }
+                if res.is_ok()
+                    && let Some(d) = self.data.as_mut()
+                {
+                    d.tried.retain(|i| i.package.attr != attr);
                 }
                 self.status = Some(match res {
                     Ok(bytes) => freed_text(&name, bytes),
@@ -427,7 +427,9 @@ impl InstalledModel {
                     empty_state(
                         !query.is_empty(),
                         "utilities-terminal-symbolic",
-                        &t("No command-line tools kept yet. Open a package and choose “Add to Configuration”."),
+                        &t(
+                            "No command-line tools kept yet. Open a package and choose “Add to Configuration”.",
+                        ),
                     )
                 } else {
                     self.tools_grid(&tools, data, sender).upcast()
@@ -455,7 +457,7 @@ impl InstalledModel {
         let mut rows: Vec<(String, adw::ActionRow)> = Vec::new();
         let mut placed: HashSet<String> = HashSet::new();
         for a in &data.profile {
-            let Some(info) = gtk::gio::DesktopAppInfo::from_filename(&a.desktop_file)
+            let Some(info) = gio_unix::DesktopAppInfo::from_filename(&a.desktop_file)
                 .filter(|i| i.should_show())
             else {
                 continue;
@@ -773,7 +775,7 @@ fn open_button(file: PathBuf) -> gtk::Button {
     open.connect_clicked(move |_| {
         use gtk::gio::prelude::AppInfoExt;
         let context = gtk::gdk::Display::default().map(|d| d.app_launch_context());
-        if let Some(app) = gtk::gio::DesktopAppInfo::from_filename(&file) {
+        if let Some(app) = gio_unix::DesktopAppInfo::from_filename(&file) {
             let _ = app.launch(&[], context.as_ref());
         }
     });
@@ -797,12 +799,12 @@ fn item_icon(item: &Item) -> gtk::Widget {
     }
     let local = item.desktop_file.as_deref().and_then(|f| {
         use gtk::gio::prelude::AppInfoExt;
-        if let Some(display) = gtk::gdk::Display::default() {
-            if let Some(share) = f.parent().and_then(Path::parent) {
-                gtk::IconTheme::for_display(&display).add_search_path(share.join("icons"));
-            }
+        if let Some(display) = gtk::gdk::Display::default()
+            && let Some(share) = f.parent().and_then(Path::parent)
+        {
+            gtk::IconTheme::for_display(&display).add_search_path(share.join("icons"));
         }
-        gtk::gio::DesktopAppInfo::from_filename(f)?.icon()
+        gio_unix::DesktopAppInfo::from_filename(f)?.icon()
     });
     match local {
         Some(icon) => ui::theme_icon(Some(&icon), icon::ROW),

@@ -4,8 +4,7 @@ use crate::Package;
 use std::path::PathBuf;
 use std::process::Command;
 
-const INDEX_URL: &str =
-    "https://github.com/nix-community/nix-index-database/releases/latest/download/index-{arch}-linux";
+const INDEX_URL: &str = "https://github.com/nix-community/nix-index-database/releases/latest/download/index-{arch}-linux";
 
 /// Folder of the downloaded database.
 fn db_dir() -> PathBuf {

@@ -12,7 +12,7 @@ use adw::prelude::*;
 use nix_app_center_core::{ApplyOutcome, ChangeKind, ChangeSet, Phase, StreamEvent};
 
 use crate::i18n::t;
-use crate::ui::{self, space, Kind, Size};
+use crate::ui::{self, Kind, Size, space};
 
 thread_local! {
     /// True while an apply, update or rollback runs.
@@ -29,10 +29,10 @@ thread_local! {
 /// Opens the dialog of the running or last task again.
 pub fn show_last() {
     LAST.with_borrow(|last| {
-        if let Some((dialog, parent)) = last {
-            if dialog.parent().is_none() {
-                dialog.present(Some(&anchor(parent)));
-            }
+        if let Some((dialog, parent)) = last
+            && dialog.parent().is_none()
+        {
+            dialog.present(Some(&anchor(parent)));
         }
     });
 }

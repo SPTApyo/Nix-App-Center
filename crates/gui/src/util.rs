@@ -59,11 +59,7 @@ pub fn describe_apply(res: Result<nix_app_center_core::ApplyOutcome, String>) ->
 pub fn tr_err(e: impl std::fmt::Display) -> String {
     let s = e.to_string();
     // gettext("") returns the catalog header.
-    if s.is_empty() {
-        s
-    } else {
-        t(&s)
-    }
+    if s.is_empty() { s } else { t(&s) }
 }
 
 /// "Failed: <error>", translated.
@@ -93,12 +89,11 @@ pub fn smooth_scroll(scroller: &gtk::ScrolledWindow) {
     let target = Rc::new(Cell::new(0f64));
     let ctrl = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
     ctrl.connect_scroll(move |c, _dx, dy| {
-        if let Some(ev) = c.current_event() {
-            if let Some(dev) = ev.device() {
-                if dev.source() != gtk::gdk::InputSource::Mouse {
-                    return gtk::glib::Propagation::Proceed;
-                }
-            }
+        if let Some(ev) = c.current_event()
+            && let Some(dev) = ev.device()
+            && dev.source() != gtk::gdk::InputSource::Mouse
+        {
+            return gtk::glib::Propagation::Proceed;
         }
 
         let page = vadj.page_size();
@@ -120,12 +115,11 @@ pub fn smooth_scroll(scroller: &gtk::ScrolledWindow) {
 
 /// Width of the primary screen in pixels; 1920 without one.
 pub(crate) fn screen_width() -> i32 {
-    if let Some(display) = gtk::gdk::Display::default() {
-        if let Some(obj) = display.monitors().item(0) {
-            if let Ok(m) = obj.downcast::<gtk::gdk::Monitor>() {
-                return m.geometry().width().max(1) * m.scale_factor().max(1);
-            }
-        }
+    if let Some(display) = gtk::gdk::Display::default()
+        && let Some(obj) = display.monitors().item(0)
+        && let Ok(m) = obj.downcast::<gtk::gdk::Monitor>()
+    {
+        return m.geometry().width().max(1) * m.scale_factor().max(1);
     }
     1920
 }
@@ -138,7 +132,7 @@ pub fn esc(s: &str) -> String {
 /// A row for a profile app, from its desktop file; `None` when hidden.
 pub fn desktop_row(desktop_file: &std::path::Path, subtitle: &str) -> Option<adw::ActionRow> {
     use gtk::gio::prelude::AppInfoExt;
-    let info = gtk::gio::DesktopAppInfo::from_filename(desktop_file)?;
+    let info = gio_unix::DesktopAppInfo::from_filename(desktop_file)?;
     if !info.should_show() {
         return None;
     }

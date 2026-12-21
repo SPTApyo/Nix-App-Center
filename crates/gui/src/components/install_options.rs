@@ -5,7 +5,7 @@ use adw::prelude::*;
 use nix_app_center_core::InstallMode;
 
 use crate::i18n::t;
-use crate::ui::{self, space, Kind, Size};
+use crate::ui::{self, Kind, Size, space};
 use crate::util::esc;
 
 /// What the app can do on this machine; `None` hides a choice.

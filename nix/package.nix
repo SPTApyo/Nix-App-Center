@@ -17,6 +17,7 @@
   libadwaita,
   glib,
   gsettings-desktop-schemas,
+  aws-lc,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -48,6 +49,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     libadwaita
     glib
     gsettings-desktop-schemas
+    # TLS of ureq, linked from the system.
+    aws-lc
   ];
 
   # The GUI tests need a display; the core holds the logic.
