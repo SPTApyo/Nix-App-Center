@@ -593,8 +593,9 @@ pub fn installed(pkg: &Package) -> Option<nix_app_center_core::Installed> {
     })
 }
 
-/// The installed pill: a green check when `check`, then where the app is
-/// installed; the tooltip says how. Hidden when the app is not installed.
+/// The installed pill: a green check when `check`, where the app is
+/// installed, then whether as a module or a package. Hidden when the app is
+/// not installed.
 pub fn installed_pill(
     item: Option<&nix_app_center_core::Installed>,
     icon_size: i32,
@@ -619,12 +620,18 @@ pub fn installed_pill(
     };
     let how = match item.origin {
         Origin::Flatpak | Origin::AppImage => None,
-        _ if item.module => Some(t("through a module, with what it sets up around the app")),
-        _ => Some(t("as a package")),
+        _ if item.module => Some((
+            "installed-module-symbolic",
+            t("through a module, with what it sets up around the app"),
+        )),
+        _ => Some(("installed-package-symbolic", t("as a package"))),
     };
     let mut icons = vec![(where_icon, "installed-kind")];
     if check {
         icons.insert(0, ("installed-check-symbolic", "installed-check"));
+    }
+    if let Some((icon, _)) = how {
+        icons.push((icon, "installed-kind"));
     }
     for (icon, class) in icons {
         let image = gtk::Image::from_icon_name(icon);
@@ -633,7 +640,7 @@ pub fn installed_pill(
         pill.append(&image);
     }
     pill.set_tooltip_text(Some(&match how {
-        Some(how_text) => format!("{where_text}, {how_text}"),
+        Some((_, how_text)) => format!("{where_text}, {how_text}"),
         None => where_text,
     }));
     pill
