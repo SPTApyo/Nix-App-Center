@@ -126,6 +126,8 @@ impl SimpleComponent for AppModel {
             });
 
         let view_stack = adw::ViewStack::new();
+        // Else the widest page sets the least width of all.
+        view_stack.set_hhomogeneous(false);
         let header = adw::HeaderBar::new();
 
         let menu = gtk::gio::Menu::new();
@@ -338,6 +340,21 @@ impl SimpleComponent for AppModel {
             .bidirectional()
             .build();
         header.pack_start(&show_sidebar);
+        // Folded, it covers the page just chosen or the results.
+        let uncover = {
+            let (split, nav) = (split.clone(), nav.clone());
+            move || {
+                if split.is_collapsed() {
+                    split.set_show_sidebar(false);
+                    nav.child_focus(gtk::DirectionType::TabForward);
+                }
+            }
+        };
+        show_tab.connect_activate({
+            let uncover = uncover.clone();
+            move |_, _| uncover()
+        });
+        search_entry.connect_activate(move |_| uncover());
         let search = gtk::gio::SimpleAction::new("search", None);
         search.connect_activate({
             let (split, se) = (split.clone(), search_entry.clone());

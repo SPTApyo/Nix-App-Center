@@ -33,7 +33,7 @@ fn icon_and_lines(widths: &[i32]) -> gtk::Box {
 pub fn skeleton_list(n: usize) -> gtk::ListBox {
     let list = boxed_list();
     for _ in 0..n {
-        let row = icon_and_lines(&[180, 260]);
+        let row = icon_and_lines(&[160, 220]);
         row.set_margin_top(space::S);
         row.set_margin_bottom(space::S);
         row.set_margin_start(space::S);

@@ -396,6 +396,9 @@ impl InstalledModel {
                 Page::Tried => (t("Tried"), data.tried.len()),
             };
             button.set_label(&format!("{label}  {count}"));
+            if let Some(text) = button.child().and_downcast::<gtk::Label>() {
+                text.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            }
         }
         let query = self.query.to_lowercase();
         let wanted = |text: &str| query.is_empty() || text.to_lowercase().contains(&query);

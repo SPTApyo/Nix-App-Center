@@ -248,7 +248,11 @@ impl SimpleComponent for DetailModel {
                         set_revealed: false,
                     },
 
-                    gtk::Overlay {
+                    #[name(body)]
+                    adw::BreakpointBin {
+                        set_size_request: (360, 200),
+                        set_vexpand: true,
+
                         #[wrap(Some)]
                         #[name(scroller)]
                         set_child = &gtk::ScrolledWindow {
@@ -274,6 +278,7 @@ impl SimpleComponent for DetailModel {
                                             add_css_class: "icon-dropshadow",
                                         },
 
+                                        #[name(title_and_actions)]
                                         gtk::Box {
                                             set_orientation: gtk::Orientation::Horizontal,
                                             set_margin_top: space::XS,
@@ -867,6 +872,21 @@ impl SimpleComponent for DetailModel {
             toast_overlay: toast_overlay.clone(),
         };
         let widgets = view_output!();
+        // The actions go under the title, then all under the icon.
+        let (header, title) = (&widgets.header_box, &widgets.title_and_actions);
+        for (condition, stacked) in [
+            ("max-width: 760sp", &[title][..]),
+            ("max-width: 560sp", &[title, header][..]),
+        ] {
+            let narrow = adw::Breakpoint::new(
+                adw::BreakpointCondition::parse(condition).expect("a valid condition"),
+            );
+            for part in stacked {
+                let vertical = gtk::Orientation::Vertical.to_value();
+                narrow.add_setter(*part, "orientation", Some(&vertical));
+            }
+            widgets.body.add_breakpoint(narrow);
+        }
 
         let mut entry = widgets
             .actions_popover
@@ -2980,6 +3000,6 @@ mod tests {
             }
             child = w.next_sibling();
         }
-        assert_eq!(clamps, 11, "11 clamped sections expected");
+        assert_eq!(clamps, 13, "13 clamped sections expected");
     }
 }

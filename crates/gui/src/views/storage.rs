@@ -224,7 +224,7 @@ fn storage_skeleton() -> gtk::Box {
 
     let head = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
     head.append(&bar(140, 24));
-    head.append(&bar(460, 14));
+    head.append(&bar(300, 14));
     page.append(&head);
 
     let disc = bar(200, 200);
@@ -233,7 +233,7 @@ fn storage_skeleton() -> gtk::Box {
     let legend = gtk::Box::new(gtk::Orientation::Vertical, space::S);
     legend.set_hexpand(true);
     legend.set_valign(gtk::Align::Center);
-    for w in [220, 180, 200, 240, 160, 190] {
+    for w in [90, 70, 80, 100, 60, 75] {
         let line = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
         let dot = bar(SWATCH, SWATCH);
         dot.add_css_class("round");

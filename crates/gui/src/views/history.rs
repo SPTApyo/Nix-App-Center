@@ -302,7 +302,21 @@ pub fn page() -> gtk::Widget {
         let page = page.clone();
         move |_| page.reload()
     });
-    root.upcast()
+    let bin = adw::BreakpointBin::builder()
+        .width_request(360)
+        .height_request(200)
+        .child(&root)
+        .build();
+    let narrow = adw::Breakpoint::new(
+        adw::BreakpointCondition::parse("max-width: 640sp").expect("a valid condition"),
+    );
+    narrow.add_setter(
+        &root,
+        "orientation",
+        Some(&gtk::Orientation::Vertical.to_value()),
+    );
+    bin.add_breakpoint(narrow);
+    bin.upcast()
 }
 
 impl Page {

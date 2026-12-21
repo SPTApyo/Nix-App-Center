@@ -114,11 +114,8 @@ impl SimpleComponent for HomeModel {
                     top_widget -> gtk::Box {},
 
                     #[name(cat_grid)]
-                    gtk::Grid {
+                    ui::tile_grid(3) -> gtk::FlowBox {
                         set_margin_bottom: space::S,
-                        set_row_spacing: space::S as u32,
-                        set_column_spacing: space::S as u32,
-                        set_column_homogeneous: true,
                     },
 
                     #[local_ref]
@@ -227,11 +224,10 @@ impl SimpleComponent for HomeModel {
         let widgets = view_output!();
         crate::util::smooth_scroll(&widgets.scroller);
 
-        for (i, cat) in CATEGORIES.iter().enumerate() {
-            let btn = build_category_button(cat, &sender);
+        for cat in CATEGORIES {
             widgets
                 .cat_grid
-                .attach(&btn, (i % 3) as i32, (i / 3) as i32, 1, 1);
+                .append(&build_category_button(cat, &sender));
         }
 
         let s1 = sender.input_sender().clone();
