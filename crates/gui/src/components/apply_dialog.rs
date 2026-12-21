@@ -12,6 +12,7 @@ use adw::prelude::*;
 use nix_app_center_core::{ApplyOutcome, ChangeKind, ChangeSet, Phase, StreamEvent};
 
 use crate::i18n::t;
+use crate::ui::{self, space, Kind, Size};
 
 thread_local! {
     /// True while an apply, update or rollback runs.
@@ -70,7 +71,7 @@ pub fn indicator() -> gtk::Button {
     label.set_max_width_chars(22);
     let bar = gtk::ProgressBar::new();
     bar.set_pulse_step(0.1);
-    let column = gtk::Box::new(gtk::Orientation::Vertical, 3);
+    let column = gtk::Box::new(gtk::Orientation::Vertical, space::XXS);
     column.set_valign(gtk::Align::Center);
     column.set_size_request(170, -1);
     column.append(&label);
@@ -310,13 +311,10 @@ fn run(
         return;
     }
     RUNNING.with(|r| r.set(true));
-    let phase = gtk::Label::new(Some(&t("Preparing…")));
-    phase.add_css_class("heading");
-    phase.set_xalign(0.0);
-    phase.set_wrap(true);
+    let phase = ui::heading(&t("Preparing…"));
     let bar = gtk::ProgressBar::new();
     bar.set_pulse_step(0.08);
-    let detail = crate::util::dim_label(&t("Starting…"));
+    let detail = ui::dim_label(&t("Starting…"));
     let outcome = gtk::Label::new(None);
     outcome.set_xalign(0.0);
     outcome.set_wrap(true);
@@ -324,13 +322,6 @@ fn run(
     outcome.set_visible(false);
 
     let buffer = gtk::TextBuffer::new(None);
-    let view = gtk::TextView::with_buffer(&buffer);
-    view.set_editable(false);
-    view.set_cursor_visible(false);
-    view.set_monospace(true);
-    view.set_wrap_mode(gtk::WrapMode::None);
-    view.add_css_class("card");
-    view.add_css_class("build-log");
     let tags = buffer.tag_table();
     for (name, color) in [("error", "#e01b24"), ("warning", "#e5a50a")] {
         let tag = gtk::TextTag::builder()
@@ -340,10 +331,6 @@ fn run(
             .build();
         tags.add(&tag);
     }
-    view.set_top_margin(8);
-    view.set_bottom_margin(8);
-    view.set_left_margin(8);
-    view.set_right_margin(8);
     let Spec {
         title,
         command,
@@ -351,28 +338,20 @@ fn run(
         stoppable,
     } = spec;
     let command_text = command;
-    let command = gtk::Label::new(Some(&command_text));
-    command.add_css_class("dim-label");
-    command.add_css_class("monospace");
-    command.set_xalign(0.0);
-    command.set_wrap(true);
+    let command = ui::dim_label(&command_text);
+    command.add_css_class("code");
     command.set_selectable(true);
-    let log = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let view = ui::code_view(&buffer, false);
+    view.set_min_content_height(380);
+    let log = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
     log.append(&command);
-    log.append(
-        &gtk::ScrolledWindow::builder()
-            .child(&view)
-            .vexpand(true)
-            .min_content_height(380)
-            .build(),
-    );
+    log.append(&view);
     let revealer = gtk::Revealer::builder()
         .child(&log)
         .transition_type(gtk::RevealerTransitionType::SlideDown)
         .vexpand(true)
         .build();
-    let toggle = gtk::Button::with_mnemonic(&t("Show _Details"));
-    toggle.add_css_class("flat");
+    let toggle = ui::row_button(&t("Show _Details"), Kind::Flat);
     toggle.set_tooltip_text(Some(&t("Show the full build log.")));
     toggle.set_halign(gtk::Align::Start);
     toggle.set_visible(!command.label().is_empty());
@@ -390,14 +369,11 @@ fn run(
         }
     });
 
-    let review = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    let review = gtk::Box::new(gtk::Orientation::Vertical, space::S);
     review.set_visible(false);
-    let progress = gtk::Box::new(gtk::Orientation::Vertical, 10);
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 10);
-    body.set_margin_top(12);
-    body.set_margin_bottom(18);
-    body.set_margin_start(18);
-    body.set_margin_end(18);
+    let progress = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+    let body = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+    ui::pad_panel(&body);
     for w in [
         phase.upcast_ref::<gtk::Widget>(),
         bar.upcast_ref(),
@@ -408,18 +384,15 @@ fn run(
     }
     body.append(&progress);
     body.append(&review);
-    let storage = gtk::Button::builder()
-        .label(t("Open Storage"))
-        .halign(gtk::Align::Start)
-        .action_name("app.show-tab")
-        .action_target(&"storage".to_variant())
-        .visible(false)
-        .build();
+    let storage = ui::action(&t("Open Storage"), Kind::Plain);
+    storage.set_halign(gtk::Align::Start);
+    storage.set_action_name(Some("app.show-tab"));
+    storage.set_action_target_value(Some(&"storage".to_variant()));
+    storage.set_visible(false);
     progress.append(&storage);
     body.append(&toggle);
     body.append(&revealer);
-    let stop = gtk::Button::with_mnemonic(&t("_Stop"));
-    stop.add_css_class("destructive-action");
+    let stop = ui::row_button(&t("_Stop"), Kind::Destructive);
     stop.set_tooltip_text(Some(&t(
         "Stop like Ctrl+C. Activating the new system is never cut short: it ends first.",
     )));
@@ -435,14 +408,9 @@ fn run(
     });
     let header = adw::HeaderBar::new();
     header.pack_start(&stop);
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&header);
-    toolbar.set_content(Some(&body));
-    let dialog = adw::Dialog::builder()
-        .title(title.as_str())
-        .content_width(900)
-        .child(&toolbar)
-        .build();
+    let dialog = ui::dialog_with(&title, Size::Wide, &header, &body);
+    // As high as what it shows.
+    dialog.set_content_height(-1);
     dialog.present(Some(parent));
     storage.connect_clicked({
         let dialog = dialog.clone();
@@ -488,7 +456,7 @@ fn run(
     let free = nix_app_center_core::store_free_space();
     // shortcut: a fixed 5 GB floor, not an estimate of what the build needs.
     if applies && free > 0 && free < 5 << 30 {
-        let low = crate::util::dim_label(
+        let low = ui::dim_label(
             &t("Only {} free on the disk: the build may run out of space. Storage can free some.")
                 .replace("{}", &gtk::glib::format_size(free)),
         );
@@ -497,7 +465,7 @@ fn run(
         storage.set_visible(true);
     }
     if applies && ask && settings.apply_command.is_some() {
-        progress.append(&crate::util::dim_label(&t(
+        progress.append(&ui::dim_label(&t(
             "Your own apply command runs as it is: the changes cannot be shown first.",
         )));
     }
@@ -564,7 +532,9 @@ fn run(
                         None => buffer.insert(&mut end, &format!("{line}\n")),
                     }
                     let mark = buffer.create_mark(None, &buffer.end_iter(), false);
-                    view.scroll_mark_onscreen(&mark);
+                    if let Some(text) = view.child().and_downcast::<gtk::TextView>() {
+                        text.scroll_mark_onscreen(&mark);
+                    }
                     buffer.delete_mark(&mark);
                 }
                 Event::Stream(StreamEvent::Progress(fraction, p)) => {
@@ -627,7 +597,7 @@ fn run(
                                     );
                                 }
                             }
-                            crate::util::refresh_installed();
+                            ui::refresh_installed();
                             target.set(Some(1.0));
                             phase.set_label(&t("Done"));
                             detail.set_label(&format!("100 % · {}", t("finished")));
@@ -679,7 +649,7 @@ pub fn apply_now(parent: &impl IsA<gtk::Widget>) {
 }
 
 pub fn present_logs(parent: &impl IsA<gtk::Widget>) {
-    let list = crate::util::boxed_list();
+    let list = ui::boxed_list();
     for log in nix_app_center_core::task_logs() {
         let row = adw::ExpanderRow::builder()
             .title(crate::util::esc(&log.title))
@@ -694,67 +664,36 @@ pub fn present_logs(parent: &impl IsA<gtk::Widget>) {
             }
             let text = std::fs::read_to_string(&log.path).unwrap_or_default();
             let body = text.split_once('\n').map_or("", |(_, b)| b);
-            let view = gtk::TextView::new();
-            view.buffer().set_text(body);
-            view.set_editable(false);
-            view.set_monospace(true);
-            view.add_css_class("build-log");
-            view.set_top_margin(8);
-            view.set_bottom_margin(8);
-            view.set_left_margin(8);
-            view.set_right_margin(8);
-            row.add_row(
-                &gtk::ScrolledWindow::builder()
-                    .child(&view)
-                    .min_content_height(360)
-                    .build(),
-            );
+            let buffer = gtk::TextBuffer::new(None);
+            buffer.set_text(body);
+            let view = ui::code_view(&buffer, false);
+            view.set_min_content_height(360);
+            row.add_row(&view);
         });
         list.append(&row);
     }
-    let body = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .child(&list)
-        .vexpand(true)
-        .build();
-    list.set_margin_top(12);
-    list.set_margin_bottom(18);
-    list.set_margin_start(18);
-    list.set_margin_end(18);
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&body));
-    adw::Dialog::builder()
-        .title(t("Logs"))
-        .content_width(900)
-        .content_height(640)
-        .child(&toolbar)
-        .build()
-        .present(Some(parent));
+    ui::dialog(&t("Logs"), Size::Wide, &list).present(Some(parent));
 }
 
 /// A file the build waits for: where to get it, and a button adding it to
 /// the store once downloaded.
 fn required_file_box(dialog: &adw::Dialog, wanted: nix_app_center_core::RequiredFile) -> gtk::Box {
-    let column = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    column.add_css_class("card");
-    column.add_css_class("required-file");
+    let column = ui::card(gtk::Orientation::Vertical, space::S);
     let text = gtk::Label::new(Some(
         &t("The package needs {} and nixpkgs may not download it, often because of a license or a login. Download it yourself, then choose it here: the next apply goes on with it.")
             .replace("{}", &wanted.name),
     ));
     text.set_wrap(true);
     text.set_xalign(0.0);
-    let state = crate::util::dim_label("");
+    let state = ui::dim_label("");
     state.set_visible(false);
-    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
     if let Some(url) = wanted.url.clone() {
-        let open = gtk::Button::with_mnemonic(&t("_Open the Download Page"));
+        let open = ui::action(&t("_Open the Download Page"), Kind::Plain);
         open.connect_clicked(move |_| crate::util::open_uri(&url));
         buttons.append(&open);
     }
-    let choose = gtk::Button::with_mnemonic(&t("_Choose the File…"));
-    choose.add_css_class("suggested-action");
+    let choose = ui::action(&t("_Choose the File…"), Kind::Suggested);
     let window = dialog.root().and_downcast::<gtk::Window>();
     column.append(&text);
     column.append(&buttons);
@@ -795,7 +734,7 @@ fn required_file_box(dialog: &adw::Dialog, wanted: nix_app_center_core::Required
 
 /// Goes back to the generation running before the apply.
 fn undo_button(dialog: &adw::Dialog, point: nix_app_center_core::HistoryPoint) -> gtk::Button {
-    let undo = gtk::Button::with_mnemonic(&t("_Undo"));
+    let undo = ui::action(&t("_Undo"), Kind::Plain);
     undo.set_halign(gtk::Align::Start);
     undo.set_tooltip_text(Some(&t("Go back to the version running before.")));
     let dialog = dialog.clone();
@@ -812,11 +751,7 @@ fn undo_button(dialog: &adw::Dialog, point: nix_app_center_core::HistoryPoint) -
 /// The review step alone, for the development gallery: nothing runs.
 #[cfg(feature = "dev-gallery")]
 pub fn present_review(parent: &impl IsA<gtk::Widget>, set: &ChangeSet) {
-    let review = gtk::Box::new(gtk::Orientation::Vertical, 10);
-    review.set_margin_top(12);
-    review.set_margin_bottom(18);
-    review.set_margin_start(18);
-    review.set_margin_end(18);
+    let review = gtk::Box::new(gtk::Orientation::Vertical, space::S);
     let (answer, _) = async_channel::bounded::<bool>(1);
     fill_review(
         &review,
@@ -824,15 +759,7 @@ pub fn present_review(parent: &impl IsA<gtk::Widget>, set: &ChangeSet) {
         &answer,
         &gtk::Box::new(gtk::Orientation::Vertical, 0),
     );
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&review));
-    adw::Dialog::builder()
-        .title(t("Applying Configuration"))
-        .content_width(640)
-        .child(&toolbar)
-        .build()
-        .present(Some(parent));
+    ui::dialog(&t("Applying Configuration"), Size::Form, &review).present(Some(parent));
 }
 
 /// Fills `review` with what `set` changes and the buttons answering.
@@ -842,14 +769,9 @@ fn fill_review(
     answer: &async_channel::Sender<bool>,
     progress: &gtk::Box,
 ) {
-    while let Some(child) = review.first_child() {
-        review.remove(&child);
-    }
-    let heading = gtk::Label::new(Some(&t("Review the Changes")));
-    heading.add_css_class("heading");
-    heading.set_xalign(0.0);
-    review.append(&heading);
-    review.append(&crate::util::dim_label(&summary(set)));
+    ui::clear(review);
+    review.append(&ui::heading(&t("Review the Changes")));
+    review.append(&ui::dim_label(&summary(set)));
     if set.reboot {
         review.append(&banner(&t(
             "The kernel changes: restart the computer to use the new one.",
@@ -874,7 +796,7 @@ fn fill_review(
         )
     });
     if !shown.is_empty() {
-        let list = crate::util::boxed_list();
+        let list = ui::boxed_list();
         for c in shown {
             let row = adw::ActionRow::builder()
                 .title(crate::util::esc(&c.name))
@@ -897,10 +819,9 @@ fn fill_review(
         );
     }
 
-    let cancel = gtk::Button::with_mnemonic(&t("_Cancel"));
-    let apply = gtk::Button::with_mnemonic(&t("_Apply Changes"));
-    apply.add_css_class("suggested-action");
-    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let cancel = ui::action(&t("_Cancel"), Kind::Plain);
+    let apply = ui::action(&t("_Apply Changes"), Kind::Suggested);
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
     buttons.set_halign(gtk::Align::End);
     buttons.append(&cancel);
     buttons.append(&apply);

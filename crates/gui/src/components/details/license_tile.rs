@@ -4,6 +4,7 @@ use crate::i18n::t;
 use adw::prelude::*;
 
 use super::lozenge::{circular, Content};
+use crate::ui::{self, space};
 
 const COMMUNITY_ICONS: [&str; 3] = [
     "community-supported-symbolic",
@@ -24,13 +25,13 @@ pub fn community(license: Option<&str>, get_involved_url: Option<String>) -> gtk
                    community.\n\nYou can participate and help make it even better."),
     };
 
-    let icons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let icons = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
     icons.set_halign(gtk::Align::Center);
     for name in COMMUNITY_ICONS {
         icons.append(&circular(Content::Icon(name), "green"));
     }
 
-    let list = crate::util::boxed_list();
+    let list = ui::boxed_list();
     list.append(&info_row(&icons, &t("Community Built"), &description));
     list.append(&get_involved_row(get_involved_url));
     list
@@ -57,26 +58,22 @@ pub fn proprietary(license: Option<&str>, is_free: Option<bool>) -> gtk::ListBox
         (_, None) => t("nixpkgs does not state the license of this package."),
     };
 
-    let icons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let icons = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
     icons.set_halign(gtk::Align::Center);
     icons.append(&circular(Content::Icon(icon), color));
 
-    let list = crate::util::boxed_list();
+    let list = ui::boxed_list();
     list.append(&info_row(&icons, &title, &description));
     list
 }
 fn info_row(icons: &gtk::Box, title: &str, description: &str) -> gtk::ListBoxRow {
-    let inner = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    inner.set_margin_top(14);
-    inner.set_margin_bottom(14);
-    inner.set_margin_start(14);
-    inner.set_margin_end(14);
+    let inner = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
+    ui::pad_panel(&inner);
     inner.append(icons);
 
-    let heading = gtk::Label::new(Some(title));
-    heading.add_css_class("heading");
+    let heading = ui::heading(title);
+    heading.set_xalign(0.5);
     heading.set_justify(gtk::Justification::Center);
-    heading.set_wrap(true);
     inner.append(&heading);
 
     let d = gtk::Label::new(Some(description));

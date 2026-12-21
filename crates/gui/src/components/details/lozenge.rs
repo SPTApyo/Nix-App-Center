@@ -26,13 +26,13 @@ fn build(content: Content, color: &str, circular: bool) -> gtk::Box {
     b.set_halign(gtk::Align::Center);
     b.set_valign(gtk::Align::Center);
     b.set_hexpand(false);
-    b.add_css_class("context-tile-lozenge");
+    b.add_css_class("lozenge");
     b.add_css_class(color);
 
     match content {
         Content::Icon(name) => {
             let img = gtk::Image::from_icon_name(name);
-            img.set_pixel_size(16);
+            img.set_pixel_size(crate::ui::icon::SYMBOL);
             img.set_halign(gtk::Align::Center);
             img.set_hexpand(true);
             b.append(&img);

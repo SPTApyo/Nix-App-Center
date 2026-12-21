@@ -7,6 +7,7 @@ use relm4::prelude::*;
 
 use crate::components::{AppList, AppListInput};
 use crate::i18n::t;
+use crate::ui::{self, space, Kind};
 use crate::util::AppItem;
 use crate::views::home::{HomeMsg, HomeOutput};
 use crate::views::installed::InstalledMsg;
@@ -80,12 +81,13 @@ impl SimpleComponent for AppModel {
         nix_app_center_core::init_appstream_db();
 
         let css = gtk::CssProvider::new();
-        css.load_from_data(APP_CSS);
+        css.load_from_data(&(crate::ui::tokens::css() + APP_CSS));
         gtk::style_context_add_provider_for_display(
             &gtk::gdk::Display::default().unwrap(),
             &css,
             gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
         );
+        follow_dark_mode(css);
 
         // Bundled icons: installed next to bin, or the source tree.
         if let Some(display) = gtk::gdk::Display::default() {
@@ -138,19 +140,14 @@ impl SimpleComponent for AppModel {
             .tooltip_text(t("Main Menu"))
             .build();
         // Apply sits at the foot of the sidebar, on every page.
-        let apply = gtk::Button::builder()
-            .label(t("_Apply Changes"))
-            .use_underline(true)
-            .tooltip_text(t(
-                "Your configuration changed: rebuild it to install or remove the apps.",
-            ))
-            .visible(nix_app_center_core::apply_pending())
-            .margin_start(12)
-            .margin_end(12)
-            .margin_bottom(12)
-            .build();
-        apply.add_css_class("suggested-action");
-        apply.add_css_class("pill");
+        let apply = ui::action(&t("_Apply Changes"), Kind::Suggested);
+        apply.set_tooltip_text(Some(&t(
+            "Your configuration changed: rebuild it to install or remove the apps.",
+        )));
+        apply.set_visible(nix_app_center_core::apply_pending());
+        apply.set_margin_start(space::S);
+        apply.set_margin_end(space::S);
+        apply.set_margin_bottom(space::S);
         apply.connect_clicked(crate::components::apply_dialog::apply_now);
         crate::components::apply_dialog::guard(&apply);
         gtk::glib::timeout_add_seconds_local(2, {
@@ -166,9 +163,9 @@ impl SimpleComponent for AppModel {
             }
         });
         let progress = crate::components::apply_dialog::indicator();
-        progress.set_margin_start(6);
-        progress.set_margin_end(6);
-        progress.set_margin_bottom(6);
+        progress.set_margin_start(space::XS);
+        progress.set_margin_end(space::XS);
+        progress.set_margin_bottom(space::XS);
         let prefs = gtk::gio::SimpleAction::new("preferences", None);
         prefs.connect_activate({
             let win = root.clone();
@@ -237,9 +234,9 @@ impl SimpleComponent for AppModel {
             .placeholder_text(t("Search"))
             .tooltip_text(t("Search apps, or a command like ffmpeg"))
             .search_delay(250)
-            .margin_start(12)
-            .margin_end(12)
-            .margin_bottom(6)
+            .margin_start(space::S)
+            .margin_end(space::S)
+            .margin_bottom(space::XS)
             .build();
         // Type-to-search from anywhere in the window.
         search_entry.set_key_capture_widget(Some(&root));
@@ -735,4 +732,25 @@ fn pending_text() -> String {
         lines.push(t("Removes: {}").replace("{}", &removed.join(", ")));
     }
     lines.join("\n")
+}
+
+/// Turns the dark media queries of `css` on with dark mode: GTK does it only
+/// for its own theme.
+fn follow_dark_mode(css: gtk::CssProvider) {
+    const SCHEME: &str = "prefers-color-scheme";
+    let Some(schemes) = css
+        .find_property(SCHEME)
+        .and_then(|p| gtk::glib::EnumClass::with_type(p.value_type()))
+    else {
+        return;
+    };
+    let follow = move |style: &adw::StyleManager| {
+        let name = if style.is_dark() { "dark" } else { "light" };
+        if let Some(scheme) = schemes.to_value_by_nick(name) {
+            css.set_property_from_value(SCHEME, &scheme);
+        }
+    };
+    let style = adw::StyleManager::default();
+    follow(&style);
+    style.connect_dark_notify(follow);
 }

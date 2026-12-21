@@ -1,10 +1,12 @@
-//! Development gallery (`dev-gallery` feature): real searches and details
-//! pages for every kind of app, and the home page.
+//! Development gallery (`dev-gallery` feature): the parts of the design
+//! system, real searches and details pages for every kind of app, and the
+//! home page.
 
 use adw::prelude::*;
 use nix_app_center_core::Package;
 use relm4::prelude::*;
 
+use crate::ui::{self, icon, space, width, Kind, Notice, Tone};
 use crate::views::home::{HomeModel, HomeOutput};
 
 /// (label, query, what to check).
@@ -57,8 +59,6 @@ pub enum GalleryMsg {
     Open(Package),
     /// A category card of the embedded home, for the parent.
     Category(&'static [&'static str], &'static str),
-    /// A search from the embedded home, for the parent.
-    Search(String),
 }
 
 #[derive(Debug)]
@@ -95,20 +95,11 @@ impl SimpleComponent for GalleryModel {
             .forward(sender.input_sender(), |o| match o {
                 HomeOutput::Open(p) => GalleryMsg::Open(p),
                 HomeOutput::Category(c, l) => GalleryMsg::Category(c, l),
-                HomeOutput::Search(q) => GalleryMsg::Search(q),
             });
 
         let content = build_index(&sender, home.widget());
 
-        let clamp = adw::Clamp::new();
-        clamp.set_maximum_size(1000);
-        clamp.set_tightening_threshold(600);
-        clamp.set_margin_top(24);
-        clamp.set_margin_bottom(24);
-        clamp.set_margin_start(12);
-        clamp.set_margin_end(12);
-        clamp.set_child(Some(&content));
-        root.set_child(Some(&clamp));
+        ui::fill_page(&root, width::TILES, &content);
 
         let model = GalleryModel { _home: home };
         let widgets = view_output!();
@@ -120,9 +111,6 @@ impl SimpleComponent for GalleryModel {
             GalleryMsg::Open(p) => {
                 let _ = sender.output(GalleryOutput::OpenDetail(p));
             }
-            GalleryMsg::Search(q) => {
-                let _ = sender.output(GalleryOutput::Search(q));
-            }
             GalleryMsg::Category(c, l) => {
                 let _ = sender.output(GalleryOutput::Category(c, l));
             }
@@ -130,15 +118,94 @@ impl SimpleComponent for GalleryModel {
     }
 }
 
+/// Every part of the design system, side by side.
+fn components() -> gtk::Box {
+    let flow = |widgets: Vec<gtk::Widget>| {
+        let flow = ui::mini_grid();
+        flow.set_max_children_per_line(8);
+        for w in &widgets {
+            flow.append(w);
+        }
+        flow
+    };
+    let page = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+
+    let kinds = [
+        ("_Suggested", Kind::Suggested),
+        ("_Plain", Kind::Plain),
+        ("_Flat", Kind::Flat),
+        ("_Destructive", Kind::Destructive),
+    ];
+    let mut buttons: Vec<gtk::Widget> = Vec::new();
+    buttons.extend(
+        kinds
+            .iter()
+            .map(|(l, k)| ui::action(l, *k).upcast::<gtk::Widget>()),
+    );
+    buttons.extend(
+        kinds
+            .iter()
+            .map(|(l, k)| ui::row_button(l, *k).upcast::<gtk::Widget>()),
+    );
+    buttons.push(ui::icon_label("view-refresh-symbolic", "_Check Again").upcast());
+    buttons.push(ui::icon_button("user-trash-symbolic", "Remove").upcast());
+    page.append(&ui::heading("Buttons"));
+    page.append(&flow(buttons));
+
+    let mut badges: Vec<gtk::Widget> = [Tone::Neutral, Tone::Accent, Tone::Success, Tone::Warning]
+        .iter()
+        .map(|tone| ui::badge("Badge", *tone).upcast())
+        .collect();
+    badges.push(ui::icon_badge("changes-prevent-symbolic", "file.nix", Tone::Neutral).upcast());
+    badges.push(ui::stars(3.5, icon::SYMBOL).upcast());
+    page.append(&ui::heading("Badges and Stars"));
+    page.append(&flow(badges));
+
+    let icons: Vec<gtk::Widget> = [icon::ROW, icon::TILE, icon::BANNER, icon::HERO]
+        .iter()
+        .map(|px| {
+            ui::AppIcon::new(&Package::from_attr("gimp"), *px)
+                .widget()
+                .clone()
+                .upcast()
+        })
+        .collect();
+    page.append(&ui::heading("App Icons"));
+    page.append(&flow(icons));
+
+    page.append(&ui::heading("Cards"));
+    let glyph = gtk::Image::from_icon_name("computer-symbolic");
+    glyph.set_pixel_size(icon::ROW);
+    page.append(&ui::mini_card(&glyph, "Mini Card", "1.0 → 1.1", "success"));
+    let action = ui::action("_Fix It", Kind::Plain);
+    page.append(&ui::notice(Notice::Info, "Notice", "What to know.", None));
+    page.append(&ui::notice(
+        Notice::Warning,
+        "Warning",
+        "What is wrong, and how to fix it.",
+        Some(&action),
+    ));
+    page.append(&ui::code_block(
+        "environment.systemPackages = [ pkgs.gimp ];",
+    ));
+
+    page.append(&ui::heading("Loading"));
+    page.append(&ui::skeleton_list(2));
+
+    ui::section("Components", Some("docs/design-system.md"), None, &page)
+}
+
 /// The gallery: search, details and home sections.
 fn build_index(
     sender: &ComponentSender<GalleryModel>,
     home_widget: &gtk::ScrolledWindow,
 ) -> gtk::Box {
-    let content = gtk::Box::new(gtk::Orientation::Vertical, 24);
+    let content = gtk::Box::new(gtk::Orientation::Vertical, space::L);
 
-    content.append(&heading("Search"));
-    let search_list = crate::util::boxed_list();
+    content.append(&components());
+
+    content.append(&ui::section_title("Search"));
+    let search_list = ui::boxed_list();
     for (label, query, expected) in SEARCH_SCENARIOS {
         let row = scenario_row(label, expected);
         let s = sender.clone();
@@ -150,8 +217,8 @@ fn build_index(
     }
     content.append(&search_list);
 
-    content.append(&heading("Details"));
-    let detail_list = crate::util::boxed_list();
+    content.append(&ui::section_title("Details"));
+    let detail_list = ui::boxed_list();
     for (label, attr, expected) in DETAIL_SCENARIOS {
         let row = scenario_row(label, expected);
         let s = sender.clone();
@@ -163,8 +230,8 @@ fn build_index(
     }
     content.append(&detail_list);
 
-    content.append(&heading("Dialogs"));
-    let dialog_list = crate::util::boxed_list();
+    content.append(&ui::section_title("Dialogs"));
+    let dialog_list = ui::boxed_list();
     let row = scenario_row(
         "Binary cache consent",
         "Names the flake, its server and key; Use Cache is suggested",
@@ -181,8 +248,8 @@ fn build_index(
     dialog_list.append(&row);
     content.append(&dialog_list);
 
-    content.append(&heading("Apply"));
-    let apply_list = crate::util::boxed_list();
+    content.append(&ui::section_title("Apply"));
+    let apply_list = ui::boxed_list();
     let row = scenario_row(
         "Review before applying",
         "Summary, kernel and every-user banners, kept apps first, sizes; nothing runs",
@@ -202,8 +269,8 @@ fn build_index(
     apply_list.append(&row);
     content.append(&apply_list);
 
-    content.append(&heading("Updates"));
-    let updates_list = crate::util::boxed_list();
+    content.append(&ui::section_title("Updates"));
+    let updates_list = ui::boxed_list();
     let row = scenario_row(
         "Switch to the next NixOS release",
         "flake.nix diff, stateVersion warning, release notes link; Switch does nothing here",
@@ -226,13 +293,9 @@ fn build_index(
     updates_list.append(&row);
     content.append(&updates_list);
 
-    content.append(&heading("Home"));
-    let note = gtk::Label::new(Some(
-        "Icon states to check: loading (shimmer), colored fallback, real icon.",
-    ));
-    note.set_xalign(0.0);
-    note.set_wrap(true);
-    note.add_css_class("dim-label");
+    content.append(&ui::section_title("Home"));
+    let note =
+        ui::dim_label("Icon states to check: loading (shimmer), colored fallback, real icon.");
     content.append(&note);
     // Fixed height: avoids two nested scrollers.
     home_widget.set_vexpand(false);
@@ -242,12 +305,6 @@ fn build_index(
     content
 }
 
-fn heading(text: &str) -> gtk::Label {
-    let l = gtk::Label::new(Some(text));
-    l.set_xalign(0.0);
-    l.add_css_class("title-2");
-    l
-}
 /// A scenario: its label and what to check.
 fn scenario_row(label: &str, expected: &str) -> adw::ActionRow {
     let row = adw::ActionRow::builder()

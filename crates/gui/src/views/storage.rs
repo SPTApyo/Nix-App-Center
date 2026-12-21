@@ -9,9 +9,12 @@ use nix_app_center_core::{Category, HomeDir, HomeKind, StorageReport};
 use relm4::prelude::*;
 
 use crate::i18n::t;
+use crate::ui::{self, space, width, Kind};
 use crate::util::{self, esc};
 
 const RELOAD_AFTER: Duration = Duration::from_secs(60);
+/// The color dot of a legend line.
+const SWATCH: i32 = 14;
 
 pub struct StorageModel {
     report: Option<Result<StorageReport, String>>,
@@ -54,19 +57,7 @@ impl SimpleComponent for StorageModel {
 
     view! {
         #[root]
-        gtk::ScrolledWindow {
-            set_hscrollbar_policy: gtk::PolicyType::Never,
-            set_vexpand: true,
-            #[name(clamp)]
-            adw::Clamp {
-                set_maximum_size: 860,
-                set_tightening_threshold: 576,
-                set_margin_top: 24,
-                set_margin_bottom: 24,
-                set_margin_start: 12,
-                set_margin_end: 12,
-            }
-        }
+        gtk::ScrolledWindow {}
     }
 
     fn init(
@@ -76,7 +67,7 @@ impl SimpleComponent for StorageModel {
     ) -> ComponentParts<Self> {
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(24)
+            .spacing(space::L)
             .build();
         let model = StorageModel {
             report: None,
@@ -89,7 +80,7 @@ impl SimpleComponent for StorageModel {
             home_slot: gtk::Box::new(gtk::Orientation::Vertical, 0),
         };
         let widgets = view_output!();
-        widgets.clamp.set_child(Some(&content));
+        ui::fill_page(&root, width::PAGE, &content);
         model.rebuild(&sender);
         ComponentParts { model, widgets }
     }
@@ -229,9 +220,9 @@ fn storage_skeleton() -> gtk::Box {
         b.add_css_class("skeleton");
         b
     };
-    let page = gtk::Box::new(gtk::Orientation::Vertical, 24);
+    let page = gtk::Box::new(gtk::Orientation::Vertical, space::L);
 
-    let head = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let head = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
     head.append(&bar(140, 24));
     head.append(&bar(460, 14));
     page.append(&head);
@@ -239,33 +230,26 @@ fn storage_skeleton() -> gtk::Box {
     let disc = bar(200, 200);
     disc.add_css_class("round");
     disc.set_valign(gtk::Align::Center);
-    let legend = gtk::Box::new(gtk::Orientation::Vertical, 14);
+    let legend = gtk::Box::new(gtk::Orientation::Vertical, space::S);
     legend.set_hexpand(true);
     legend.set_valign(gtk::Align::Center);
     for w in [220, 180, 200, 240, 160, 190] {
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        let dot = bar(14, 14);
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
+        let dot = bar(SWATCH, SWATCH);
         dot.add_css_class("round");
         line.append(&dot);
         line.append(&bar(w, 14));
         legend.append(&line);
     }
-    let inner = gtk::Box::new(gtk::Orientation::Horizontal, 24);
-    inner.set_margin_top(18);
-    inner.set_margin_bottom(18);
-    inner.set_margin_start(18);
-    inner.set_margin_end(18);
-    inner.append(&disc);
-    inner.append(&legend);
-    let card = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    card.add_css_class("card");
-    card.append(&inner);
+    let card = ui::card(gtk::Orientation::Horizontal, space::L);
+    card.append(&disc);
+    card.append(&legend);
     page.append(&card);
 
     for rows in [2, 1] {
-        let sec = gtk::Box::new(gtk::Orientation::Vertical, 12);
+        let sec = gtk::Box::new(gtk::Orientation::Vertical, space::S);
         sec.append(&bar(180, 24));
-        sec.append(&util::skeleton_list(rows));
+        sec.append(&ui::skeleton_list(rows));
         page.append(&sec);
     }
     page
@@ -282,22 +266,20 @@ fn size(bytes: u64) -> String {
 
 impl StorageModel {
     fn rebuild(&self, sender: &ComponentSender<Self>) {
-        while let Some(child) = self.content.first_child() {
-            self.content.remove(&child);
-        }
+        ui::clear(&self.content);
         let report = match (&self.report, self.loading) {
             (None, _) | (Some(Err(_)), true) => {
                 self.content.append(&storage_skeleton());
                 return;
             }
             (Some(Err(e)), false) => {
-                self.content.append(&util::dim_label(&util::failed(e)));
+                self.content.append(&ui::dim_label(&util::failed(e)));
                 return;
             }
             (Some(Ok(r)), _) => r,
         };
         if let Some(status) = &self.status {
-            self.content.append(&util::dim_label(status));
+            self.content.append(&ui::dim_label(status));
         }
         let sections = [
             overview(report, self.loading, sender),
@@ -313,9 +295,7 @@ impl StorageModel {
 
     /// Fills the home section alone, so the rest keeps its animations.
     fn fill_home(&self, sender: &ComponentSender<Self>) {
-        while let Some(child) = self.home_slot.first_child() {
-            self.home_slot.remove(&child);
-        }
+        ui::clear(&self.home_slot);
         let (Some(dirs), Some(Ok(report))) = (&self.home, &self.report) else {
             return;
         };
@@ -331,7 +311,7 @@ impl StorageModel {
                 .find(|(k, _)| *k == c)
                 .map_or(0, |x| x.1)
         };
-        let list = util::boxed_list();
+        let list = ui::boxed_list();
         let unused = of(Category::Garbage) + of(Category::TriedApps);
         let garbage = adw::ActionRow::builder()
             .title(t("Empty Garbage"))
@@ -364,9 +344,7 @@ impl StorageModel {
         old.set_tooltip_text(Some(&t(
             "Deletes the old generations: you can no longer boot or roll back to them.",
         )));
-        let history = gtk::Button::with_mnemonic(&t("_History"));
-        history.add_css_class("flat");
-        history.set_valign(gtk::Align::Center);
+        let history = ui::row_button(&t("_History"), Kind::Flat);
         history.set_tooltip_text(Some(&t("See the generations in History")));
         history.set_action_name(Some("app.show-tab"));
         history.set_action_target_value(Some(&"history".to_variant()));
@@ -393,7 +371,7 @@ impl StorageModel {
             }));
             list.append(&dedupe);
         }
-        util::section(&t("Free Up Space"), None, &list)
+        ui::section(&t("Free Up Space"), None, None, &list)
     }
 }
 
@@ -538,14 +516,14 @@ fn overview(
         }
     });
 
-    let legend = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let legend = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
     legend.set_hexpand(true);
     legend.set_valign(gtk::Align::Center);
     for (i, (cat, bytes)) in slices.iter().enumerate() {
         let (color, title, desc) = category_info(*cat);
         let swatch = gtk::DrawingArea::new();
-        swatch.set_content_width(14);
-        swatch.set_content_height(14);
+        swatch.set_content_width(SWATCH);
+        swatch.set_content_height(SWATCH);
         swatch.set_valign(gtk::Align::Center);
         let (r, g, b) = rgb(color);
         swatch.set_draw_func(move |_, cr, w, h| {
@@ -559,9 +537,7 @@ fn overview(
             );
             let _ = cr.fill();
         });
-        let name = gtk::Label::new(Some(&title));
-        name.add_css_class("heading");
-        name.set_xalign(0.0);
+        let name = ui::heading(&title);
         let amount = gtk::Label::new(Some(&format!(
             "{} · {:.0} %",
             size(*bytes),
@@ -571,15 +547,13 @@ fn overview(
         amount.add_css_class("numeric");
         amount.set_hexpand(true);
         amount.set_xalign(1.0);
-        let top = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        let top = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
         top.append(&swatch);
         top.append(&name);
         top.append(&amount);
-        let d = gtk::Label::new(Some(&desc));
+        let d = ui::dim_label(&desc);
         d.add_css_class("caption");
-        d.add_css_class("dim-label");
-        d.set_xalign(0.0);
-        d.set_margin_start(22);
+        d.set_margin_start(SWATCH + space::XS);
         let entry = gtk::Box::new(gtk::Orientation::Vertical, 0);
         entry.append(&top);
         entry.append(&d);
@@ -587,53 +561,31 @@ fn overview(
         legend.append(&entry);
     }
 
-    let chart = gtk::Box::new(gtk::Orientation::Horizontal, 24);
-    chart.add_css_class("card");
-    let inner = gtk::Box::new(gtk::Orientation::Horizontal, 24);
-    inner.set_margin_top(18);
-    inner.set_margin_bottom(18);
-    inner.set_margin_start(18);
-    inner.set_margin_end(18);
-    inner.append(&pie);
-    inner.append(&legend);
-    chart.append(&inner);
-    inner.set_hexpand(true);
+    let chart = ui::card(gtk::Orientation::Horizontal, space::L);
+    chart.append(&pie);
+    chart.append(&legend);
 
     let summary = t("{store} in {paths} store paths, before hard link sharing. The disk has {free} free of {disk}.")
         .replace("{store}", &size(r.store_size))
         .replace("{paths}", &r.store_paths.to_string())
         .replace("{free}", &size(r.disk_free))
         .replace("{disk}", &size(r.disk_size));
-    let refresh = gtk::Button::builder()
-        .valign(gtk::Align::Center)
-        .sensitive(!measuring)
-        .build();
+    let refresh = ui::icon_label("view-refresh-symbolic", &t("Measure Again"));
     if measuring {
         // The sizes shown are the last measured ones.
-        let busy = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        let busy = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
         busy.append(&adw::Spinner::new());
         busy.append(&gtk::Label::new(Some(&t("Measure Again"))));
         refresh.set_child(Some(&busy));
-    } else {
-        refresh.set_child(Some(
-            &adw::ButtonContent::builder()
-                .icon_name("view-refresh-symbolic")
-                .label(t("Measure Again"))
-                .build(),
-        ));
+        refresh.set_sensitive(false);
     }
-    refresh.add_css_class("flat");
     refresh.connect_clicked({
         let s = sender.input_sender().clone();
         move |_| {
             let _ = s.send(StorageMsg::Refresh);
         }
     });
-    let sec = util::section(&t("Nix Store"), Some(&summary), &chart);
-    if let Some(head) = sec.first_child().and_downcast::<gtk::Box>() {
-        head.append(&refresh);
-    }
-    sec
+    ui::section(&t("Nix Store"), Some(&summary), Some(&refresh), &chart)
 }
 
 /// The biggest home folders; caches can be cleared.
@@ -642,7 +594,7 @@ fn home_files(
     report: &StorageReport,
     sender: &ComponentSender<StorageModel>,
 ) -> gtk::Box {
-    let list = util::boxed_list();
+    let list = ui::boxed_list();
     let total: u64 = dirs.iter().map(|d| d.size).sum();
     for d in dirs.iter().take(15) {
         let (kind, icon) = match d.kind {
@@ -672,9 +624,10 @@ fn home_files(
         }
         list.append(&row);
     }
-    util::section(
+    ui::section(
         &t("Your Files"),
         Some(&t("Folders apps keep in your home: {} in all. A cache is rebuilt when needed; data and settings are yours, Nix App Center never deletes them.").replace("{}", &size(total))),
+        None,
         &list,
     )
 }
@@ -729,11 +682,12 @@ fn confirm_delete_generations(parent: &gtk::Box, s: relm4::Sender<StorageMsg>) {
 }
 
 fn button(label: &str, destructive: bool, on_click: impl Fn() + 'static) -> gtk::Button {
-    let b = gtk::Button::with_mnemonic(label);
-    b.set_valign(gtk::Align::Center);
-    if destructive {
-        b.add_css_class("destructive-action");
-    }
+    let kind = if destructive {
+        Kind::Destructive
+    } else {
+        Kind::Plain
+    };
+    let b = ui::row_button(label, kind);
     b.connect_clicked(move |_| on_click());
     crate::components::apply_dialog::guard(&b);
     b

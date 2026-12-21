@@ -4,10 +4,11 @@
 use gtk::prelude::*;
 
 use super::lozenge::{lozenge, Content};
+use crate::ui::{self, space};
 
 /// A tile: lozenge, title and a short description.
 pub fn tile(content: Content, color: &str, title: &str, description: &str) -> gtk::Button {
-    let v = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let v = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
     v.append(&lozenge(content, color));
 
     let t = gtk::Label::new(Some(title));
@@ -44,9 +45,7 @@ pub fn container() -> gtk::Box {
 
 /// Replaces the tiles, leaving out those with nothing to say.
 pub fn fill(container: &gtk::Box, tiles: [gtk::Button; 4]) {
-    while let Some(c) = container.first_child() {
-        container.remove(&c);
-    }
+    ui::clear(container);
     for tile in tiles.iter().filter(|t| t.is_visible()) {
         container.append(tile);
     }

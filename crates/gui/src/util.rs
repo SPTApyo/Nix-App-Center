@@ -71,21 +71,7 @@ pub fn failed(e: impl std::fmt::Display) -> String {
     t("Failed: {}").replace("{}", &tr_err(e))
 }
 
-/// A texture from image bytes. Main thread only.
-pub fn texture_from_bytes(data: &[u8]) -> Option<gtk::gdk::Texture> {
-    let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_read(std::io::Cursor::new(data.to_vec())).ok()?;
-    Some(gtk::gdk::Texture::for_pixbuf(&pixbuf))
-}
-
-/// A texture scaled to `px`×`px`, so tiles keep their size.
-pub fn texture_from_bytes_sized(data: &[u8], px: i32) -> Option<gtk::gdk::Texture> {
-    let pixbuf = gtk::gdk_pixbuf::Pixbuf::from_read(std::io::Cursor::new(data.to_vec())).ok()?;
-    let scaled = pixbuf
-        .scale_simple(px, px, gtk::gdk_pixbuf::InterpType::Bilinear)
-        .unwrap_or(pixbuf);
-    Some(gtk::gdk::Texture::for_pixbuf(&scaled))
-}
-
+use crate::ui;
 use adw::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -132,108 +118,6 @@ pub fn smooth_scroll(scroller: &gtk::ScrolledWindow) {
     scroller.add_controller(ctrl);
 }
 
-fn skeleton_box(w: i32, h: i32) -> gtk::Box {
-    let b = gtk::Box::builder()
-        .width_request(w)
-        .height_request(h)
-        .build();
-    b.add_css_class("skeleton");
-    b
-}
-
-/// Placeholder row with the exact layout of `PackageRow`.
-fn skeleton_row() -> gtk::Box {
-    let text = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .valign(gtk::Align::Center)
-        .spacing(6)
-        .hexpand(true)
-        .build();
-    text.append(&skeleton_box(180, 15));
-    text.append(&skeleton_box(260, 12));
-
-    let row = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(14)
-        .margin_top(10)
-        .margin_bottom(10)
-        .margin_start(12)
-        .margin_end(12)
-        .build();
-    row.append(&skeleton_box(64, 64));
-    row.append(&text);
-    row
-}
-
-/// Placeholder tile with the exact layout of `AppTile`.
-pub fn skeleton_tile() -> gtk::Box {
-    let text = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .valign(gtk::Align::Center)
-        .hexpand(true)
-        .spacing(6)
-        .build();
-    text.append(&skeleton_box(90, 16));
-    text.append(&skeleton_box(120, 13));
-    text.append(&skeleton_box(80, 13));
-
-    let inner = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(14)
-        .margin_top(17)
-        .margin_bottom(17)
-        .margin_start(17)
-        .margin_end(17)
-        .build();
-    inner.append(&skeleton_box(64, 64));
-    inner.append(&text);
-
-    let tile = gtk::Box::builder()
-        .width_request(190)
-        .hexpand(true)
-        .halign(gtk::Align::Fill)
-        .valign(gtk::Align::Start)
-        .build();
-    tile.add_css_class("card");
-    tile.append(&inner);
-    tile
-}
-
-/// `n` placeholder rows.
-pub fn skeleton_list(n: usize) -> gtk::ListBox {
-    let lb = boxed_list();
-    for _ in 0..n {
-        lb.append(&skeleton_row());
-    }
-    lb
-}
-
-/// `n` placeholder tiles.
-pub fn skeleton_grid(n: usize) -> gtk::FlowBox {
-    let f = gtk::FlowBox::builder()
-        .homogeneous(true)
-        .column_spacing(14)
-        .row_spacing(14)
-        .min_children_per_line(1)
-        .max_children_per_line(3)
-        .selection_mode(gtk::SelectionMode::None)
-        .hexpand(true)
-        .valign(gtk::Align::Start)
-        .build();
-    for _ in 0..n {
-        f.append(&skeleton_tile());
-    }
-    f
-}
-
-/// Icon state: loading, generic or real.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum IconState {
-    Loading,
-    Generic,
-    Real,
-}
-
 /// (physical width, scale) of the primary screen; (1920, 1) without one.
 pub(crate) fn screen_metrics() -> (i32, i32) {
     if let Some(display) = gtk::gdk::Display::default() {
@@ -264,43 +148,11 @@ pub fn desktop_row(desktop_file: &std::path::Path, subtitle: &str) -> Option<adw
         .title(esc(&info.name()))
         .subtitle(esc(subtitle))
         .build();
-    adw::prelude::ActionRowExt::add_prefix(&row, &row_icon(info.icon().as_ref()));
+    adw::prelude::ActionRowExt::add_prefix(
+        &row,
+        &ui::theme_icon(info.icon().as_ref(), ui::icon::ROW),
+    );
     Some(row)
-}
-
-/// 32 px row icon; a generic tile when the icon theme lacks `icon`.
-pub fn row_icon(icon: Option<&gtk::gio::Icon>) -> gtk::Widget {
-    use gtk::prelude::*;
-    match icon.filter(|i| has_icon(i)) {
-        Some(i) => {
-            let img = gtk::Image::from_gicon(i);
-            img.set_pixel_size(32);
-            img.upcast()
-        }
-        None => fallback_tile("package-x-generic-symbolic", "kind-generic", 32),
-    }
-}
-
-/// Whether `icon` can be drawn: a named icon may be missing from the theme.
-pub fn has_icon(icon: &gtk::gio::Icon) -> bool {
-    use gtk::prelude::*;
-    !icon.is::<gtk::gio::ThemedIcon>()
-        || gtk::gdk::Display::default()
-            .is_some_and(|d| gtk::IconTheme::for_display(&d).has_gicon(icon))
-}
-
-/// Five stars, filled up to the rounded `stars`.
-pub fn stars_widget(stars: f32, size: i32) -> gtk::Box {
-    let b = gtk::Box::new(gtk::Orientation::Horizontal, 2);
-    b.add_css_class("app-stars");
-    let filled = stars.round().clamp(0.0, 5.0) as i32;
-    for i in 0..5 {
-        let img = gtk::Image::from_icon_name("starred-symbolic");
-        img.set_pixel_size(size);
-        img.add_css_class(if i < filled { "star-on" } else { "star-off" });
-        b.append(&img);
-    }
-    b
 }
 
 /// Age of `ts` ("Today", "2 weeks ago"); empty for 0.
@@ -403,29 +255,6 @@ mod tests {
     }
 }
 
-/// Glyph and color class of a package without AppStream icon, by family.
-pub fn fallback_icon(pkg: &Package) -> (&'static str, &'static str) {
-    use nix_app_center_core::IconKind::*;
-    match pkg.icon_kind() {
-        Game => ("applications-games-symbolic", "kind-game"),
-        Audio => ("audio-x-generic-symbolic", "kind-audio"),
-        Video => ("video-x-generic-symbolic", "kind-video"),
-        Graphics => ("applications-graphics-symbolic", "kind-graphics"),
-        Office => ("x-office-document-symbolic", "kind-office"),
-        Development => ("applications-engineering-symbolic", "kind-development"),
-        Terminal => ("utilities-terminal-symbolic", "kind-terminal"),
-        Internet => ("web-browser-symbolic", "kind-internet"),
-        Security => ("security-high-symbolic", "kind-security"),
-        Science => ("applications-science-symbolic", "kind-science"),
-        Education => ("accessories-dictionary-symbolic", "kind-education"),
-        System => ("emblem-system-symbolic", "kind-system"),
-        Font => ("font-x-generic-symbolic", "kind-font"),
-        Theme => ("preferences-desktop-appearance-symbolic", "kind-theme"),
-        Library => ("application-x-addon-symbolic", "kind-library"),
-        Generic => ("package-x-generic-symbolic", "kind-generic"),
-    }
-}
-
 /// Makes a widget outside lists fade in, `index` steps after the page shows.
 /// Rows of boxed lists and grid items get it from the stylesheet already.
 pub fn appear(widget: &impl gtk::prelude::IsA<gtk::Widget>, index: usize) {
@@ -446,75 +275,6 @@ pub fn appear(widget: &impl gtk::prelude::IsA<gtk::Widget>, index: usize) {
     ];
     widget.add_css_class("appear");
     widget.add_css_class(DELAYS[index.min(DELAYS.len() - 1)]);
-}
-
-/// The app's boxed list: rounded card of rows, no selection.
-pub fn boxed_list() -> gtk::ListBox {
-    use gtk::prelude::WidgetExt;
-    let list = gtk::ListBox::new();
-    list.add_css_class("boxed-list");
-    list.set_selection_mode(gtk::SelectionMode::None);
-    list.set_valign(gtk::Align::Start);
-    list
-}
-
-/// Wrapped, dimmed text, left aligned.
-pub fn dim_label(text: &str) -> gtk::Label {
-    use gtk::prelude::WidgetExt;
-    let l = gtk::Label::new(Some(text));
-    l.add_css_class("dim-label");
-    l.set_wrap(true);
-    l.set_xalign(0.0);
-    l
-}
-
-/// A page section: title, optional explanation, then the content.
-pub fn section(
-    title: &str,
-    subtitle: Option<&str>,
-    child: &impl gtk::prelude::IsA<gtk::Widget>,
-) -> gtk::Box {
-    use gtk::prelude::{BoxExt, WidgetExt};
-    let sec = gtk::Box::new(gtk::Orientation::Vertical, 12);
-    let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    let titles = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    titles.set_hexpand(true);
-    let h = gtk::Label::new(Some(title));
-    h.add_css_class("title-2");
-    h.set_xalign(0.0);
-    titles.append(&h);
-    if let Some(s) = subtitle {
-        titles.append(&dim_label(s));
-    }
-    head.append(&titles);
-    sec.append(&head);
-    sec.append(child);
-    sec
-}
-
-/// Small fallback tile for list rows, `px` square.
-pub fn fallback_badge(pkg: &Package, px: i32) -> gtk::Widget {
-    let (icon, class) = fallback_icon(pkg);
-    fallback_tile(icon, class, px)
-}
-
-/// A colored tile with `icon`, standing in for a missing app icon.
-fn fallback_tile(icon: &str, class: &str, px: i32) -> gtk::Widget {
-    use gtk::prelude::*;
-    let tile = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    tile.set_size_request(px, px);
-    tile.set_valign(gtk::Align::Center);
-    tile.set_halign(gtk::Align::Start);
-    tile.set_hexpand(false);
-    tile.add_css_class("fallback-tile");
-    tile.add_css_class("small");
-    tile.add_css_class(class);
-    let glyph = gtk::Image::from_icon_name(icon);
-    glyph.set_pixel_size(px * 5 / 8);
-    glyph.set_size_request(px, px);
-    glyph.add_css_class("fallback-glyph");
-    tile.append(&glyph);
-    tile.upcast()
 }
 
 /// An app shown in a list or grid: package, Flathub icon and rating.
@@ -547,114 +307,17 @@ impl AppItem {
             recognized: r.recognized,
         }
     }
+
+    /// The app's icon, `px` square, loading when it has one.
+    pub fn icon(&self, px: i32) -> ui::AppIcon {
+        let icon = ui::AppIcon::new(&self.package, px);
+        if let Some(url) = &self.icon_url {
+            nix_app_center_core::remember_icon_url(&self.package.attr, url);
+            icon.load(url.clone());
+        }
+        icon
+    }
 }
 
 /// The attribute of Nix App Center itself in nixpkgs.
 pub const SELF_ATTR: &str = "nix-app-center";
-
-thread_local! {
-    static INSTALLED: std::cell::RefCell<Option<(std::time::Instant, Vec<nix_app_center_core::Installed>)>> =
-        const { std::cell::RefCell::new(None) };
-}
-
-thread_local! {
-    /// Live pills and what they show, refreshed after an apply.
-    static PILLS: std::cell::RefCell<Vec<(gtk::glib::WeakRef<gtk::Box>, Package)>> =
-        const { std::cell::RefCell::new(Vec::new()) };
-}
-
-/// The installed pill of `pkg`, kept up to date by `refresh_installed`.
-pub fn live_pill(pkg: &Package) -> gtk::Box {
-    let slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    slot.set_valign(gtk::Align::Center);
-    slot.append(&installed_pill(installed(pkg).as_ref(), true));
-    PILLS.with_borrow_mut(|p| p.push((slot.downgrade(), pkg.clone())));
-    slot
-}
-
-/// Reads the machine again and redraws every pill: after an apply.
-pub fn refresh_installed() {
-    INSTALLED.with_borrow_mut(|c| *c = None);
-    PILLS.with_borrow_mut(|pills| {
-        pills.retain(|(slot, pkg)| {
-            let Some(slot) = slot.upgrade() else {
-                return false;
-            };
-            while let Some(c) = slot.first_child() {
-                slot.remove(&c);
-            }
-            slot.append(&installed_pill(installed(pkg).as_ref(), true));
-            true
-        });
-    });
-}
-
-/// How the package is installed, if it is; read every 5 s at most.
-pub fn installed(pkg: &Package) -> Option<nix_app_center_core::Installed> {
-    if pkg.attr.is_empty() {
-        return None;
-    }
-    INSTALLED.with_borrow_mut(|cache| {
-        if cache
-            .as_ref()
-            .is_none_or(|(at, _)| at.elapsed() > std::time::Duration::from_secs(5))
-        {
-            *cache = Some((
-                std::time::Instant::now(),
-                nix_app_center_core::installed_index(),
-            ));
-        }
-        let (_, index) = cache.as_ref()?;
-        nix_app_center_core::find_installed(index, &pkg.attr, &pkg.version, None).cloned()
-    })
-}
-
-/// The installed pill: a green check when `check`, where the app is
-/// installed, then whether as a module or a package. Hidden when the app is
-/// not installed.
-pub fn installed_pill(item: Option<&nix_app_center_core::Installed>, check: bool) -> gtk::Box {
-    use nix_app_center_core::Origin;
-    let pill = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    pill.add_css_class("installed-pill");
-    pill.set_valign(gtk::Align::Center);
-    pill.set_visible(item.is_some());
-    let Some(item) = item else {
-        return pill;
-    };
-    let (where_icon, where_text) = match item.origin {
-        Origin::System => (
-            "installed-system-symbolic",
-            t("Installed on the system, for every user"),
-        ),
-        Origin::Home => ("installed-home-symbolic", t("Installed in your home")),
-        Origin::Flatpak => ("installed-flatpak-symbolic", t("Installed with Flatpak")),
-        Origin::AppImage => ("installed-appimage-symbolic", t("Installed as an AppImage")),
-    };
-    let how = match item.origin {
-        Origin::Flatpak | Origin::AppImage => None,
-        _ if item.module => Some((
-            "installed-module-symbolic",
-            t("through a module, with what it sets up around the app"),
-        )),
-        _ => Some(("installed-package-symbolic", t("as a package"))),
-    };
-    let mut icons = vec![(where_icon, "installed-kind")];
-    if check {
-        icons.insert(0, ("installed-check-symbolic", "installed-check"));
-    }
-    if let Some((icon, _)) = how {
-        icons.push((icon, "installed-kind"));
-    }
-    for (icon, class) in icons {
-        let image = gtk::Image::from_icon_name(icon);
-        // The icons are drawn on this grid.
-        image.set_pixel_size(16);
-        image.add_css_class(class);
-        pill.append(&image);
-    }
-    pill.set_tooltip_text(Some(&match how {
-        Some((_, how_text)) => format!("{where_text}, {how_text}"),
-        None => where_text,
-    }));
-    pill
-}

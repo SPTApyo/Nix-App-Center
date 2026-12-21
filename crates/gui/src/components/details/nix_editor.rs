@@ -2,6 +2,7 @@
 //! while typing; a full dry build runs on demand.
 
 use crate::i18n::t;
+use crate::ui::{self, space, Kind, Size};
 use adw::prelude::*;
 use gtk::glib;
 use nix_app_center_core::Package;
@@ -27,29 +28,12 @@ fn block_or_none(buf: &gtk::TextBuffer) -> Option<String> {
 
 /// A code area with a hint while empty.
 fn editor_view(buf: &gtk::TextBuffer, hint: &str) -> gtk::Overlay {
-    let view = gtk::TextView::with_buffer(buf);
-    view.set_monospace(true);
-    view.set_top_margin(8);
-    view.set_bottom_margin(8);
-    view.set_left_margin(8);
-    view.set_right_margin(8);
+    let scroller = ui::code_view(buf, true);
 
-    let scroller = gtk::ScrolledWindow::new();
-    scroller.set_child(Some(&view));
-    scroller.set_vexpand(true);
-    scroller.set_hexpand(true);
-    scroller.add_css_class("card");
-
-    let placeholder = gtk::Label::new(Some(hint));
-    placeholder.add_css_class("dim-label");
-    placeholder.add_css_class("monospace");
-    placeholder.set_wrap(true);
-    placeholder.set_xalign(0.0);
+    let placeholder = ui::dim_label(hint);
+    placeholder.add_css_class("code");
     placeholder.set_halign(gtk::Align::Start);
     placeholder.set_valign(gtk::Align::Start);
-    placeholder.set_margin_top(9);
-    placeholder.set_margin_start(10);
-    placeholder.set_margin_end(10);
     placeholder.set_can_target(false);
     placeholder.set_visible(buf.char_count() == 0);
     buf.connect_changed({
@@ -98,13 +82,14 @@ pub fn present(
         );
         page.set_icon_name(Some("computer-symbolic"));
     } else {
-        let msg = adw::StatusPage::new();
-        msg.set_icon_name(Some("dialog-information-symbolic"));
-        msg.set_title(&t("System Scope Unavailable"));
-        msg.set_description(Some(&t(
-            "Your configuration uses standalone home-manager: Nix App Center cannot write NixOS \
+        let msg = ui::empty_page(
+            "dialog-information-symbolic",
+            &t("System Scope Unavailable"),
+            &t(
+                "Your configuration uses standalone home-manager: Nix App Center cannot write NixOS \
              options there (firewall, system services).",
-        )));
+            ),
+        );
         let page = stack.add_titled(&msg, Some("system"), &t("System"));
         page.set_icon_name(Some("computer-symbolic"));
     }
@@ -115,15 +100,13 @@ pub fn present(
     status.set_selectable(true);
     status.add_css_class("caption");
 
-    let save = gtk::Button::with_mnemonic(&t("_Save"));
-    save.add_css_class("suggested-action");
-
-    let verify = gtk::Button::with_mnemonic(&t("C_heck"));
+    let save = ui::row_button(&t("_Save"), Kind::Suggested);
+    let verify = ui::row_button(&t("C_heck"), Kind::Plain);
     verify.set_tooltip_text(Some(&t(
         "Evaluates the whole configuration (dry-build) without applying anything. May take 1 to 2 minutes.",
     )));
 
-    let cancel = gtk::Button::with_mnemonic(&t("_Cancel"));
+    let cancel = ui::row_button(&t("_Cancel"), Kind::Plain);
 
     let recheck = {
         let status = status.clone();
@@ -185,23 +168,17 @@ pub fn present(
     header.pack_end(&save);
     header.pack_end(&verify);
 
-    let content = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    content.set_margin_top(12);
-    content.set_margin_bottom(12);
-    content.set_margin_start(12);
-    content.set_margin_end(12);
+    let content = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+    ui::pad_panel(&content);
     content.append(&stack);
     content.append(&status);
 
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&header);
-    toolbar.set_content(Some(&content));
-
-    let dialog = adw::Dialog::new();
-    dialog.set_title(&t("Advanced Options: {}").replace("{}", &package.name));
-    dialog.set_content_width(720);
-    dialog.set_content_height(560);
-    dialog.set_child(Some(&toolbar));
+    let dialog = ui::dialog_with(
+        &t("Advanced Options: {}").replace("{}", &package.name),
+        Size::Wide,
+        &header,
+        &content,
+    );
 
     {
         let dialog = dialog.clone();

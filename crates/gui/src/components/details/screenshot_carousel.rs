@@ -1,6 +1,7 @@
 //! Screenshot carousel with arrows and dots, or a "No Screenshots" page.
 
 use crate::i18n::t;
+use crate::ui::{icon, space};
 use adw::prelude::*;
 
 /// Height of the "No Screenshots" page.
@@ -126,7 +127,7 @@ fn connect_nav(carousel: &adw::Carousel, revealer: &gtk::Revealer, backwards: bo
 }
 
 fn fallback_page() -> gtk::Box {
-    let b = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    let b = gtk::Box::new(gtk::Orientation::Vertical, space::S);
     b.set_height_request(FALLBACK_HEIGHT);
     b.set_hexpand(true);
     b.set_halign(gtk::Align::Fill);
@@ -135,7 +136,7 @@ fn fallback_page() -> gtk::Box {
     b.add_css_class("view");
 
     let img = gtk::Image::from_icon_name("image-missing-symbolic");
-    img.set_pixel_size(96);
+    img.set_pixel_size(icon::BANNER);
     img.set_valign(gtk::Align::End);
     img.set_vexpand(true);
     img.add_css_class("dim-label");

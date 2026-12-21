@@ -7,6 +7,7 @@ use nix_app_center_core::{Layout, LayoutKind};
 
 use crate::components::sidebar::{self, Section};
 use crate::i18n::t;
+use crate::ui;
 use crate::util::esc;
 
 pub fn present(parent: &impl IsA<gtk::Widget>) {
@@ -441,12 +442,7 @@ fn caches_group() -> Option<adw::PreferencesGroup> {
         .build();
     for url in urls {
         let row = adw::ActionRow::builder().title(esc(&url)).build();
-        let remove = gtk::Button::builder()
-            .icon_name("user-trash-symbolic")
-            .tooltip_text(t("Stop Using It"))
-            .valign(gtk::Align::Center)
-            .build();
-        remove.add_css_class("flat");
+        let remove = ui::icon_button("user-trash-symbolic", &t("Stop Using It"));
         let (group2, row2) = (group.clone(), row.clone());
         remove.connect_clicked(move |_| {
             if nix_app_center_core::untrust_cache(&url).is_ok() {

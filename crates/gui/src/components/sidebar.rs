@@ -1,6 +1,7 @@
 //! A dialog body with a sidebar of pages, shared by Preferences and
 //! System Settings.
 
+use crate::ui::{self, space};
 use adw::prelude::*;
 
 /// One sidebar entry and the page it shows.
@@ -22,9 +23,9 @@ pub fn body(sections: Vec<Section>, footer: Option<gtk::Widget>) -> gtk::Box {
     nav.add_css_class("navigation-sidebar");
     for section in sections {
         stack.add_named(&section.page, Some(&section.key));
-        let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        row.set_margin_top(4);
-        row.set_margin_bottom(4);
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
+        row.set_margin_top(space::XS);
+        row.set_margin_bottom(space::XS);
         row.append(&gtk::Image::from_icon_name(section.icon));
         let label = gtk::Label::new(Some(&section.title));
         label.set_xalign(0.0);
@@ -60,10 +61,10 @@ pub fn body(sections: Vec<Section>, footer: Option<gtk::Widget>) -> gtk::Box {
             .build(),
     );
     if let Some(footer) = footer {
-        footer.set_margin_top(12);
-        footer.set_margin_bottom(12);
-        footer.set_margin_start(18);
-        footer.set_margin_end(18);
+        footer.set_margin_top(space::S);
+        footer.set_margin_bottom(space::S);
+        footer.set_margin_start(space::M);
+        footer.set_margin_end(space::M);
         side.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         side.append(&footer);
     }
@@ -79,10 +80,10 @@ pub fn header(title: &str, summary: &str) -> adw::PreferencesGroup {
     let label = gtk::Label::new(Some(title));
     label.add_css_class("title-1");
     label.set_xalign(0.0);
-    let head = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    let head = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
     head.append(&label);
     if !summary.is_empty() {
-        head.append(&crate::util::dim_label(summary));
+        head.append(&ui::dim_label(summary));
     }
     let group = adw::PreferencesGroup::new();
     group.add(&head);
@@ -91,7 +92,7 @@ pub fn header(title: &str, summary: &str) -> adw::PreferencesGroup {
 
 /// A caption for the sidebar's footer.
 pub fn footer(text: &str) -> gtk::Widget {
-    let label = crate::util::dim_label(text);
+    let label = ui::dim_label(text);
     label.add_css_class("caption");
     label.set_max_width_chars(28);
     label.set_wrap_mode(gtk::pango::WrapMode::WordChar);

@@ -7,7 +7,8 @@ use adw::prelude::*;
 use nix_app_center_core::{AppUpdate, Package};
 
 use crate::i18n::t;
-use crate::views::history::{card_widget, Card};
+use crate::ui::{self, action, icon, space, Kind};
+use crate::util::AppItem;
 
 /// How many apps the try shelf shows.
 const SHELF: usize = 3;
@@ -19,30 +20,16 @@ pub struct HomeTop {
     open: Rc<dyn Fn(Package)>,
 }
 
-fn heading(text: &str) -> gtk::Label {
-    let l = gtk::Label::new(Some(text));
-    l.add_css_class("title-4");
-    l.set_xalign(0.0);
-    l.set_hexpand(true);
-    l
-}
-
 pub fn build(open: Rc<dyn Fn(Package)>) -> HomeTop {
-    let widget = gtk::Box::new(gtk::Orientation::Vertical, 14);
-    widget.set_margin_bottom(12);
+    let widget = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+    widget.set_margin_bottom(space::S);
 
-    widget.append(&heading(&t("Try Without Installing")));
-    let shelf = gtk::FlowBox::builder()
-        .selection_mode(gtk::SelectionMode::None)
-        .homogeneous(true)
-        .min_children_per_line(SHELF as u32)
-        .max_children_per_line(SHELF as u32)
-        .column_spacing(12)
-        .row_spacing(12)
-        .build();
+    widget.append(&ui::section_title(&t("Try Without Installing")));
+    let shelf = ui::tile_grid(SHELF as u32);
+    shelf.set_min_children_per_line(SHELF as u32);
     widget.append(&shelf);
 
-    let channel = gtk::Box::new(gtk::Orientation::Vertical, 10);
+    let channel = gtk::Box::new(gtk::Orientation::Vertical, space::S);
     channel.set_visible(false);
     widget.append(&channel);
 
@@ -58,20 +45,13 @@ pub fn build(open: Rc<dyn Fn(Package)>) -> HomeTop {
 
 impl HomeTop {
     /// A shelf card: the app, a line about it, and a button opening its page.
-    fn shelf_card(&self, pkg: &Package, line: String, icon: Option<gtk::gio::Icon>) -> gtk::Button {
+    fn shelf_card(&self, pkg: &Package, line: &str, icon: &impl IsA<gtk::Widget>) -> gtk::Button {
         let name = if pkg.name.is_empty() {
             pkg.attr.clone()
         } else {
             pkg.name.clone()
         };
-        let content = card_widget(&Card {
-            icon,
-            icon_name: "application-x-executable-symbolic",
-            name,
-            detail: line,
-            tone: "dim-label",
-        });
-        content.remove_css_class("history-card");
+        let content = ui::mini_card(icon, &name, line, "dim-label");
         let button = gtk::Button::builder().child(&content).build();
         button.add_css_class("card");
         button.add_css_class("shelf-card");
@@ -93,7 +73,9 @@ impl HomeTop {
                 "{}",
                 &crate::util::format_relative(e.last_tried as i64).to_lowercase(),
             );
-            self.shelf.append(&self.shelf_card(&e.package, line, icon));
+            let icon = ui::theme_icon(icon.as_ref(), icon::ROW);
+            self.shelf
+                .append(&self.shelf_card(&e.package, &line, &icon));
         }
     }
 
@@ -111,27 +93,9 @@ impl HomeTop {
             if installed.contains(&pkg.attr.to_lowercase()) {
                 continue;
             }
-            let line = pkg
-                .description
-                .lines()
-                .next()
-                .unwrap_or_default()
-                .to_string();
-            let card = self.shelf_card(pkg, line, None);
-            if let (Some(url), Some(image)) = (icon_url.clone(), first_image(&card)) {
-                let (tx, rx) = async_channel::bounded::<Vec<u8>>(1);
-                std::thread::spawn(move || {
-                    if let Some(bytes) = nix_app_center_core::cached_fetch_bytes(&url) {
-                        let _ = tx.send_blocking(bytes);
-                    }
-                });
-                gtk::glib::spawn_future_local(async move {
-                    if let Ok(bytes) = rx.recv().await {
-                        let icon = gtk::gio::BytesIcon::new(&gtk::glib::Bytes::from_owned(bytes));
-                        image.set_from_gicon(&icon);
-                    }
-                });
-            }
+            let line = pkg.description.lines().next().unwrap_or_default();
+            let icon = AppItem::new(pkg.clone(), icon_url.clone()).icon(icon::ROW);
+            let card = self.shelf_card(pkg, line, icon.widget());
             self.shelf.append(&card);
             free -= 1;
         }
@@ -147,63 +111,40 @@ impl HomeTop {
 
     /// What the last update check found for the user's apps.
     pub fn set_channel(&self, apps: &[AppUpdate]) {
-        while let Some(c) = self.channel.first_child() {
-            self.channel.remove(&c);
-        }
+        ui::clear(&self.channel);
         // Nothing moved: Updates says the rest.
         self.channel.set_visible(!apps.is_empty());
         if apps.is_empty() {
             return;
         }
-        let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        head.append(&heading(&t("Your Channel")));
-        let update = gtk::Button::with_label(&crate::util::plural(
-            "Update {} app",
-            "Update {} apps",
-            apps.len() as i64,
-        ));
-        update.add_css_class("suggested-action");
-        update.add_css_class("pill");
+        let update = action(
+            &crate::util::plural("Update {} app", "Update {} apps", apps.len() as i64),
+            Kind::Suggested,
+        );
         update.set_action_name(Some("app.show-tab"));
         update.set_action_target_value(Some(&"updates".to_variant()));
-        head.append(&update);
-        self.channel.append(&head);
-        let cards = gtk::FlowBox::builder()
-            .selection_mode(gtk::SelectionMode::None)
-            .max_children_per_line(4)
-            .column_spacing(8)
-            .row_spacing(8)
-            .build();
+        let cards = ui::mini_grid();
         for u in apps {
             let info = gtk::gio::DesktopAppInfo::from_filename(&u.app.desktop_file);
-            cards.append(&card_widget(&Card {
-                icon: info.as_ref().and_then(gtk::gio::prelude::AppInfoExt::icon),
-                icon_name: "application-x-executable-symbolic",
-                name: info.map_or_else(
-                    || u.app.pname.clone(),
-                    |i| gtk::gio::prelude::AppInfoExt::name(&i).to_string(),
-                ),
-                detail: format!("{} → {}", u.app.version, u.new_version),
-                tone: "dim-label",
-            }));
+            let icon = info.as_ref().and_then(gtk::gio::prelude::AppInfoExt::icon);
+            let name = info.map_or_else(
+                || u.app.pname.clone(),
+                |i| gtk::gio::prelude::AppInfoExt::name(&i).to_string(),
+            );
+            cards.append(&ui::mini_card(
+                &ui::theme_icon(icon.as_ref(), icon::ROW),
+                &name,
+                &format!("{} → {}", u.app.version, u.new_version),
+                "dim-label",
+            ));
         }
-        self.channel.append(&cards);
+        self.channel.append(&ui::section(
+            &t("Your Channel"),
+            None,
+            Some(&update),
+            &cards,
+        ));
     }
-}
-
-/// The first image inside `widget`: the card's icon.
-fn first_image(widget: &impl IsA<gtk::Widget>) -> Option<gtk::Image> {
-    let mut child = widget.first_child();
-    while let Some(c) = child {
-        if let Ok(image) = c.clone().downcast::<gtk::Image>() {
-            return Some(image);
-        }
-        if let Some(found) = first_image(&c) {
-            return Some(found);
-        }
-        child = c.next_sibling();
-    }
-    None
 }
 
 /// The icon of the first desktop file a store path ships.

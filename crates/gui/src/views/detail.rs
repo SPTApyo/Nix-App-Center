@@ -12,13 +12,8 @@ use crate::components::details::{
 };
 use crate::components::AppTile;
 use crate::i18n::t;
-use crate::util::{
-    esc, fallback_icon, stars_widget, texture_from_bytes, texture_from_bytes_sized, AppItem,
-};
-
-/// Section width.
-const CLAMP_MAX: i32 = 860;
-const CLAMP_TIGHTEN: i32 = 576;
+use crate::ui::{self, icon, space, width, Kind, Size, Tone};
+use crate::util::{esc, AppItem};
 
 /// Icon of the origin button.
 const ORIGIN_ICON: &str = "nix-snowflake";
@@ -61,7 +56,7 @@ pub struct DetailModel {
     holding: bool,
     /// The app has its own user block, which a hold cannot rewrite.
     custom_blocks: bool,
-    icon_tex: Option<gtk::gdk::Texture>,
+    icon: ui::AppIcon,
     // Loaded apart; the flag tells pending from unknown.
     size_loaded: bool,
     closure_size: Option<u64>,
@@ -73,9 +68,9 @@ pub struct DetailModel {
     scale: i32,
     // Feeds the header stars and the histogram.
     rating: Option<Rating>,
-    shots: Vec<gtk::gdk::Texture>,
+    shots: Vec<ui::Photo>,
     shot_widths: Vec<i32>,
-    lightbox_tex: Option<gtk::gdk::Texture>,
+    lightbox_photo: Option<ui::Photo>,
     lightbox_clamp: adw::Clamp,
     lightbox_visible: bool,
     stack: gtk::Stack,
@@ -110,7 +105,6 @@ pub enum DetailMsg {
     RatingLoaded(Rating),
     InstallsLoaded(u64),
     ReviewsLoaded(Vec<Review>),
-    IconLoaded(Vec<u8>),
     ScreenshotLoaded(Vec<u8>, Option<String>),
     ShowShot(usize),
     DismissShot,
@@ -262,66 +256,29 @@ impl SimpleComponent for DetailModel {
                             gtk::Box {
                                 add_css_class: "details-page",
                                 set_orientation: gtk::Orientation::Vertical,
-                                set_spacing: 18,
+                                set_spacing: space::L,
                                 set_halign: gtk::Align::Fill,
                                 set_valign: gtk::Align::Start,
                                 set_vexpand: true,
 
                                 // 1. Header
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[name(header_box)]
                                     gtk::Box {
                                         set_orientation: gtk::Orientation::Horizontal,
-                                        set_spacing: 24,
+                                        set_spacing: space::L,
 
-                                        // Colored fallback when there is no icon.
-                                        gtk::Box {
-                                            set_width_request: 128,
-                                            set_height_request: 128,
+                                        #[local_ref]
+                                        icon_widget -> gtk::Stack {
                                             set_halign: gtk::Align::Start,
                                             set_valign: gtk::Align::Start,
-
-                                            gtk::Box {
-                                                #[watch]
-                                                set_visible: model.icon_tex.is_none(),
-                                                set_width_request: 128,
-                                                set_height_request: 128,
-                                                set_hexpand: false,
-                                                set_vexpand: false,
-                                                add_css_class: "fallback-tile",
-                                                add_css_class: fallback_icon(&model.package).1,
-
-                                                gtk::Image {
-                                                    set_icon_name: Some(fallback_icon(&model.package).0),
-                                                    set_pixel_size: 96,
-                                                    // Needed to center the glyph.
-                                                    set_hexpand: true,
-                                                    set_vexpand: true,
-                                                    set_halign: gtk::Align::Center,
-                                                    set_valign: gtk::Align::Center,
-                                                    add_css_class: "fallback-glyph",
-                                                },
-                                            },
-                                            gtk::Picture {
-                                                #[watch]
-                                                set_visible: model.icon_tex.is_some(),
-                                                #[watch]
-                                                set_paintable: model.icon_tex.as_ref(),
-                                                set_width_request: 128,
-                                                set_height_request: 128,
-                                                add_css_class: "icon-dropshadow",
-                                            },
+                                            add_css_class: "icon-dropshadow",
                                         },
 
                                         gtk::Box {
                                             set_orientation: gtk::Orientation::Horizontal,
-                                            set_margin_top: 6,
-                                            set_spacing: 6,
+                                            set_margin_top: space::XS,
+                                            set_spacing: space::XS,
                                             set_hexpand: true,
 
                                             gtk::Box {
@@ -329,10 +286,10 @@ impl SimpleComponent for DetailModel {
                                                 set_halign: gtk::Align::Fill,
                                                 set_valign: gtk::Align::Center,
                                                 set_hexpand: true,
-                                                set_spacing: 6,
+                                                set_spacing: space::XS,
 
                                                 gtk::Box {
-                                                    set_spacing: 6,
+                                                    set_spacing: space::XS,
 
                                                     gtk::Label {
                                                         #[watch]
@@ -362,7 +319,7 @@ impl SimpleComponent for DetailModel {
 
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Horizontal,
-                                                    set_spacing: 3,
+                                                    set_spacing: space::XXS,
                                                     set_hexpand: true,
                                                     #[watch]
                                                     set_visible: model.meta.as_ref()
@@ -386,7 +343,7 @@ impl SimpleComponent for DetailModel {
                                                 // Verified badge, in the Nix color.
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Horizontal,
-                                                    set_spacing: 3,
+                                                    set_spacing: space::XXS,
                                                     set_hexpand: true,
                                                     #[watch]
                                                     set_visible: model.meta.as_ref()
@@ -394,7 +351,7 @@ impl SimpleComponent for DetailModel {
 
                                                     gtk::Image {
                                                         set_icon_name: Some("app-verified-symbolic"),
-                                                        set_pixel_size: 16,
+                                                        set_pixel_size: icon::SYMBOL,
                                                         set_tooltip_text: Some(
                                                             &t("The developer identity is verified")),
                                                         add_css_class: "nix-packaging-color",
@@ -429,11 +386,11 @@ impl SimpleComponent for DetailModel {
                                                 set_halign: gtk::Align::End,
                                                 set_hexpand: false,
                                                 set_valign: gtk::Align::Center,
-                                                set_margin_top: 6,
-                                                set_spacing: 6,
+                                                set_margin_top: space::XS,
+                                                set_spacing: space::XS,
 
                                                 gtk::Box {
-                                                    set_spacing: 8,
+                                                    set_spacing: space::XS,
                                                     set_halign: gtk::Align::Center,
 
                                                 // Install first, then try; the menu has the rest.
@@ -506,7 +463,7 @@ impl SimpleComponent for DetailModel {
                                                         set_popover = &gtk::Popover {
                                                             gtk::Box {
                                                                 set_orientation: gtk::Orientation::Vertical,
-                                                                set_spacing: 4,
+                                                                set_spacing: space::XS,
 
                                                                 gtk::Button {
                                                                     #[watch]
@@ -573,7 +530,7 @@ impl SimpleComponent for DetailModel {
 
                                                 gtk::Box {
                                                     set_orientation: gtk::Orientation::Horizontal,
-                                                    set_spacing: 4,
+                                                    set_spacing: space::XS,
                                                     set_halign: gtk::Align::Center,
                                                     set_valign: gtk::Align::Center,
                                                     add_css_class: "origin-button",
@@ -586,13 +543,13 @@ impl SimpleComponent for DetailModel {
                                                         #[wrap(Some)]
                                                         set_child = &gtk::Box {
                                                             set_orientation: gtk::Orientation::Horizontal,
-                                                            set_spacing: 4,
+                                                            set_spacing: space::XS,
                                                             set_halign: gtk::Align::Center,
                                                             set_valign: gtk::Align::Center,
 
                                                             gtk::Image {
                                                                 set_icon_name: Some(ORIGIN_ICON),
-                                                                set_pixel_size: 16,
+                                                                set_pixel_size: icon::SYMBOL,
                                                                 set_valign: gtk::Align::Center,
                                                                 add_css_class: "nix-packaging-color",
                                                             },
@@ -628,16 +585,11 @@ impl SimpleComponent for DetailModel {
                                 carousel_widget -> gtk::Stack {},
 
                                 // 3. Summary and description
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[name(application_details)]
                                     gtk::Box {
                                         set_orientation: gtk::Orientation::Vertical,
-                                        set_spacing: 12,
+                                        set_spacing: space::S,
 
                                         gtk::Label {
                                             #[watch]
@@ -660,7 +612,7 @@ impl SimpleComponent for DetailModel {
                                             #[watch]
                                             set_visible: model.loading,
                                             set_orientation: gtk::Orientation::Vertical,
-                                            set_spacing: 8,
+                                            set_spacing: space::XS,
 
                                             gtk::Box { add_css_class: "skeleton", set_height_request: 13, set_hexpand: true },
                                             gtk::Box { add_css_class: "skeleton", set_height_request: 13, set_hexpand: true },
@@ -702,131 +654,76 @@ impl SimpleComponent for DetailModel {
                                             set_use_underline: true,
                                             add_css_class: "pill",
                                             set_halign: gtk::Align::Center,
-                                            set_margin_bottom: 14,
+                                            set_margin_bottom: space::S,
                                             connect_clicked => DetailMsg::ToggleDescription,
                                         },
                                     },
                                 },
 
                                 // 4. Add-ons
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     addons_box -> gtk::Box {
-                                        set_orientation: gtk::Orientation::Vertical,
                                         set_visible: false,
                                     },
                                 },
 
                                 // 5. Context tiles
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     ctx_bar -> gtk::Box {},
                                 },
 
                                 // 6. Version history
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     version_box -> gtk::Box {
-                                        set_orientation: gtk::Orientation::Vertical,
                                         set_visible: false,
                                     },
                                 },
 
                                 // 7. Infobars
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     problems_box -> gtk::Box {
-                                        set_orientation: gtk::Orientation::Vertical,
                                         set_visible: false,
                                     },
                                 },
 
                                 // 8. Build options
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     build_box -> gtk::Box {
-                                        set_orientation: gtk::Orientation::Vertical,
                                         set_visible: false,
                                     },
                                 },
 
                                 // 9. License and links
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     license_box -> gtk::Box {},
                                 },
 
                                 // 10. Ratings and reviews
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     reviews_box -> gtk::Box {
-                                        set_orientation: gtk::Orientation::Vertical,
-                                        set_spacing: 18,
                                         set_visible: false,
                                     },
                                 },
 
                                 // 11. Other apps by the developer
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     dev_apps_box -> gtk::Box {
-                                        set_orientation: gtk::Orientation::Vertical,
-                                        set_spacing: 6,
                                         set_visible: false,
                                     },
                                 },
 
                                 // 12. Similar apps
-                                adw::Clamp {
-                                    set_maximum_size: CLAMP_MAX,
-                                    set_tightening_threshold: CLAMP_TIGHTEN,
-                                    set_margin_start: 12,
-                                    set_margin_end: 12,
-
+                                ui::column(width::PAGE) -> adw::Clamp {
                                     #[local_ref]
                                     similar_box -> gtk::Box {
-                                        set_orientation: gtk::Orientation::Vertical,
-                                        set_spacing: 6,
                                         set_visible: false,
                                     },
                                 },
@@ -864,14 +761,14 @@ impl SimpleComponent for DetailModel {
                                 // Caps the image at its native width.
                                 #[local_ref]
                                 lightbox_clamp -> adw::Clamp {
-                                    set_margin_top: 48,
-                                    set_margin_bottom: 48,
-                                    set_margin_start: 48,
-                                    set_margin_end: 48,
+                                    set_margin_top: space::XXL,
+                                    set_margin_bottom: space::XXL,
+                                    set_margin_start: space::XXL,
+                                    set_margin_end: space::XXL,
 
                                     gtk::Picture {
                                         #[watch]
-                                        set_paintable: model.lightbox_tex.as_ref(),
+                                        set_paintable: model.lightbox_photo.as_ref(),
                                     },
                                 },
                             },
@@ -901,44 +798,33 @@ impl SimpleComponent for DetailModel {
         let star_box = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let installs_label = gtk::Label::new(None);
         let ctx_bar = context_bar::container();
-        let addons_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let version_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let problems_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let license_box = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        let build_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let reviews_box = gtk::Box::new(gtk::Orientation::Vertical, 18);
-        let dev_apps_box = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        let addons_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+        let version_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+        let problems_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+        let license_box = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
+        let build_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+        let reviews_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+        let dev_apps_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
 
         // Shown once a developer app is found.
-        let dev_apps_heading = gtk::Label::new(None);
-        dev_apps_heading.set_xalign(0.0);
-        dev_apps_heading.set_margin_top(21);
-        dev_apps_heading.set_margin_bottom(6);
-        dev_apps_heading.add_css_class("heading");
+        let dev_apps_heading = ui::section_title("");
         let addon_tiles: FactoryVecDeque<AppTile> = FactoryVecDeque::builder()
-            .launch(tile_grid())
+            .launch(ui::tile_grid(3))
             .forward(sender.input_sender(), |p: Package| {
                 DetailMsg::OpenAddon(p.name)
             });
-        let addons_heading = gtk::Label::new(Some(&t("Add-ons")));
-        addons_heading.set_xalign(0.0);
-        addons_heading.set_margin_bottom(6);
-        addons_heading.add_css_class("heading");
+        let addons_heading = ui::section_title(&t("Add-ons"));
         addons_box.append(&addons_heading);
         addons_box.append(addon_tiles.widget());
         let dev_tiles: FactoryVecDeque<AppTile> = FactoryVecDeque::builder()
-            .launch(tile_grid())
+            .launch(ui::tile_grid(3))
             .forward(sender.input_sender(), DetailMsg::OpenApp);
         dev_apps_box.append(&dev_apps_heading);
         dev_apps_box.append(dev_tiles.widget());
-        let similar_box = gtk::Box::new(gtk::Orientation::Vertical, 6);
-        let similar_heading = gtk::Label::new(Some(&t("Similar Apps")));
-        similar_heading.set_xalign(0.0);
-        similar_heading.set_margin_top(21);
-        similar_heading.set_margin_bottom(6);
-        similar_heading.add_css_class("heading");
+        let similar_box = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+        let similar_heading = ui::section_title(&t("Similar Apps"));
         let similar_tiles: FactoryVecDeque<AppTile> = FactoryVecDeque::builder()
-            .launch(tile_grid())
+            .launch(ui::tile_grid(3))
             .forward(sender.input_sender(), DetailMsg::OpenApp);
         similar_box.append(&similar_heading);
         similar_box.append(similar_tiles.widget());
@@ -950,10 +836,12 @@ impl SimpleComponent for DetailModel {
         let (target_dev_w, scale) = crate::util::screen_metrics();
         let target_w = target_dev_w.clamp(1280, 3840) as u32;
 
-        // Reuse the icon the list already loaded.
-        let icon_tex = nix_app_center_core::known_icon_url(&pkg.attr)
-            .and_then(|url| nix_app_center_core::cached_bytes_if_present(&url))
-            .and_then(|bytes| texture_from_bytes_sized(&bytes, 128));
+        // The list this app was opened from knows its icon.
+        let icon = ui::AppIcon::new(&pkg, icon::HERO);
+        if let Some(url) = nix_app_center_core::known_icon_url(&pkg.attr) {
+            icon.load(url);
+        }
+        let icon_widget = icon.widget().clone();
 
         let managed = nix_app_center_core::detect_layout().is_usable();
         let model = DetailModel {
@@ -986,7 +874,7 @@ impl SimpleComponent for DetailModel {
             keep_pending: false,
             consent: Default::default(),
             config_allows: false,
-            icon_tex,
+            icon,
             size_loaded: false,
             closure_size: None,
             offered_cache: None,
@@ -996,7 +884,7 @@ impl SimpleComponent for DetailModel {
             rating: None,
             shots: Vec::new(),
             shot_widths: Vec::new(),
-            lightbox_tex: None,
+            lightbox_photo: None,
             lightbox_clamp: lightbox_clamp.clone(),
             lightbox_visible: false,
             stack: stack.clone(),
@@ -1290,12 +1178,7 @@ impl SimpleComponent for DetailModel {
                 }
 
                 if let Some(url) = meta.icon_url.clone() {
-                    let s = sender.input_sender().clone();
-                    std::thread::spawn(move || {
-                        if let Some(b) = nix_app_center_core::cached_fetch_bytes(&url) {
-                            let _ = s.send(DetailMsg::IconLoaded(b));
-                        }
-                    });
+                    self.icon.load(url);
                 }
                 for (i, url) in meta.screenshot_urls.iter().take(4).cloned().enumerate() {
                     let caption = meta.screenshot_captions.get(i).cloned().flatten();
@@ -1635,27 +1518,24 @@ impl SimpleComponent for DetailModel {
             DetailMsg::ReviewsLoaded(reviews) => {
                 self.rebuild_reviews(Some(&reviews));
             }
-            DetailMsg::IconLoaded(bytes) => {
-                self.icon_tex = texture_from_bytes_sized(&bytes, 128);
-            }
             DetailMsg::ScreenshotLoaded(bytes, caption) => {
-                if let Some(tex) = texture_from_bytes(&bytes) {
+                if let Some(photo) = ui::Photo::from_bytes(bytes) {
                     let idx = self.shots.len();
-                    let max_logical = (tex.width() / self.scale).max(1);
-                    self.shots.push(tex.clone());
+                    let max_logical = (photo.intrinsic_width() / self.scale).max(1);
+                    self.shots.push(photo.clone());
                     self.shot_widths.push(max_logical);
 
                     // Margins keep a gap; the clamp caps width.
-                    let pic = gtk::Picture::for_paintable(&tex);
+                    let pic = gtk::Picture::for_paintable(&photo);
                     let clamp = adw::Clamp::new();
                     clamp.set_maximum_size(max_logical);
                     clamp.set_child(Some(&pic));
                     let btn = gtk::Button::builder().child(&clamp).build();
                     btn.add_css_class("flat");
                     btn.add_css_class("screenshot-button");
-                    btn.set_margin_start(18);
-                    btn.set_margin_end(18);
-                    btn.set_margin_top(18);
+                    btn.set_margin_start(space::M);
+                    btn.set_margin_end(space::M);
+                    btn.set_margin_top(space::M);
                     btn.set_tooltip_text(Some(&caption.unwrap_or_else(|| t("Enlarge"))));
                     let s = sender.clone();
                     btn.connect_clicked(move |_| s.input(DetailMsg::ShowShot(idx)));
@@ -1663,10 +1543,9 @@ impl SimpleComponent for DetailModel {
                 }
             }
             DetailMsg::ShowShot(idx) => {
-                self.lightbox_tex = self.shots.get(idx).cloned();
-                // Zoom to twice the native width.
+                self.lightbox_photo = self.shots.get(idx).cloned();
                 if let Some(w) = self.shot_widths.get(idx) {
-                    self.lightbox_clamp.set_maximum_size(w.saturating_mul(2));
+                    self.lightbox_clamp.set_maximum_size(*w);
                 }
                 self.lightbox_visible = true;
             }
@@ -2234,17 +2113,16 @@ impl DetailModel {
 
     /// Mounts the spinner, ready and failed pages.
     fn build_stack(&self, ready: &gtk::Box) {
-        let spinner = adw::StatusPage::new();
-        spinner.set_paintable(Some(&adw::SpinnerPaintable::new(Some(&self.stack))));
-        spinner.set_title(&t("Loading App Details"));
+        let spinner = ui::loading_page(&self.stack, &t("Loading App Details"));
         self.stack.add_named(&spinner, Some("spinner"));
 
         self.stack.add_named(ready, Some("ready"));
 
-        let failed = adw::StatusPage::new();
-        failed.set_icon_name(Some("dialog-error-symbolic"));
-        failed.set_title(&t("Unable to Show App Details"));
-        failed.set_description(Some(&t("No metadata could be retrieved for this package.")));
+        let failed = ui::empty_page(
+            "dialog-error-symbolic",
+            &t("Unable to Show App Details"),
+            &t("No metadata could be retrieved for this package."),
+        );
         self.stack.add_named(&failed, Some("failed"));
 
         self.stack.set_visible_child_name("spinner");
@@ -2329,9 +2207,7 @@ impl DetailModel {
 
     fn rebuild_problems(&self, meta: &AppMeta, sender: &ComponentSender<Self>) {
         self.rebuild_versions(meta, sender);
-        while let Some(c) = self.problems_box.first_child() {
-            self.problems_box.remove(&c);
-        }
+        ui::clear(&self.problems_box);
         if let Some(bar) =
             infobox::problems(meta.broken, meta.insecure, &meta.known_vulnerabilities)
         {
@@ -2369,9 +2245,7 @@ impl DetailModel {
     /// The build options section: a switch per recipe flag. Only where Nix App
     /// Center writes the configuration.
     fn rebuild_build_options(&mut self, meta: &AppMeta, sender: &ComponentSender<Self>) {
-        while let Some(c) = self.build_box.first_child() {
-            self.build_box.remove(&c);
-        }
+        ui::clear(&self.build_box);
         self.flag_rows.clear();
         let entry = nix_app_center_core::load_manifest()
             .kept
@@ -2422,7 +2296,7 @@ impl DetailModel {
         });
         expander.add_row(&save);
 
-        let list = crate::util::boxed_list();
+        let list = ui::boxed_list();
         list.append(&expander);
         self.build_box.append(&list);
         self.build_box.set_visible(true);
@@ -2447,21 +2321,8 @@ impl DetailModel {
 
 /// Header stars and review count.
 fn build_stars(container: &gtk::Box, rating: &Rating) {
-    while let Some(c) = container.first_child() {
-        container.remove(&c);
-    }
-    let stars = stars_widget(rating.stars, 16);
-    stars.set_halign(gtk::Align::Start);
-    stars.set_valign(gtk::Align::Center);
-    container.append(&stars);
-
-    let count = gtk::Label::new(Some(&format!("({})", rating.total)));
-    count.set_margin_start(5);
-    count.set_halign(gtk::Align::Start);
-    count.set_valign(gtk::Align::Center);
-    count.add_css_class("dim-label");
-    container.append(&count);
-
+    ui::clear(container);
+    container.append(&ui::rating(rating));
     container.set_visible(true);
 }
 
@@ -2474,22 +2335,14 @@ fn build_reviews(
     app: Option<(String, String)>,
     overlay: &adw::ToastOverlay,
 ) {
-    while let Some(c) = container.first_child() {
-        container.remove(&c);
-    }
+    ui::clear(container);
 
-    let title = gtk::Label::new(Some(&t("Ratings & Reviews")));
-    title.set_xalign(0.0);
-    title.set_halign(gtk::Align::Start);
-    title.set_valign(gtk::Align::Start);
-    title.set_hexpand(true);
-    title.add_css_class("title-2");
-    container.append(&title);
+    container.append(&ui::section_title(&t("Ratings & Reviews")));
 
-    let inner = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let inner = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
     inner.set_homogeneous(true);
 
-    let left = crate::util::boxed_list();
+    let left = ui::boxed_list();
     let hist_row = gtk::ListBoxRow::new();
     hist_row.set_activatable(false);
     hist_row.set_selectable(false);
@@ -2530,23 +2383,20 @@ fn build_reviews(
     left.append(&write);
     inner.append(&left);
 
-    let right = crate::util::boxed_list();
-    if let Some(featured) = reviews.and_then(nix_app_center_core::featured_review) {
-        right.append(&review_row::row(featured));
-    }
-    let all = adw::ButtonRow::new();
-    all.set_title(&t("All Reviews"));
-    all.set_end_icon_name(Some("go-next-symbolic"));
-    match reviews.filter(|r| !r.is_empty()) {
-        Some(list) => {
-            let list = list.to_vec();
-            let parent = container.clone();
-            all.connect_activated(move |_| show_reviews_dialog(&list, &parent));
+    if let Some(list) = reviews.filter(|r| !r.is_empty()) {
+        let right = ui::boxed_list();
+        if let Some(featured) = nix_app_center_core::featured_review(list) {
+            right.append(&review_row::row(featured));
         }
-        None => all.set_sensitive(false),
+        let all = adw::ButtonRow::new();
+        all.set_title(&t("All Reviews"));
+        all.set_end_icon_name(Some("go-next-symbolic"));
+        let list = list.to_vec();
+        let parent = container.clone();
+        all.connect_activated(move |_| show_reviews_dialog(&list, &parent));
+        right.append(&all);
+        inner.append(&right);
     }
-    right.append(&all);
-    inner.append(&right);
 
     container.append(&inner);
     container.set_visible(true);
@@ -2554,44 +2404,13 @@ fn build_reviews(
 
 /// Dialog listing every review, best first.
 fn show_reviews_dialog(reviews: &[Review], parent: &impl IsA<gtk::Widget>) {
-    let list = crate::util::boxed_list();
+    let list = ui::boxed_list();
     let mut sorted: Vec<&Review> = reviews.iter().collect();
     sorted.sort_by_key(|r| std::cmp::Reverse(r.score));
     for r in sorted {
         list.append(&review_row::row(r));
     }
-    present_dialog(&t("All Reviews"), &list, 560, 640, parent);
-}
-
-/// A dialog with a header bar and a scrolled, clamped `content`.
-fn present_dialog(
-    title: &str,
-    child: &impl IsA<gtk::Widget>,
-    width: i32,
-    height: i32,
-    parent: &impl IsA<gtk::Widget>,
-) {
-    let c = adw::Clamp::new();
-    c.set_maximum_size(600);
-    c.set_margin_top(12);
-    c.set_margin_bottom(12);
-    c.set_margin_start(12);
-    c.set_margin_end(12);
-    c.set_child(Some(child));
-
-    let scroller = gtk::ScrolledWindow::new();
-    scroller.set_child(Some(&c));
-
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&scroller));
-
-    let dialog = adw::Dialog::new();
-    dialog.set_title(title);
-    dialog.set_content_width(width);
-    dialog.set_content_height(height);
-    dialog.set_child(Some(&toolbar));
-    dialog.present(Some(parent));
+    ui::dialog(&t("All Reviews"), Size::Form, &list).present(Some(parent));
 }
 
 /// The four context tiles: download size, safety (nixpkgs problems, else
@@ -2701,15 +2520,15 @@ fn build_context_tiles(
 fn age_color(label: &str) -> &'static str {
     let n: u32 = label.trim_end_matches('+').parse().unwrap_or(0);
     if n >= 18 {
-        "details-rating-18"
+        "red"
     } else if n >= 15 {
-        "details-rating-15"
+        "orange"
     } else if n >= 12 {
-        "details-rating-12"
+        "yellow"
     } else if n >= 5 {
-        "details-rating-5"
+        "blue"
     } else {
-        "details-rating-0"
+        "green"
     }
 }
 
@@ -2737,18 +2556,15 @@ fn version_rail(
         return None;
     }
     stops.reverse();
-    let card = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    card.add_css_class("card");
+    let card = ui::card(gtk::Orientation::Vertical, space::S);
     card.add_css_class("version-rail");
-    let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    let title = gtk::Label::new(Some(&t("Recent Versions")));
-    title.add_css_class("heading");
-    title.set_xalign(0.0);
+    let head = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
+    let title = ui::heading(&t("Recent Versions"));
     title.set_hexpand(true);
     head.append(&title);
     // The legend only helps when both kinds show.
     if stops.iter().any(|c| c.cached) && stops.iter().any(|c| !c.cached) {
-        head.append(&crate::util::dim_label(&t(
+        head.append(&ui::dim_label(&t(
             "Filled: ready to download. Hollow: builds on your machine.",
         )));
     }
@@ -2757,12 +2573,14 @@ fn version_rail(
     row.set_homogeneous(true);
     let last = stops.len() - 1;
     for (i, choice) in stops.into_iter().enumerate() {
-        let stop = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        let stop = gtk::Box::new(gtk::Orientation::Vertical, space::XXS);
         let version = gtk::Label::new(Some(&choice.version));
         version.add_css_class("heading");
         version.set_ellipsize(gtk::pango::EllipsizeMode::End);
         stop.append(&version);
-        stop.append(&crate::util::dim_label(&choice.date));
+        let date = ui::dim_label(&choice.date);
+        date.set_xalign(0.5);
+        stop.append(&date);
         let dot = gtk::DrawingArea::new();
         dot.set_content_height(22);
         let (cached, mine) = (choice.cached, running == Some(choice.version.as_str()));
@@ -2791,7 +2609,7 @@ fn version_rail(
             if cached && !mine {
                 let _ = cr.fill();
             } else {
-                cr.set_source_rgb(1.0, 1.0, 1.0);
+                cr.set_operator(gtk::cairo::Operator::Clear);
                 let _ = cr.fill();
             }
         });
@@ -2833,23 +2651,14 @@ fn version_rail(
 
 /// The list item Nix App Center writes for the app, and in which file.
 fn written_card(file: &str, line: &str) -> gtk::Box {
-    let card = gtk::Box::new(gtk::Orientation::Vertical, 6);
-    card.add_css_class("card");
-    card.add_css_class("written-card");
-    let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    let title = gtk::Label::new(Some(&t("What Nix App Center Writes")));
-    title.add_css_class("heading");
-    title.set_xalign(0.0);
+    let card = ui::card(gtk::Orientation::Vertical, space::XS);
+    let head = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
+    let title = ui::heading(&t("What Nix App Center Writes"));
     title.set_hexpand(true);
     head.append(&title);
-    head.append(&crate::util::dim_label(file));
+    head.append(&ui::dim_label(file));
     card.append(&head);
-    let code = gtk::Label::new(Some(line));
-    code.add_css_class("monospace");
-    code.set_xalign(0.0);
-    code.set_wrap(true);
-    code.set_selectable(true);
-    card.append(&code);
+    card.append(&ui::code_block(line));
     card
 }
 
@@ -2869,14 +2678,13 @@ fn build_version_history(
     } = actions;
     let badge = nix_version.map(|_| {
         if installed {
-            crate::i18n::pgettext("version badge", "Installed")
+            let text = crate::i18n::pgettext("version badge", "Installed");
+            (text, Tone::Success)
         } else {
-            t("Available")
+            (t("Available"), Tone::Neutral)
         }
     });
-    while let Some(c) = container.first_child() {
-        container.remove(&c);
-    }
+    ui::clear(container);
     let releases = match nix_version {
         Some(v) => nix_app_center_core::nix_releases(&meta.releases, v, history),
         None => meta.releases.clone(),
@@ -2885,12 +2693,12 @@ fn build_version_history(
         container.set_visible(false);
         return;
     };
-    let list = crate::util::boxed_list();
+    let list = ui::boxed_list();
     list.append(&version_history_row::row(
         &latest.version,
         latest.timestamp,
         latest.description.as_deref(),
-        badge.as_deref(),
+        badge.as_ref().map(|(text, tone)| (text.as_str(), *tone)),
         latest.url.as_deref(),
     ));
 
@@ -2900,17 +2708,20 @@ fn build_version_history(
         more.set_end_icon_name(Some("go-next-symbolic"));
 
         more.connect_activated(move |_| {
-            let list = crate::util::boxed_list();
+            let list = ui::boxed_list();
             for (i, r) in releases.iter().enumerate() {
                 list.append(&version_history_row::row(
                     &r.version,
                     r.timestamp,
                     r.description.as_deref(),
-                    badge.as_deref().filter(|_| i == 0),
+                    badge
+                        .as_ref()
+                        .filter(|_| i == 0)
+                        .map(|(text, tone)| (text.as_str(), *tone)),
                     r.url.as_deref(),
                 ));
             }
-            present_dialog(&t("Release Notes"), &list, 480, 560, &parent);
+            ui::dialog(&t("Release Notes"), Size::Form, &list).present(Some(&parent));
         });
         list.append(&more);
     }
@@ -2919,9 +2730,7 @@ fn build_version_history(
             .title(esc(&t("Version {} in Unstable").replace("{}", &version)))
             .subtitle(esc(&t("Newer than your configuration's nixpkgs. Installing it holds the app at that revision.")))
             .build();
-        let install = gtk::Button::with_mnemonic(&t("_Install"));
-        install.set_valign(gtk::Align::Center);
-        install.add_css_class("pill");
+        let install = ui::row_button(&t("_Install"), Kind::Plain);
         install.connect_clicked(move |_| on_install());
         row.add_suffix(&install);
         list.append(&row);
@@ -2948,9 +2757,7 @@ fn build_license_box(
     pkg: &Package,
     on_wrong_app: impl Fn() + 'static,
 ) {
-    while let Some(c) = container.first_child() {
-        container.remove(&c);
-    }
+    ui::clear(container);
     container.set_homogeneous(true);
 
     let get_involved = meta.help.clone().or_else(|| meta.homepage.clone());
@@ -2959,7 +2766,7 @@ fn build_license_box(
     } else {
         license_tile::proprietary(meta.license.as_deref(), meta.is_free_license)
     };
-    let left = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    let left = gtk::Box::new(gtk::Orientation::Vertical, space::S);
     left.set_valign(gtk::Align::Start);
     left.append(&tile);
     container.append(&left);
@@ -3001,12 +2808,12 @@ fn build_license_box(
         })
         .collect();
 
-    let web = crate::util::boxed_list();
+    let web = ui::boxed_list();
     for (label, icon, url) in present {
         web.append(&link_row(&label, icon, &url));
     }
     {
-        let list = crate::util::boxed_list();
+        let list = ui::boxed_list();
         // A recipe position means maintainers are known.
         if meta.source_url.is_some() {
             list.append(&maintainers_row(meta));
@@ -3142,20 +2949,6 @@ fn link_row(label: &str, icon: &str, url: &str) -> adw::ActionRow {
     row
 }
 
-/// The grid of the add-ons and other apps sections.
-fn tile_grid() -> gtk::FlowBox {
-    let flow = gtk::FlowBox::new();
-    flow.set_homogeneous(true);
-    flow.set_column_spacing(14);
-    flow.set_row_spacing(14);
-    flow.set_min_children_per_line(1);
-    flow.set_max_children_per_line(3);
-    flow.set_hexpand(true);
-    flow.set_valign(gtk::Align::Start);
-    flow.set_selection_mode(gtk::SelectionMode::None);
-    flow
-}
-
 fn meta_name(meta: &Option<AppMeta>, fallback: &str) -> String {
     meta.as_ref()
         .map(|x| x.name.clone())
@@ -3258,7 +3051,7 @@ fn by_hand_row(pkg: &Package) -> adw::ActionRow {
     row.connect_activated(move |row| {
         let installable = nix_app_center_core::installable(&pkg);
         let attr = &pkg.attr;
-        let list = crate::util::boxed_list();
+        let list = ui::boxed_list();
         for (title, line) in [
             (
                 t("NixOS Configuration"),
@@ -3277,15 +3070,12 @@ fn by_hand_row(pkg: &Package) -> adw::ActionRow {
                 .subtitle_selectable(true)
                 .build();
             r.add_css_class("property");
-            let copy = gtk::Button::from_icon_name("edit-copy-symbolic");
-            copy.add_css_class("flat");
-            copy.set_valign(gtk::Align::Center);
-            copy.set_tooltip_text(Some(&t("Copy")));
+            let copy = ui::icon_button("edit-copy-symbolic", &t("Copy"));
             copy.connect_clicked(move |_| crate::util::copy_to_clipboard(&line));
             r.add_suffix(&copy);
             list.append(&r);
         }
-        present_dialog(&t("Install by Hand"), &list, 560, 420, row);
+        ui::dialog(&t("Install by Hand"), Size::Form, &list).present(Some(row));
     });
     row
 }
@@ -3324,11 +3114,11 @@ mod tests {
 
     #[test]
     fn age_color_matches_gnome_rating_classes() {
-        assert_eq!(age_color("18+"), "details-rating-18");
-        assert_eq!(age_color("15"), "details-rating-15");
-        assert_eq!(age_color("12"), "details-rating-12");
-        assert_eq!(age_color("5"), "details-rating-5");
-        assert_eq!(age_color("0"), "details-rating-0");
+        assert_eq!(age_color("18+"), "red");
+        assert_eq!(age_color("15"), "orange");
+        assert_eq!(age_color("12"), "yellow");
+        assert_eq!(age_color("5"), "blue");
+        assert_eq!(age_color("0"), "green");
     }
 
     #[test]
@@ -3405,7 +3195,7 @@ mod tests {
             Some("fallback")
         );
 
-        // `box_details`: spacing 18, valign start, `.details-page` class.
+        // `box_details`: gap, valign start, `.details-page` class.
         let body = widgets
             .scroller
             .child()
@@ -3414,7 +3204,7 @@ mod tests {
             .and_downcast::<gtk::Box>()
             .expect("body");
         assert!(body.has_css_class("details-page"));
-        assert_eq!(body.spacing(), 18);
+        assert_eq!(body.spacing(), space::L);
         assert_eq!(body.valign(), gtk::Align::Start);
 
         // Every section is clamped except the carousel.
@@ -3422,8 +3212,7 @@ mod tests {
         let mut child = body.first_child();
         while let Some(w) = child {
             if let Some(c) = w.downcast_ref::<adw::Clamp>() {
-                assert_eq!(c.maximum_size(), CLAMP_MAX);
-                assert_eq!(c.tightening_threshold(), CLAMP_TIGHTEN);
+                assert_eq!(c.maximum_size(), width::PAGE);
                 assert_eq!(c.margin_start(), 12);
                 assert_eq!(c.margin_end(), 12);
                 clamps += 1;

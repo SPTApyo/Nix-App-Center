@@ -4,6 +4,7 @@ mod app;
 mod components;
 mod i18n;
 mod search_provider;
+mod ui;
 mod util;
 mod views;
 

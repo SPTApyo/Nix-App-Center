@@ -11,6 +11,7 @@ use std::rc::Rc;
 
 use crate::components::sidebar::{self, Section};
 use crate::i18n::t;
+use crate::ui::{self, space, Kind, Size, Tone};
 use crate::util::esc;
 
 type Values = Rc<RefCell<BTreeMap<String, SettingValue>>>;
@@ -76,24 +77,16 @@ impl Page {
 }
 
 pub fn present(parent: &impl IsA<gtk::Widget>) {
-    let dialog = adw::Dialog::builder()
-        .title(t("System Settings"))
-        .content_width(1040)
-        .content_height(760)
-        .build();
-    let bar_title = gtk::Label::new(None);
-    bar_title.add_css_class("heading");
-    bar_title.set_xalign(0.0);
-    let bar_detail = crate::util::dim_label("");
+    let bar_title = ui::heading("");
+    let bar_detail = ui::dim_label("");
     bar_detail.set_wrap(false);
     bar_detail.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    let texts = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    let texts = gtk::Box::new(gtk::Orientation::Vertical, space::XXS);
     texts.append(&bar_title);
     texts.append(&bar_detail);
-    texts.set_margin_start(6);
-    let discard = gtk::Button::with_mnemonic(&t("_Discard"));
-    let apply = gtk::Button::with_mnemonic(&t("_Apply and Rebuild"));
-    apply.add_css_class("suggested-action");
+    texts.set_margin_start(space::XS);
+    let discard = ui::row_button(&t("_Discard"), Kind::Plain);
+    let apply = ui::row_button(&t("_Apply and Rebuild"), Kind::Suggested);
     apply.set_tooltip_text(Some(&t(
         "Write the changed settings to nix-app-center-settings.nix and rebuild",
     )));
@@ -127,7 +120,13 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     toolbar.add_top_bar(&adw::HeaderBar::new());
     toolbar.set_content(Some(&page.overlay));
     toolbar.add_bottom_bar(&bar);
-    dialog.set_child(Some(&toolbar));
+    let (width, height) = Size::Window.pixels();
+    let dialog = adw::Dialog::builder()
+        .title(t("System Settings"))
+        .content_width(width)
+        .content_height(height)
+        .child(&toolbar)
+        .build();
     load(&page);
     dialog.present(Some(parent));
 }
@@ -135,10 +134,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
 /// Reads the settings from Nix and shows them.
 fn load(page: &Page) {
     page.bar.set_revealed(false);
-    let spinner = adw::StatusPage::builder()
-        .title(t("Reading Your Configuration…"))
-        .paintable(&adw::SpinnerPaintable::new(Some(&page.overlay)))
-        .build();
+    let spinner = ui::loading_page(&page.overlay, &t("Reading Your Configuration…"));
     page.overlay.set_child(Some(&spinner));
     let page = page.clone();
     gtk::glib::spawn_future_local(async move {
@@ -153,37 +149,22 @@ fn load(page: &Page) {
 }
 
 fn show_error(page: &Page, error: &str) {
-    let text = gtk::Label::new(Some(error));
-    text.set_wrap(true);
-    text.set_selectable(true);
-    // Else it takes the focus, all of it selected.
-    text.set_focusable(false);
-    text.set_xalign(0.0);
-    text.add_css_class("monospace");
-    let frame = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    frame.add_css_class("card");
-    frame.add_css_class("error-text");
-    frame.append(&text);
-    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
     buttons.set_halign(gtk::Align::Center);
-    let retry = gtk::Button::with_mnemonic(&t("_Try Again"));
-    retry.add_css_class("pill");
+    let retry = ui::action(&t("_Try Again"), Kind::Plain);
     retry.connect_clicked({
         let page = page.clone();
         move |_| load(&page)
     });
     buttons.append(&retry);
-    let prefs = gtk::Button::with_mnemonic(&t("Open _Preferences"));
-    prefs.add_css_class("pill");
+    let prefs = ui::action(&t("Open _Preferences"), Kind::Plain);
     prefs.set_tooltip_text(Some(&t(
         "Point Nix App Center to the folder of your configuration",
     )));
     prefs.set_action_name(Some("win.preferences"));
     buttons.append(&prefs);
     if let Some(steps) = nix_app_center_core::update_inputs_steps() {
-        let update = gtk::Button::with_mnemonic(&t("_Update Inputs"));
-        update.add_css_class("pill");
-        update.add_css_class("suggested-action");
+        let update = ui::action(&t("_Update Inputs"), Kind::Suggested);
         update.set_tooltip_text(Some(&t(
             "An option may exist in your repository but not in the locked version",
         )));
@@ -201,15 +182,15 @@ fn show_error(page: &Page, error: &str) {
         });
         buttons.append(&update);
     }
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 18);
-    body.append(&frame);
+    let body = gtk::Box::new(gtk::Orientation::Vertical, space::M);
+    body.append(&ui::code_block(error));
     body.append(&buttons);
-    let status = adw::StatusPage::builder()
-        .icon_name("dialog-error-symbolic")
-        .title(t("Could Not Read the Settings"))
-        .description(t("Nix could not evaluate your configuration. The message below says where. Fix that file, or point Nix App Center to the right folder in Preferences."))
-        .child(&body)
-        .build();
+    let status = ui::empty_page(
+        "dialog-error-symbolic",
+        &t("Could Not Read the Settings"),
+        &t("Nix could not evaluate your configuration. The message below says where. Fix that file, or point Nix App Center to the right folder in Preferences."),
+    );
+    status.set_child(Some(&body));
     page.overlay.set_child(Some(&status));
 }
 
@@ -363,13 +344,13 @@ fn show(page: &Page, settings: &[Setting]) {
     *page.values.borrow_mut() = own;
     page.dots.borrow_mut().clear();
     if settings.is_empty() {
-        let empty = adw::StatusPage::builder()
-            .icon_name("preferences-system-symbolic")
-            .title(t("No System Settings"))
-            .description(t(
+        let empty = ui::empty_page(
+            "preferences-system-symbolic",
+            &t("No System Settings"),
+            &t(
                 "Your configuration declares no options of its own. Declare one in your files (options.<name> = lib.mkOption …) and it shows here.",
-            ))
-            .build();
+            ),
+        );
         page.overlay.set_child(Some(&empty));
         page.refresh();
         return;
@@ -512,23 +493,18 @@ fn locked_row(setting: &Setting) -> gtk::Widget {
 
 /// The files setting a value too; a lock when they force it.
 fn file_chip(files: &[String], locked: bool) -> gtk::Box {
-    let chip = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    chip.add_css_class("lock-chip");
-    chip.set_valign(gtk::Align::Center);
     let icon = if locked {
         "changes-prevent-symbolic"
     } else {
         "document-edit-symbolic"
     };
-    chip.append(&gtk::Image::from_icon_name(icon));
-    chip.append(&gtk::Label::new(Some(&files.join(", "))));
-    chip
+    ui::icon_badge(icon, &files.join(", "), Tone::Neutral)
 }
 
 fn value_label(setting: &Setting) -> gtk::Label {
     let value = setting.value.clone().unwrap_or(SettingValue::Null);
-    let label = gtk::Label::new(Some(&shown(&value)));
-    label.add_css_class("heading");
+    let label = ui::heading(&shown(&value));
+    label.set_wrap(false);
     label.set_selectable(true);
     label.set_max_width_chars(28);
     let text = shown(&value);
@@ -544,10 +520,7 @@ fn value_label(setting: &Setting) -> gtk::Label {
 
 /// The reset button and the setter shared by every editor.
 fn setter(page: &Page, setting: &Setting, row: RowSlot) -> (gtk::Button, Setter) {
-    let reset = gtk::Button::from_icon_name("edit-undo-symbolic");
-    reset.add_css_class("flat");
-    reset.set_valign(gtk::Align::Center);
-    reset.set_tooltip_text(Some(&t("Reset to Default")));
+    let reset = ui::icon_button("edit-undo-symbolic", &t("Reset to Default"));
     reset.set_visible(setting.own.is_some());
     let set: Setter = {
         let (page, reset, setting) = (page.clone(), reset.clone(), setting.clone());
@@ -617,14 +590,8 @@ fn choice_group(page: &Page, setting: &Setting) -> adw::PreferencesGroup {
         .build();
     let (reset, set) = setter(page, setting, Rc::default());
     group.set_header_suffix(Some(&reset));
-    let flow = gtk::FlowBox::builder()
-        .selection_mode(gtk::SelectionMode::None)
-        .homogeneous(true)
-        .min_children_per_line(2)
-        .max_children_per_line(CHOICE_BUTTONS as u32)
-        .column_spacing(12)
-        .row_spacing(12)
-        .build();
+    let flow = ui::tile_grid(CHOICE_BUTTONS as u32);
+    flow.set_min_children_per_line(2);
     let current = setting.value.clone().unwrap_or(SettingValue::Null);
     let mut buttons: Vec<(SettingValue, gtk::ToggleButton)> = Vec::new();
     for (label, choice) in choices(setting) {
@@ -702,7 +669,9 @@ fn editor(setting: &Setting, value: &SettingValue, set: &Setter) -> Editor {
         SettingKind::Enum => {
             let all = choices(setting);
             let labels: Vec<&str> = all.iter().map(|(l, _)| l.as_str()).collect();
+            // Off by default on this row only.
             let row = adw::ComboRow::builder()
+                .use_markup(true)
                 .title(title)
                 .subtitle(sub)
                 .model(&gtk::StringList::new(&labels))
@@ -796,8 +765,7 @@ fn text_editor(
 fn list_editor(title: String, sub: String, value: &SettingValue, set: &Setter) -> Editor {
     let row = adw::ActionRow::builder().title(title).subtitle(sub).build();
     let items: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(strings(value)));
-    let summary = crate::util::dim_label("");
-    summary.set_wrap(true);
+    let summary = ui::dim_label("");
     summary.set_max_width_chars(30);
     let edit = gtk::MenuButton::builder()
         .icon_name("document-edit-symbolic")
@@ -805,14 +773,12 @@ fn list_editor(title: String, sub: String, value: &SettingValue, set: &Setter) -
         .tooltip_text(t("Edit List"))
         .build();
     edit.add_css_class("flat");
-    let list = gtk::ListBox::new();
-    list.add_css_class("boxed-list");
-    list.set_selection_mode(gtk::SelectionMode::None);
+    let list = ui::boxed_list();
     let add = adw::EntryRow::builder()
         .title(t("Add"))
         .show_apply_button(true)
         .build();
-    let box_ = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    let box_ = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
     box_.set_size_request(320, -1);
     box_.append(&list);
     let popover = gtk::Popover::builder().child(&box_).build();
@@ -837,10 +803,7 @@ fn list_editor(title: String, sub: String, value: &SettingValue, set: &Setter) -
                     .use_markup(false)
                     .title(item.as_str())
                     .build();
-                let remove = gtk::Button::from_icon_name("list-remove-symbolic");
-                remove.add_css_class("flat");
-                remove.set_valign(gtk::Align::Center);
-                remove.set_tooltip_text(Some(&t("Remove")));
+                let remove = ui::icon_button("list-remove-symbolic", &t("Remove"));
                 let (items, redraw) = (items.clone(), redraw.clone());
                 remove.connect_clicked(move |_| {
                     items.borrow_mut().remove(i);

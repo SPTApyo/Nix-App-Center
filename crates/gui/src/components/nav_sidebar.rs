@@ -4,6 +4,7 @@
 use adw::prelude::*;
 
 use crate::i18n::t;
+use crate::ui::{self, space, Tone};
 
 /// The sidebar, and the label counting pending updates.
 pub struct Sidebar {
@@ -16,17 +17,15 @@ pub struct Sidebar {
 pub fn build(stack: &adw::ViewStack, pages: &[(&str, String, &str)]) -> Sidebar {
     let list = gtk::ListBox::new();
     list.add_css_class("navigation-sidebar");
-    let updates_count = gtk::Label::new(None);
-    updates_count.add_css_class("nav-count");
+    let updates_count = ui::badge("", Tone::Accent);
     updates_count.add_css_class("numeric");
-    updates_count.set_valign(gtk::Align::Center);
     updates_count.set_visible(false);
     for (name, title, icon) in pages {
-        let row_box = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        row_box.set_margin_top(6);
-        row_box.set_margin_bottom(6);
-        row_box.set_margin_start(6);
-        row_box.set_margin_end(6);
+        let row_box = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
+        row_box.set_margin_top(space::XS);
+        row_box.set_margin_bottom(space::XS);
+        row_box.set_margin_start(space::XS);
+        row_box.set_margin_end(space::XS);
         row_box.append(&gtk::Image::from_icon_name(icon));
         let label = gtk::Label::new(Some(title));
         label.set_xalign(0.0);
@@ -75,11 +74,11 @@ pub fn build(stack: &adw::ViewStack, pages: &[(&str, String, &str)]) -> Sidebar 
     let settings = gtk::ListBox::new();
     settings.add_css_class("navigation-sidebar");
     settings.set_selection_mode(gtk::SelectionMode::None);
-    let settings_box = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    settings_box.set_margin_top(6);
-    settings_box.set_margin_bottom(6);
-    settings_box.set_margin_start(6);
-    settings_box.set_margin_end(6);
+    let settings_box = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
+    settings_box.set_margin_top(space::XS);
+    settings_box.set_margin_bottom(space::XS);
+    settings_box.set_margin_start(space::XS);
+    settings_box.set_margin_end(space::XS);
     settings_box.append(&gtk::Image::from_icon_name("emblem-system-symbolic"));
     let settings_label = gtk::Label::new(Some(&t("System Settings")));
     settings_label.set_xalign(0.0);
@@ -88,7 +87,7 @@ pub fn build(stack: &adw::ViewStack, pages: &[(&str, String, &str)]) -> Sidebar 
     settings.connect_row_activated(|list, _| {
         let _ = list.activate_action("win.system-settings", None);
     });
-    settings.set_margin_bottom(6);
+    settings.set_margin_bottom(space::XS);
 
     let widget = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let scroller = gtk::ScrolledWindow::builder()
