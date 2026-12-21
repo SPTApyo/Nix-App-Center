@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 20:41+0100\n"
+"POT-Creation-Date: 2026-12-21 20:49+0100\n"
 "PO-Revision-Date: 2026-10-05 12:00+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: French\n"
@@ -498,7 +498,7 @@ msgid "translator-credits"
 msgstr "SPTApyo"
 
 #: crates/gui/src/components/app_list.rs:121
-#: crates/gui/src/views/installed.rs:394 crates/gui/src/views/installed.rs:413
+#: crates/gui/src/views/installed.rs:395 crates/gui/src/views/installed.rs:414
 msgid "Applications"
 msgstr "Applications"
 
@@ -572,9 +572,9 @@ msgid "Free Software"
 msgstr "Logiciels libres"
 
 #: crates/gui/src/components/app_list.rs:523
-#: crates/gui/src/components/details/extensions.rs:180
+#: crates/gui/src/components/details/extensions.rs:189
 msgid "Proprietary"
-msgstr "Propriétaires"
+msgstr "Propriétaire"
 
 #: crates/gui/src/components/app_list.rs:555
 msgid "Source"
@@ -645,7 +645,7 @@ msgstr "Démarrage…"
 
 #: crates/gui/src/components/apply_dialog.rs:354
 #: crates/gui/src/components/apply_dialog.rs:366
-#: crates/gui/src/views/installed.rs:487 crates/gui/src/views/installed.rs:533
+#: crates/gui/src/views/installed.rs:488 crates/gui/src/views/installed.rs:534
 msgid "Show _Details"
 msgstr "Afficher les _détails"
 
@@ -721,7 +721,7 @@ msgstr "Échec"
 
 #: crates/gui/src/components/apply_dialog.rs:647
 #: crates/gui/src/components/apply_dialog.rs:762
-#: crates/gui/src/views/detail.rs:1846 crates/gui/src/views/installed.rs:313
+#: crates/gui/src/views/detail.rs:1846 crates/gui/src/views/installed.rs:314
 msgid "Applying Configuration"
 msgstr "Application de la configuration"
 
@@ -1014,7 +1014,7 @@ msgstr ""
 "l'application n'apparaissent plus."
 
 #: crates/gui/src/components/details/extensions.rs:59
-#: crates/gui/src/views/installed.rs:578
+#: crates/gui/src/views/installed.rs:579
 #: crates/gui/src/views/system_settings.rs:828
 msgid "Remove"
 msgstr "Retirer"
@@ -2068,7 +2068,7 @@ msgstr "L'identité du développeur est vérifiée"
 msgid "Verified"
 msgstr "Vérifié"
 
-#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:771
+#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:772
 msgid "_Open"
 msgstr "_Ouvrir"
 
@@ -2101,7 +2101,7 @@ msgid "Start the app without installing it. Nothing is added to your system."
 msgstr ""
 "Démarre l'application sans l'installer. Rien n'est ajouté à votre système."
 
-#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:751
+#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:752
 msgid "More Actions"
 msgstr "Plus d'actions"
 
@@ -2381,12 +2381,12 @@ msgstr "Dans votre configuration système"
 msgid "In Your User Configuration"
 msgstr "Dans votre configuration utilisateur"
 
-#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:502
-#: crates/gui/src/views/installed.rs:538
+#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:503
+#: crates/gui/src/views/installed.rs:539
 msgid "_Remove from Configuration"
 msgstr "_Retirer de la configuration"
 
-#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:508
+#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:509
 msgid "_Uninstall"
 msgstr "_Désinstaller"
 
@@ -2741,39 +2741,39 @@ msgstr "Votre configuration a changé. Appliquez-la pour désinstaller."
 msgid "Filter installed apps"
 msgstr "Filtrer les apps installées"
 
-#: crates/gui/src/views/installed.rs:262
+#: crates/gui/src/views/installed.rs:263
 #, rust-format
 msgid "Removing {}"
 msgstr "Suppression de {}"
 
-#: crates/gui/src/views/installed.rs:274
+#: crates/gui/src/views/installed.rs:275
 #, rust-format
 msgid "{} uninstalled."
 msgstr "{} désinstallée."
 
-#: crates/gui/src/views/installed.rs:335
+#: crates/gui/src/views/installed.rs:336
 msgid "Done."
 msgstr "Terminé."
 
-#: crates/gui/src/views/installed.rs:342
+#: crates/gui/src/views/installed.rs:343
 msgid "Cleaning Up the Store"
 msgstr "Nettoyage du store"
 
-#: crates/gui/src/views/installed.rs:395
+#: crates/gui/src/views/installed.rs:396
 msgid "Tools"
 msgstr "Outils"
 
-#: crates/gui/src/views/installed.rs:396
+#: crates/gui/src/views/installed.rs:397
 msgid "Tried"
 msgstr "Essayées"
 
-#: crates/gui/src/views/installed.rs:414
+#: crates/gui/src/views/installed.rs:415
 msgid "Every app on this computer, whoever installed it."
 msgstr ""
 "Toutes les applications de cet ordinateur, quel que soit qui les a "
 "installées."
 
-#: crates/gui/src/views/installed.rs:429
+#: crates/gui/src/views/installed.rs:430
 msgid ""
 "No command-line tools kept yet. Open a package and choose “Add to "
 "Configuration”."
@@ -2781,49 +2781,49 @@ msgstr ""
 "Aucun outil en ligne de commande gardé pour l'instant. Ouvrez un paquet et "
 "choisissez « Ajouter à la configuration »."
 
-#: crates/gui/src/views/installed.rs:435
+#: crates/gui/src/views/installed.rs:436
 msgid "Command-Line Tools"
 msgstr "Outils en ligne de commande"
 
-#: crates/gui/src/views/installed.rs:437
+#: crates/gui/src/views/installed.rs:438
 msgid "Packages without an app window. Open one to see its page or remove it."
 msgstr ""
 "Paquets sans fenêtre d'application. Ouvrez-en un pour voir sa fiche ou le "
 "retirer."
 
-#: crates/gui/src/views/installed.rs:473 crates/gui/src/views/installed.rs:526
+#: crates/gui/src/views/installed.rs:474 crates/gui/src/views/installed.rs:527
 msgid "Nix App Center"
 msgstr "Nix App Center"
 
-#: crates/gui/src/views/installed.rs:493
+#: crates/gui/src/views/installed.rs:494
 msgid "_Why Is It Here?"
 msgstr "_Pourquoi est-il là ?"
 
-#: crates/gui/src/views/installed.rs:527 crates/gui/src/views/installed.rs:644
+#: crates/gui/src/views/installed.rs:528 crates/gui/src/views/installed.rs:645
 msgid "Not Applied Yet"
 msgstr "Pas encore appliquée"
 
-#: crates/gui/src/views/installed.rs:584
+#: crates/gui/src/views/installed.rs:585
 msgid "Remove deletes what this try downloaded, keeping what other apps need."
 msgstr ""
 "Retirer supprime ce que cet essai a téléchargé, en gardant ce dont les "
 "autres applications ont besoin."
 
-#: crates/gui/src/views/installed.rs:591
+#: crates/gui/src/views/installed.rs:592
 msgid "_Free Up Space"
 msgstr "_Libérer de l'espace"
 
-#: crates/gui/src/views/installed.rs:597
+#: crates/gui/src/views/installed.rs:598
 msgid ""
 "Runs nix-collect-garbage: removes everything nothing uses from the store"
 msgstr ""
 "Lance nix-collect-garbage : supprime du store tout ce que rien n'utilise"
 
-#: crates/gui/src/views/installed.rs:602
+#: crates/gui/src/views/installed.rs:603
 msgid "Recently Tried"
 msgstr "Essayées récemment"
 
-#: crates/gui/src/views/installed.rs:604
+#: crates/gui/src/views/installed.rs:605
 msgid ""
 "Removing a tried app deletes it from the store and keeps what other apps "
 "need."
@@ -2831,31 +2831,31 @@ msgstr ""
 "Retirer une application essayée la supprime du store en gardant ce dont les "
 "autres ont besoin."
 
-#: crates/gui/src/views/installed.rs:610
+#: crates/gui/src/views/installed.rs:611
 msgid "Nothing tried yet. Run a package from search and it will show up here."
 msgstr ""
 "Aucun essai pour l'instant. Lancez un paquet depuis la recherche et il "
 "apparaîtra ici."
 
-#: crates/gui/src/views/installed.rs:639
+#: crates/gui/src/views/installed.rs:640
 msgid "Show Details"
 msgstr "Afficher les détails"
 
-#: crates/gui/src/views/installed.rs:761
+#: crates/gui/src/views/installed.rs:762
 #, rust-format
 msgid "{} removed. Nothing to free: your system still uses it."
 msgstr "{} retirée. Rien à libérer : votre système l'utilise encore."
 
-#: crates/gui/src/views/installed.rs:763
+#: crates/gui/src/views/installed.rs:764
 #, rust-format
 msgid "{name} removed, {size} freed."
 msgstr "{name} retirée, {size} libérés."
 
-#: crates/gui/src/views/installed.rs:840
+#: crates/gui/src/views/installed.rs:841
 msgid "No app matches."
 msgstr "Aucune application ne correspond."
 
-#: crates/gui/src/views/installed.rs:842
+#: crates/gui/src/views/installed.rs:843
 msgid "_Search Packages"
 msgstr "_Rechercher des paquets"
 

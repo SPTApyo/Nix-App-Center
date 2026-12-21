@@ -239,7 +239,7 @@ impl SimpleComponent for HomeModel {
         let s2 = sender.input_sender().clone();
         std::thread::spawn(move || {
             let _ = s2.send(HomeMsg::RecentLoaded(
-                nix_app_center_core::recently_updated_packages(20),
+                nix_app_center_core::recently_updated_packages(60),
             ));
         });
 

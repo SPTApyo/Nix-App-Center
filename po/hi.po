@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 20:41+0100\n"
+"POT-Creation-Date: 2026-12-21 20:49+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Hindi\n"
@@ -492,7 +492,7 @@ msgid "translator-credits"
 msgstr "SPTApyo"
 
 #: crates/gui/src/components/app_list.rs:121
-#: crates/gui/src/views/installed.rs:394 crates/gui/src/views/installed.rs:413
+#: crates/gui/src/views/installed.rs:395 crates/gui/src/views/installed.rs:414
 msgid "Applications"
 msgstr "ऐप्लिकेशन"
 
@@ -566,7 +566,7 @@ msgid "Free Software"
 msgstr "मुक्त सॉफ़्टवेयर"
 
 #: crates/gui/src/components/app_list.rs:523
-#: crates/gui/src/components/details/extensions.rs:180
+#: crates/gui/src/components/details/extensions.rs:189
 msgid "Proprietary"
 msgstr "मालिकाना"
 
@@ -641,7 +641,7 @@ msgstr "शुरू हो रहा है…"
 
 #: crates/gui/src/components/apply_dialog.rs:354
 #: crates/gui/src/components/apply_dialog.rs:366
-#: crates/gui/src/views/installed.rs:487 crates/gui/src/views/installed.rs:533
+#: crates/gui/src/views/installed.rs:488 crates/gui/src/views/installed.rs:534
 msgid "Show _Details"
 msgstr "विवरण दिखाएँ (_D)"
 
@@ -710,7 +710,7 @@ msgstr "विफल"
 
 #: crates/gui/src/components/apply_dialog.rs:647
 #: crates/gui/src/components/apply_dialog.rs:762
-#: crates/gui/src/views/detail.rs:1846 crates/gui/src/views/installed.rs:313
+#: crates/gui/src/views/detail.rs:1846 crates/gui/src/views/installed.rs:314
 msgid "Applying Configuration"
 msgstr "कॉन्फ़िगरेशन लागू किया जा रहा है"
 
@@ -998,7 +998,7 @@ msgid ""
 msgstr ""
 
 #: crates/gui/src/components/details/extensions.rs:59
-#: crates/gui/src/views/installed.rs:578
+#: crates/gui/src/views/installed.rs:579
 #: crates/gui/src/views/system_settings.rs:828
 msgid "Remove"
 msgstr "हटाएँ"
@@ -2026,7 +2026,7 @@ msgstr "डेवलपर की पहचान सत्यापित ह�
 msgid "Verified"
 msgstr "सत्यापित"
 
-#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:771
+#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:772
 msgid "_Open"
 msgstr "खोलें (_O)"
 
@@ -2057,7 +2057,7 @@ msgstr ""
 msgid "Start the app without installing it. Nothing is added to your system."
 msgstr "ऐप को इंस्टॉल किए बिना शुरू करें। आपके सिस्टम में कुछ नहीं जोड़ा जाता।"
 
-#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:751
+#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:752
 msgid "More Actions"
 msgstr "और कार्य"
 
@@ -2325,12 +2325,12 @@ msgstr "आपके सिस्टम कॉन्फ़िगरेशन म
 msgid "In Your User Configuration"
 msgstr "आपके उपयोगकर्ता कॉन्फ़िगरेशन में"
 
-#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:502
-#: crates/gui/src/views/installed.rs:538
+#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:503
+#: crates/gui/src/views/installed.rs:539
 msgid "_Remove from Configuration"
 msgstr "कॉन्फ़िगरेशन से हटाएँ (_R)"
 
-#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:508
+#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:509
 msgid "_Uninstall"
 msgstr "अनइंस्टॉल करें (_U)"
 
@@ -2682,118 +2682,118 @@ msgstr "आपका कॉन्फ़िगरेशन बदल गया �
 msgid "Filter installed apps"
 msgstr "इंस्टॉल किया गया ऐप खोलें"
 
-#: crates/gui/src/views/installed.rs:262
+#: crates/gui/src/views/installed.rs:263
 #, fuzzy, rust-format
 msgid "Removing {}"
 msgstr "हटाया गया: {}"
 
-#: crates/gui/src/views/installed.rs:274
+#: crates/gui/src/views/installed.rs:275
 #, rust-format
 msgid "{} uninstalled."
 msgstr "{} अनइंस्टॉल किया गया।"
 
-#: crates/gui/src/views/installed.rs:335
+#: crates/gui/src/views/installed.rs:336
 msgid "Done."
 msgstr "हो गया।"
 
-#: crates/gui/src/views/installed.rs:342
+#: crates/gui/src/views/installed.rs:343
 #, fuzzy
 msgid "Cleaning Up the Store"
 msgstr "store साफ़ किया जा रहा है…"
 
-#: crates/gui/src/views/installed.rs:395
+#: crates/gui/src/views/installed.rs:396
 msgid "Tools"
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:396
+#: crates/gui/src/views/installed.rs:397
 #, fuzzy
 msgid "Tried"
 msgstr "आज़माया गया"
 
-#: crates/gui/src/views/installed.rs:414
+#: crates/gui/src/views/installed.rs:415
 msgid "Every app on this computer, whoever installed it."
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:429
+#: crates/gui/src/views/installed.rs:430
 #, fuzzy
 msgid ""
 "No command-line tools kept yet. Open a package and choose “Add to "
 "Configuration”."
 msgstr "अभी तक कोई पैकेज नहीं रखा गया। कोई ऐप खोलें और “कॉन्फ़िगरेशन में जोड़ें” चुनें।"
 
-#: crates/gui/src/views/installed.rs:435
+#: crates/gui/src/views/installed.rs:436
 #, fuzzy
 msgid "Command-Line Tools"
 msgstr "कमांड"
 
-#: crates/gui/src/views/installed.rs:437
+#: crates/gui/src/views/installed.rs:438
 msgid "Packages without an app window. Open one to see its page or remove it."
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:473 crates/gui/src/views/installed.rs:526
+#: crates/gui/src/views/installed.rs:474 crates/gui/src/views/installed.rs:527
 #, fuzzy
 msgid "Nix App Center"
 msgstr "Nix App Center ऐप्स"
 
-#: crates/gui/src/views/installed.rs:493
+#: crates/gui/src/views/installed.rs:494
 #, fuzzy
 msgid "_Why Is It Here?"
 msgstr "{} यहाँ क्यों है?"
 
-#: crates/gui/src/views/installed.rs:527 crates/gui/src/views/installed.rs:644
+#: crates/gui/src/views/installed.rs:528 crates/gui/src/views/installed.rs:645
 msgid "Not Applied Yet"
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:584
+#: crates/gui/src/views/installed.rs:585
 msgid "Remove deletes what this try downloaded, keeping what other apps need."
 msgstr ""
 "हटाएँ इस आज़माइश में डाउनलोड हुई चीज़ें मिटाता है, और अन्य ऐप्स की ज़रूरत की चीज़ें रखता है।"
 
-#: crates/gui/src/views/installed.rs:591
+#: crates/gui/src/views/installed.rs:592
 msgid "_Free Up Space"
 msgstr "जगह खाली करें (_F)"
 
-#: crates/gui/src/views/installed.rs:597
+#: crates/gui/src/views/installed.rs:598
 msgid ""
 "Runs nix-collect-garbage: removes everything nothing uses from the store"
 msgstr ""
 "nix-collect-garbage चलाता है: store से वह सब हटाता है जिसका कोई उपयोग नहीं करता"
 
-#: crates/gui/src/views/installed.rs:602
+#: crates/gui/src/views/installed.rs:603
 msgid "Recently Tried"
 msgstr "हाल में आज़माए गए"
 
-#: crates/gui/src/views/installed.rs:604
+#: crates/gui/src/views/installed.rs:605
 msgid ""
 "Removing a tried app deletes it from the store and keeps what other apps "
 "need."
 msgstr ""
 "आज़माए गए ऐप को हटाने से वह store से मिट जाता है और अन्य ऐप्स की ज़रूरत की चीज़ें रहती हैं।"
 
-#: crates/gui/src/views/installed.rs:610
+#: crates/gui/src/views/installed.rs:611
 msgid "Nothing tried yet. Run a package from search and it will show up here."
 msgstr "अभी तक कुछ नहीं आज़माया। खोज से कोई पैकेज चलाएँ और वह यहाँ दिखेगा।"
 
-#: crates/gui/src/views/installed.rs:639
+#: crates/gui/src/views/installed.rs:640
 #, fuzzy
 msgid "Show Details"
 msgstr "विवरण दिखाएँ (_D)"
 
-#: crates/gui/src/views/installed.rs:761
+#: crates/gui/src/views/installed.rs:762
 #, rust-format
 msgid "{} removed. Nothing to free: your system still uses it."
 msgstr "{} हटाया गया। खाली करने को कुछ नहीं: आपका सिस्टम अभी भी इसका उपयोग करता है।"
 
-#: crates/gui/src/views/installed.rs:763
+#: crates/gui/src/views/installed.rs:764
 #, rust-format
 msgid "{name} removed, {size} freed."
 msgstr "{name} हटाया गया, {size} खाली हुआ।"
 
-#: crates/gui/src/views/installed.rs:840
+#: crates/gui/src/views/installed.rs:841
 msgid "No app matches."
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:842
+#: crates/gui/src/views/installed.rs:843
 msgid "_Search Packages"
 msgstr "पैकेज _खोजें"
 

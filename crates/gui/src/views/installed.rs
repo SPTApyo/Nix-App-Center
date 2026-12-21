@@ -157,6 +157,7 @@ impl SimpleComponent for InstalledModel {
             .placeholder_text(t("Filter installed apps"))
             .hexpand(true)
             .build();
+        search.connect_stop_search(|e| e.set_text(""));
         search.connect_search_changed({
             let s = sender.input_sender().clone();
             move |e| {

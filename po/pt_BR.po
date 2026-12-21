@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 20:41+0100\n"
+"POT-Creation-Date: 2026-12-21 20:49+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -502,7 +502,7 @@ msgid "translator-credits"
 msgstr "SPTApyo"
 
 #: crates/gui/src/components/app_list.rs:121
-#: crates/gui/src/views/installed.rs:394 crates/gui/src/views/installed.rs:413
+#: crates/gui/src/views/installed.rs:395 crates/gui/src/views/installed.rs:414
 msgid "Applications"
 msgstr "Aplicativos"
 
@@ -576,7 +576,7 @@ msgid "Free Software"
 msgstr "Software livre"
 
 #: crates/gui/src/components/app_list.rs:523
-#: crates/gui/src/components/details/extensions.rs:180
+#: crates/gui/src/components/details/extensions.rs:189
 msgid "Proprietary"
 msgstr "Proprietário"
 
@@ -651,7 +651,7 @@ msgstr "Iniciando…"
 
 #: crates/gui/src/components/apply_dialog.rs:354
 #: crates/gui/src/components/apply_dialog.rs:366
-#: crates/gui/src/views/installed.rs:487 crates/gui/src/views/installed.rs:533
+#: crates/gui/src/views/installed.rs:488 crates/gui/src/views/installed.rs:534
 msgid "Show _Details"
 msgstr "Mostrar _detalhes"
 
@@ -721,7 +721,7 @@ msgstr "Falhou"
 
 #: crates/gui/src/components/apply_dialog.rs:647
 #: crates/gui/src/components/apply_dialog.rs:762
-#: crates/gui/src/views/detail.rs:1846 crates/gui/src/views/installed.rs:313
+#: crates/gui/src/views/detail.rs:1846 crates/gui/src/views/installed.rs:314
 msgid "Applying Configuration"
 msgstr "Aplicando a configuração"
 
@@ -1013,7 +1013,7 @@ msgid ""
 msgstr ""
 
 #: crates/gui/src/components/details/extensions.rs:59
-#: crates/gui/src/views/installed.rs:578
+#: crates/gui/src/views/installed.rs:579
 #: crates/gui/src/views/system_settings.rs:828
 msgid "Remove"
 msgstr "Remover"
@@ -2064,7 +2064,7 @@ msgstr "A identidade do desenvolvedor foi verificada"
 msgid "Verified"
 msgstr "Verificado"
 
-#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:771
+#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:772
 msgid "_Open"
 msgstr "_Abrir"
 
@@ -2096,7 +2096,7 @@ msgstr ""
 msgid "Start the app without installing it. Nothing is added to your system."
 msgstr "Iniciar o aplicativo sem instalá-lo. Nada é adicionado ao seu sistema."
 
-#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:751
+#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:752
 msgid "More Actions"
 msgstr "Mais ações"
 
@@ -2373,12 +2373,12 @@ msgstr "Na sua configuração do sistema"
 msgid "In Your User Configuration"
 msgstr "Na sua configuração de usuário"
 
-#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:502
-#: crates/gui/src/views/installed.rs:538
+#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:503
+#: crates/gui/src/views/installed.rs:539
 msgid "_Remove from Configuration"
 msgstr "_Remover da configuração"
 
-#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:508
+#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:509
 msgid "_Uninstall"
 msgstr "_Desinstalar"
 
@@ -2732,39 +2732,39 @@ msgstr "Sua configuração mudou. Aplique-a para desinstalar."
 msgid "Filter installed apps"
 msgstr "Abrir o aplicativo instalado"
 
-#: crates/gui/src/views/installed.rs:262
+#: crates/gui/src/views/installed.rs:263
 #, fuzzy, rust-format
 msgid "Removing {}"
 msgstr "Removido: {}"
 
-#: crates/gui/src/views/installed.rs:274
+#: crates/gui/src/views/installed.rs:275
 #, rust-format
 msgid "{} uninstalled."
 msgstr "{} desinstalado."
 
-#: crates/gui/src/views/installed.rs:335
+#: crates/gui/src/views/installed.rs:336
 msgid "Done."
 msgstr "Concluído."
 
-#: crates/gui/src/views/installed.rs:342
+#: crates/gui/src/views/installed.rs:343
 #, fuzzy
 msgid "Cleaning Up the Store"
 msgstr "Limpando o armazenamento…"
 
-#: crates/gui/src/views/installed.rs:395
+#: crates/gui/src/views/installed.rs:396
 msgid "Tools"
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:396
+#: crates/gui/src/views/installed.rs:397
 #, fuzzy
 msgid "Tried"
 msgstr "experimentado"
 
-#: crates/gui/src/views/installed.rs:414
+#: crates/gui/src/views/installed.rs:415
 msgid "Every app on this computer, whoever installed it."
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:429
+#: crates/gui/src/views/installed.rs:430
 #, fuzzy
 msgid ""
 "No command-line tools kept yet. Open a package and choose “Add to "
@@ -2773,50 +2773,50 @@ msgstr ""
 "Nenhum pacote mantido ainda. Abra um aplicativo e escolha “Adicionar à "
 "configuração”."
 
-#: crates/gui/src/views/installed.rs:435
+#: crates/gui/src/views/installed.rs:436
 #, fuzzy
 msgid "Command-Line Tools"
 msgstr "Comandos"
 
-#: crates/gui/src/views/installed.rs:437
+#: crates/gui/src/views/installed.rs:438
 msgid "Packages without an app window. Open one to see its page or remove it."
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:473 crates/gui/src/views/installed.rs:526
+#: crates/gui/src/views/installed.rs:474 crates/gui/src/views/installed.rs:527
 #, fuzzy
 msgid "Nix App Center"
 msgstr "Aplicativos do Nix App Center"
 
-#: crates/gui/src/views/installed.rs:493
+#: crates/gui/src/views/installed.rs:494
 #, fuzzy
 msgid "_Why Is It Here?"
 msgstr "Por que {} está aqui?"
 
-#: crates/gui/src/views/installed.rs:527 crates/gui/src/views/installed.rs:644
+#: crates/gui/src/views/installed.rs:528 crates/gui/src/views/installed.rs:645
 msgid "Not Applied Yet"
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:584
+#: crates/gui/src/views/installed.rs:585
 msgid "Remove deletes what this try downloaded, keeping what other apps need."
 msgstr ""
 "Remover exclui o que este teste baixou, mantendo o que outros aplicativos "
 "precisam."
 
-#: crates/gui/src/views/installed.rs:591
+#: crates/gui/src/views/installed.rs:592
 msgid "_Free Up Space"
 msgstr "_Liberar espaço"
 
-#: crates/gui/src/views/installed.rs:597
+#: crates/gui/src/views/installed.rs:598
 msgid ""
 "Runs nix-collect-garbage: removes everything nothing uses from the store"
 msgstr ""
 "Executa o nix-collect-garbage: remove do armazenamento tudo o que nada usa"
 
-#: crates/gui/src/views/installed.rs:602
+#: crates/gui/src/views/installed.rs:603
 msgid "Recently Tried"
 msgstr "Experimentados recentemente"
 
-#: crates/gui/src/views/installed.rs:604
+#: crates/gui/src/views/installed.rs:605
 msgid ""
 "Removing a tried app deletes it from the store and keeps what other apps "
 "need."
@@ -2824,32 +2824,32 @@ msgstr ""
 "Remover um aplicativo experimentado o exclui do armazenamento e mantém o que "
 "outros aplicativos precisam."
 
-#: crates/gui/src/views/installed.rs:610
+#: crates/gui/src/views/installed.rs:611
 msgid "Nothing tried yet. Run a package from search and it will show up here."
 msgstr ""
 "Nada experimentado ainda. Execute um pacote pela pesquisa e ele aparecerá "
 "aqui."
 
-#: crates/gui/src/views/installed.rs:639
+#: crates/gui/src/views/installed.rs:640
 #, fuzzy
 msgid "Show Details"
 msgstr "Mostrar _detalhes"
 
-#: crates/gui/src/views/installed.rs:761
+#: crates/gui/src/views/installed.rs:762
 #, rust-format
 msgid "{} removed. Nothing to free: your system still uses it."
 msgstr "{} removido. Nada a liberar: seu sistema ainda o usa."
 
-#: crates/gui/src/views/installed.rs:763
+#: crates/gui/src/views/installed.rs:764
 #, rust-format
 msgid "{name} removed, {size} freed."
 msgstr "{name} removido, {size} liberados."
 
-#: crates/gui/src/views/installed.rs:840
+#: crates/gui/src/views/installed.rs:841
 msgid "No app matches."
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:842
+#: crates/gui/src/views/installed.rs:843
 msgid "_Search Packages"
 msgstr "_Pesquisar pacotes"
 

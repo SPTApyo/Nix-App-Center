@@ -149,6 +149,15 @@ fn pick(
     header.pack_start(&save);
     let dialog = ui::dialog_with(title, Size::Form, &header, &content);
     search.set_key_capture_widget(Some(&dialog));
+    // The entry keeps Escape from the dialog.
+    search.connect_stop_search({
+        let dialog = dialog.downgrade();
+        move |_| {
+            if let Some(dialog) = dialog.upgrade() {
+                dialog.close();
+            }
+        }
+    });
     save.connect_clicked({
         let dialog = dialog.clone();
         move |_| {

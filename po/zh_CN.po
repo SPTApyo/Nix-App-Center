@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 20:41+0100\n"
+"POT-Creation-Date: 2026-12-21 20:49+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -490,7 +490,7 @@ msgid "translator-credits"
 msgstr "SPTApyo"
 
 #: crates/gui/src/components/app_list.rs:121
-#: crates/gui/src/views/installed.rs:394 crates/gui/src/views/installed.rs:413
+#: crates/gui/src/views/installed.rs:395 crates/gui/src/views/installed.rs:414
 msgid "Applications"
 msgstr "应用"
 
@@ -564,7 +564,7 @@ msgid "Free Software"
 msgstr "自由软件"
 
 #: crates/gui/src/components/app_list.rs:523
-#: crates/gui/src/components/details/extensions.rs:180
+#: crates/gui/src/components/details/extensions.rs:189
 msgid "Proprietary"
 msgstr "专有软件"
 
@@ -636,7 +636,7 @@ msgstr "正在启动…"
 
 #: crates/gui/src/components/apply_dialog.rs:354
 #: crates/gui/src/components/apply_dialog.rs:366
-#: crates/gui/src/views/installed.rs:487 crates/gui/src/views/installed.rs:533
+#: crates/gui/src/views/installed.rs:488 crates/gui/src/views/installed.rs:534
 msgid "Show _Details"
 msgstr "显示详情(_D)"
 
@@ -704,7 +704,7 @@ msgstr "失败"
 
 #: crates/gui/src/components/apply_dialog.rs:647
 #: crates/gui/src/components/apply_dialog.rs:762
-#: crates/gui/src/views/detail.rs:1846 crates/gui/src/views/installed.rs:313
+#: crates/gui/src/views/detail.rs:1846 crates/gui/src/views/installed.rs:314
 msgid "Applying Configuration"
 msgstr "正在应用配置"
 
@@ -983,7 +983,7 @@ msgid ""
 msgstr ""
 
 #: crates/gui/src/components/details/extensions.rs:59
-#: crates/gui/src/views/installed.rs:578
+#: crates/gui/src/views/installed.rs:579
 #: crates/gui/src/views/system_settings.rs:828
 msgid "Remove"
 msgstr "移除"
@@ -1984,7 +1984,7 @@ msgstr "开发者身份已验证"
 msgid "Verified"
 msgstr "已验证"
 
-#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:771
+#: crates/gui/src/views/detail.rs:426 crates/gui/src/views/installed.rs:772
 msgid "_Open"
 msgstr "打开(_O)"
 
@@ -2014,7 +2014,7 @@ msgstr "打开一个可以使用此软件包的终端。不会向系统添加任
 msgid "Start the app without installing it. Nothing is added to your system."
 msgstr "无需安装即可启动应用。不会向系统添加任何东西。"
 
-#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:751
+#: crates/gui/src/views/detail.rs:460 crates/gui/src/views/installed.rs:752
 msgid "More Actions"
 msgstr "更多操作"
 
@@ -2279,12 +2279,12 @@ msgstr "在您的系统配置中"
 msgid "In Your User Configuration"
 msgstr "在您的用户配置中"
 
-#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:502
-#: crates/gui/src/views/installed.rs:538
+#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:503
+#: crates/gui/src/views/installed.rs:539
 msgid "_Remove from Configuration"
 msgstr "从配置中移除(_R)"
 
-#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:508
+#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:509
 msgid "_Uninstall"
 msgstr "卸载(_U)"
 
@@ -2635,115 +2635,115 @@ msgstr "您的配置已更改。应用配置即可卸载。"
 msgid "Filter installed apps"
 msgstr "打开已安装的应用"
 
-#: crates/gui/src/views/installed.rs:262
+#: crates/gui/src/views/installed.rs:263
 #, fuzzy, rust-format
 msgid "Removing {}"
 msgstr "已移除：{}"
 
-#: crates/gui/src/views/installed.rs:274
+#: crates/gui/src/views/installed.rs:275
 #, rust-format
 msgid "{} uninstalled."
 msgstr "已卸载 {}。"
 
-#: crates/gui/src/views/installed.rs:335
+#: crates/gui/src/views/installed.rs:336
 msgid "Done."
 msgstr "完成。"
 
-#: crates/gui/src/views/installed.rs:342
+#: crates/gui/src/views/installed.rs:343
 #, fuzzy
 msgid "Cleaning Up the Store"
 msgstr "正在清理 store…"
 
-#: crates/gui/src/views/installed.rs:395
+#: crates/gui/src/views/installed.rs:396
 msgid "Tools"
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:396
+#: crates/gui/src/views/installed.rs:397
 #, fuzzy
 msgid "Tried"
 msgstr "试用过"
 
-#: crates/gui/src/views/installed.rs:414
+#: crates/gui/src/views/installed.rs:415
 msgid "Every app on this computer, whoever installed it."
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:429
+#: crates/gui/src/views/installed.rs:430
 #, fuzzy
 msgid ""
 "No command-line tools kept yet. Open a package and choose “Add to "
 "Configuration”."
 msgstr "还没有保留的软件包。打开一个应用并选择“添加到配置”。"
 
-#: crates/gui/src/views/installed.rs:435
+#: crates/gui/src/views/installed.rs:436
 #, fuzzy
 msgid "Command-Line Tools"
 msgstr "命令"
 
-#: crates/gui/src/views/installed.rs:437
+#: crates/gui/src/views/installed.rs:438
 msgid "Packages without an app window. Open one to see its page or remove it."
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:473 crates/gui/src/views/installed.rs:526
+#: crates/gui/src/views/installed.rs:474 crates/gui/src/views/installed.rs:527
 #, fuzzy
 msgid "Nix App Center"
 msgstr "Nix App Center 应用"
 
-#: crates/gui/src/views/installed.rs:493
+#: crates/gui/src/views/installed.rs:494
 #, fuzzy
 msgid "_Why Is It Here?"
 msgstr "为什么 {} 在这里？"
 
-#: crates/gui/src/views/installed.rs:527 crates/gui/src/views/installed.rs:644
+#: crates/gui/src/views/installed.rs:528 crates/gui/src/views/installed.rs:645
 msgid "Not Applied Yet"
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:584
+#: crates/gui/src/views/installed.rs:585
 msgid "Remove deletes what this try downloaded, keeping what other apps need."
 msgstr "“移除”会删除这次试用下载的内容，并保留其他应用需要的部分。"
 
-#: crates/gui/src/views/installed.rs:591
+#: crates/gui/src/views/installed.rs:592
 msgid "_Free Up Space"
 msgstr "释放空间(_F)"
 
-#: crates/gui/src/views/installed.rs:597
+#: crates/gui/src/views/installed.rs:598
 msgid ""
 "Runs nix-collect-garbage: removes everything nothing uses from the store"
 msgstr "运行 nix-collect-garbage：从 store 中移除所有不再使用的内容"
 
-#: crates/gui/src/views/installed.rs:602
+#: crates/gui/src/views/installed.rs:603
 msgid "Recently Tried"
 msgstr "最近试用"
 
-#: crates/gui/src/views/installed.rs:604
+#: crates/gui/src/views/installed.rs:605
 msgid ""
 "Removing a tried app deletes it from the store and keeps what other apps "
 "need."
 msgstr "移除试用过的应用会将其从 store 中删除，并保留其他应用需要的部分。"
 
-#: crates/gui/src/views/installed.rs:610
+#: crates/gui/src/views/installed.rs:611
 msgid "Nothing tried yet. Run a package from search and it will show up here."
 msgstr "还没有试用过任何应用。从搜索中运行一个软件包，它就会显示在这里。"
 
-#: crates/gui/src/views/installed.rs:639
+#: crates/gui/src/views/installed.rs:640
 #, fuzzy
 msgid "Show Details"
 msgstr "显示详情(_D)"
 
-#: crates/gui/src/views/installed.rs:761
+#: crates/gui/src/views/installed.rs:762
 #, rust-format
 msgid "{} removed. Nothing to free: your system still uses it."
 msgstr "已移除 {}。无可释放空间：您的系统仍在使用它。"
 
-#: crates/gui/src/views/installed.rs:763
+#: crates/gui/src/views/installed.rs:764
 #, rust-format
 msgid "{name} removed, {size} freed."
 msgstr "已移除 {name}，释放了 {size}。"
 
-#: crates/gui/src/views/installed.rs:840
+#: crates/gui/src/views/installed.rs:841
 msgid "No app matches."
 msgstr ""
 
-#: crates/gui/src/views/installed.rs:842
+#: crates/gui/src/views/installed.rs:843
 msgid "_Search Packages"
 msgstr "搜索软件包(_S)"
 
