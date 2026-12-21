@@ -194,47 +194,48 @@ class Environment:
 
 # Window geometry: Broadway draws the window at its default size, clamped to
 # the canvas. The sidebar stays beside details pages and holds the search.
-TOUR_SKIP = "click:228,659"
+TOUR_SKIP = "click:168,681"
 SEARCH = "key:Control+f"
-BACK = "click:288,47"
-FIRST_RESULT = "click:780,130"
-TAB_INSTALLED = "click:101,172"
+BACK = "click:288,48"
+FIRST_RESULT = "click:780,143"
+TAB_INSTALLED = "click:101,174"
 # Installed tab: its page switcher, the first tool, the first tried row's Remove.
-PAGE_TOOLS = "click:493,111"
-PAGE_TRIED = "click:583,111"
-KEPT_TOOL = "click:400,227"
+PAGE_TOOLS = "click:501,114"
+PAGE_TRIED = "click:594,114"
+KEPT_TOOL = "click:500,231"
 TRIED_REMOVE = "click:955,231"
-TAB_UPDATES = "click:100,210"
-TAB_HISTORY = "click:96,248"
-TAB_STORAGE = "click:99,286"
+TAB_UPDATES = "click:100,212"
+TAB_HISTORY = "click:96,250"
+TAB_STORAGE = "click:99,288"
 # Details page of a CLI tool ("Try in a Shell" primary). Add to Configuration
 # leads while the app is not kept; the menu arrow moves a little with the
 # buttons beside it, and this x hits it in every state.
-KEEP = "click:727,144"
-MENU = "click:1006,144"
-MENU_RUN = "click:944,220"
+KEEP = "click:755,147"
+MENU = "click:1001,147"
+MENU_RUN = "click:944,222"
 # Once kept, the menu starts with Remove from Configuration.
-MENU_REMOVE = "click:946,220"
-MENU_COPY = "click:901,296"
-MENU_ADVANCED = "click:917,334"
+MENU_REMOVE = "click:946,222"
+MENU_COPY = "click:901,303"
+MENU_ADVANCED = "click:917,343"
 # Install As… is hidden once the app has its own block: Apply moves up.
-MENU_APPLY = "click:917,377"
-# The version line on the details page, and the scroll down to its list.
-VERSION_LINE_NEWEST = "click:916,592"
+MENU_APPLY = "click:917,390"
+# The version list on the details page: Use on the newest version that is not
+# the channel's, and the scroll down to the whole list.
+VERSION_USE = "click:971,676"
 VERSION_SCROLL = "scroll:400@500,450"
 # The held version banner's Release, once scrolled.
-HOLD_RELEASE = "click:656,445"
+HOLD_RELEASE = "click:657,580"
 # Search results with an option only, and its dialog.
-FIRST_OPTION = "click:780,142"
-OPTION_SET = "click:536,566"
-PRIMARY = "click:885,144"
+FIRST_OPTION = "click:780,143"
+OPTION_SET = "click:537,583"
+PRIMARY = "click:885,147"
 
 
 # Advanced options editor.
-EDITOR_SYSTEM_TAB = "click:598,127"
+EDITOR_SYSTEM_TAB = "click:598,89"
 EDITOR_TEXT = "click:536,400"
-EDITOR_SAVE = "click:814,127"
-ATTACH_ACCEPT = "click:793,127"
+EDITOR_SAVE = "click:862,89"
+ATTACH_ACCEPT = "click:821,89"
 
 
 def scenario(env, s):
@@ -373,10 +374,10 @@ def actions(env, s):
 
     home = env.config / "nix-app-center-home.nix"
     manifest = env.data / "nix-app-center" / "kept.json"
-    # The version line: picking the newest version holds hello there.
+    # The version list: Use holds hello at that version.
     s.do("wait:8000")
     s.shot("action-versions")
-    s.do(VERSION_LINE_NEWEST)
+    s.do(VERSION_USE)
     wait_for(lambda: '"pin"' in manifest.read_text(), 180, "hello held in kept.json")
     wait_for(lambda: "builtins.fetchTarball" in home.read_text(), 10, "held revision imported")
     assert ".hello" in home.read_text(), "hello must come from the held revision"
