@@ -6,13 +6,33 @@
  * The details page, the category cards and the lozenges started from the
  * stylesheet of GNOME Software. */
 
-/* Corners: rows and buttons, then cards, then capsules and dots. */
+/* Corners. A part in the corner of another keeps the same gap all along the
+   curve: outer radius = inner radius + gap. A control is a capsule 34 px high;
+   a sheet (a dialog, the window) holds cards at --space-s and controls at
+   --inset. */
 :root {
-	--radius-control: 8px;
+	--radius-small: 8px;
 	--radius-card: 12px;
+	--radius-control: 17px;
 	--radius-round: 9999px;
+	--radius-sheet: calc(var(--radius-card) + var(--space-s));
+	--inset: calc(var(--radius-sheet) - var(--radius-control));
 	--star: #e5a50a;
 }
+/* Tiled and maximized windows stay square. */
+window.csd:not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom):not(.maximized):not(.fullscreen) {
+	--window-radius: var(--radius-sheet);
+}
+floating-sheet > sheet { border-radius: var(--radius-sheet); }
+/* libadwaita draws header bars 1 px wider on each side. */
+headerbar > windowhandle > box { padding: var(--inset) calc(var(--inset) + 1px); }
+/* It also adds 3 px around bars that follow one another. */
+.collapse-spacing headerbar > windowhandle > box {
+	padding-top: calc(var(--inset) - 3px);
+	padding-bottom: calc(var(--inset) - 3px);
+}
+actionbar > revealer > box { padding: var(--inset); }
+.sheet-foot { margin: var(--inset); }
 
 
 /* ══ Tones ════════════════════════════════════════════════════════════════
@@ -43,6 +63,16 @@
 /* A card inside another, or in a list's row, is part of it. */
 .card .card, list.boxed-list .card { background: none; box-shadow: none; }
 .card.compact { padding: var(--space-xs) var(--space-s); }
+/* A quiet card in a sidebar, with a control in its corner. */
+.card.nested {
+	padding: var(--inset);
+	border-radius: var(--radius-sheet);
+	background-color: alpha(@window_fg_color, .06);
+	box-shadow: none;
+}
+.card.nested > :not(.foot) { margin: 0 var(--inset); }
+.card.nested > :first-child { margin-top: var(--space-xs); }
+.card.nested > .foot > label { margin-left: var(--inset); }
 
 .card.info {
 	background-color: mix(@accent_bg_color, @window_bg_color, .7);
@@ -79,6 +109,49 @@ label.badge { min-width: 12px; padding: 2px 9px; }
 
 /* ══ Buttons (ui/button.rs) ═══════════════════════════════════════════════ */
 
+button.text-button,
+button.image-button,
+button.image-text-button,
+entry {
+	border-radius: var(--radius-round);
+}
+button.text-button { padding-left: var(--space-m); padding-right: var(--space-m); }
+button.pill { padding-left: var(--space-l); padding-right: var(--space-l); }
+entry:not(.search) { padding-left: 14px; padding-right: 14px; }
+/* The buttons of a menu follow its corners. */
+popover > contents button.text-button { border-radius: var(--radius-small); }
+.linked > button:not(:first-child) {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+}
+.linked > button:not(:last-child) {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+/* One choice of a few, in a track. */
+.segments {
+	padding: var(--space-xxs);
+	border-radius: var(--radius-control);
+	background-color: alpha(@window_fg_color, .1);
+}
+.segments > button {
+	min-height: 22px;
+	padding: 4px var(--space-m);
+	border-radius: calc(var(--radius-control) - var(--space-xxs));
+	background: none;
+}
+.segments > button:hover { background-color: alpha(@window_fg_color, .07); }
+.segments > button:checked {
+	background-color: @card_bg_color;
+	box-shadow: 0 1px 3px 1px alpha(black, .07);
+}
+@media (prefers-color-scheme: dark) {
+	.segments > button:checked { background-color: alpha(white, .2); }
+}
+
+menubutton.suggested-action { border-radius: var(--radius-round); }
+
 /* Buttons joined in one: Try and its menu. */
 .action-group > menubutton,
 .action-group > menubutton.suggested-action > button.toggle,
@@ -107,7 +180,23 @@ button.choice:checked {
 
 .task-indicator { padding: 2px var(--space-s); }
 /* Its icon under those of the pages above. */
-button.machine { padding: var(--space-xs) 14px; font-weight: normal; }
+button.machine {
+	margin: 0 var(--inset) var(--inset);
+	padding: var(--space-xs) 14px;
+	border-radius: var(--radius-control);
+	font-weight: normal;
+}
+.navigation-sidebar > row {
+	margin: 0 var(--inset) 2px;
+	border-radius: var(--radius-control);
+}
+
+/* A question: its answers are capsules 44 px high. */
+dialog.alert sheet, dialog.alert .body-scrolled-window > viewport {
+	border-radius: calc(var(--radius-control) + 5px + var(--space-s));
+}
+dialog.alert .response-area { padding: var(--space-s); }
+dialog.alert .response-area > button { padding: 10px var(--space-m); }
 
 
 /* ══ App icons (ui/app_icon.rs) ═══════════════════════════════════════════ */
@@ -115,7 +204,7 @@ button.machine { padding: var(--space-xs) 14px; font-weight: normal; }
 /* A package without an icon: one flat color and one white glyph per family.
    Most nixpkgs packages have none. */
 .fallback-tile { border-radius: var(--radius-card); color: #ffffff; }
-.fallback-tile.small { border-radius: var(--radius-control); }
+.fallback-tile.small { border-radius: var(--radius-small); }
 .kind-game        { background: #9141ac; }
 .kind-audio       { background: #e66100; }
 .kind-video       { background: #e01b24; }
@@ -142,7 +231,7 @@ button.machine { padding: var(--space-xs) 14px; font-weight: normal; }
 	100% { background-position: 250% 0; }
 }
 .icon-shimmer, .skeleton {
-	border-radius: var(--radius-control);
+	border-radius: var(--radius-small);
 	background-color: alpha(@window_fg_color, .07);
 	background-image: linear-gradient(100deg,
 		alpha(@window_fg_color, 0) 30%,

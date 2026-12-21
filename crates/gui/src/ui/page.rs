@@ -27,12 +27,13 @@ pub fn fill_page(scroller: &gtk::ScrolledWindow, width: i32, child: &impl IsA<gt
     crate::util::smooth_scroll(scroller);
 }
 
-/// The margins of a panel beside a page.
+/// The margins of a panel or a dialog: the corners of its cards follow its
+/// own.
 pub fn pad_panel(panel: &impl IsA<gtk::Widget>) {
-    panel.set_margin_top(space::M);
-    panel.set_margin_bottom(space::M);
-    panel.set_margin_start(space::M);
-    panel.set_margin_end(space::M);
+    panel.set_margin_top(space::S);
+    panel.set_margin_bottom(space::S);
+    panel.set_margin_start(space::S);
+    panel.set_margin_end(space::S);
 }
 
 /// A section: its title, an explanation and an action, then its content.

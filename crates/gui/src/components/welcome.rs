@@ -190,7 +190,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     actions.append(&back);
     actions.append(&next);
     let bottom = gtk::CenterBox::new();
-    ui::pad_panel(&bottom);
+    bottom.add_css_class("sheet-foot");
     bottom.set_start_widget(Some(&skip));
     bottom.set_center_widget(Some(&dots));
     bottom.set_end_widget(Some(&actions));

@@ -164,7 +164,7 @@ impl SimpleComponent for InstalledModel {
             }
         });
         let switcher = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        switcher.add_css_class("linked");
+        switcher.add_css_class("segments");
         let mut tabs: Vec<(Page, gtk::ToggleButton)> = Vec::new();
         for page in [Page::Apps, Page::Tools, Page::Tried] {
             let button = gtk::ToggleButton::new();

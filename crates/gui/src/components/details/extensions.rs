@@ -140,8 +140,8 @@ fn pick(
         .build();
     let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let bar = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    bar.set_margin_start(space::M);
-    bar.set_margin_end(space::M);
+    bar.set_margin_start(space::S);
+    bar.set_margin_end(space::S);
     bar.append(&search);
     content.append(&bar);
     content.append(&scroller);

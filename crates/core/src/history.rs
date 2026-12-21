@@ -389,8 +389,6 @@ pub fn restore(point: &Point) -> std::io::Result<bool> {
     Ok(true)
 }
 
-/// What changed in the apps Nix App Center kept from `older` to `newer`:
-/// (added, removed).
 /// What the next apply adds and removes, against the running generation;
 /// `None` when another tool made it, so nothing was recorded.
 pub fn pending_changes() -> Option<(Vec<String>, Vec<String>)> {
@@ -403,6 +401,8 @@ pub fn pending_changes() -> Option<(Vec<String>, Vec<String>)> {
     Some(kept_diff(&applied, &now))
 }
 
+/// What changed in the apps Nix App Center kept from `older` to `newer`:
+/// (added, removed).
 pub fn kept_diff(older: &[String], newer: &[String]) -> (Vec<String>, Vec<String>) {
     let added = newer
         .iter()

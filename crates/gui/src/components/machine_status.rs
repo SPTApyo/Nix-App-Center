@@ -2,12 +2,13 @@
 //! button, and this machine, which opens History.
 
 use adw::prelude::*;
+use nix_app_center_core::Package;
 
 use crate::i18n::t;
-use crate::ui::{self, space, Kind};
+use crate::ui::{self, icon, space, AppIcon, Kind};
 
 /// Changes named in the card; the rest are counted.
-const NAMED: usize = 4;
+const NAMED: usize = 3;
 
 /// What the foot shows, to rebuild it only when it changed.
 #[derive(PartialEq)]
@@ -43,7 +44,7 @@ pub struct Status {
 
 pub fn build() -> Status {
     let pending = ui::card(gtk::Orientation::Vertical, space::XS);
-    pending.add_css_class("compact");
+    pending.add_css_class("nested");
     pending.set_visible(false);
     let detail = ui::dim_label("");
     detail.add_css_class("caption");
@@ -124,40 +125,72 @@ fn about(state: &State) -> String {
 
 fn fill(card: &gtk::Box, added: &[String], removed: &[String]) {
     ui::clear(card);
-    card.append(&ui::heading(&t("Waiting to Be Applied")));
-    let changes: Vec<(&str, &str, &String)> = added
+    let title = ui::dim_label(&t("Waiting to Be Applied"));
+    title.add_css_class("heading");
+    card.append(&title);
+    let changes: Vec<(&String, bool)> = added
         .iter()
-        .map(|a| ("list-add-symbolic", "success", a))
-        .chain(removed.iter().map(|a| ("list-remove-symbolic", "error", a)))
+        .map(|app| (app, false))
+        .chain(removed.iter().map(|app| (app, true)))
         .collect();
     if changes.is_empty() {
         card.append(&ui::dim_label(&t("Settings changed, no app.")));
     }
-    for (icon, tone, app) in changes.iter().take(NAMED) {
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
-        let image = gtk::Image::from_icon_name(icon);
-        image.add_css_class(tone);
-        line.append(&image);
-        let label = gtk::Label::new(Some(app));
-        label.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        line.append(&label);
-        card.append(&line);
+    for (attr, removed) in changes.iter().take(NAMED) {
+        card.append(&app_line(attr, *removed));
     }
+    let rest = ui::dim_label("");
     if let Some(more) = changes.len().checked_sub(NAMED).filter(|n| *n > 0) {
-        card.append(&ui::dim_label(&crate::util::plural(
+        rest.set_text(&crate::util::plural(
             "and {} more",
             "and {} more",
             more as i64,
-        )));
+        ));
     }
+    rest.set_hexpand(true);
     let apply = ui::row_button(&t("_Apply"), Kind::Suggested);
-    apply.set_margin_top(space::XS);
     apply.set_tooltip_text(Some(&t(
         "Your configuration changed: rebuild it to install or remove the apps.",
     )));
     apply.connect_clicked(crate::components::apply_dialog::apply_now);
     crate::components::apply_dialog::guard(&apply);
-    card.append(&apply);
+    let foot = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
+    foot.add_css_class("foot");
+    foot.append(&rest);
+    foot.append(&apply);
+    card.append(&foot);
+}
+
+/// The icon and the name of an app, crossed out when it goes away. Both come
+/// after the attribute, once read.
+fn app_line(attr: &str, removed: bool) -> gtk::Box {
+    let package = Package::from_attr(attr);
+    let app = AppIcon::new(&package, icon::SMALL);
+    let label = gtk::Label::new(Some(attr));
+    label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
+    line.append(app.widget());
+    line.append(&label);
+    if removed {
+        let crossed = gtk::pango::AttrList::new();
+        crossed.insert(gtk::pango::AttrInt::new_strikethrough(true));
+        label.set_attributes(Some(&crossed));
+        line.add_css_class("dim-label");
+        line.set_tooltip_text(Some(&t("Removed")));
+    }
+    gtk::glib::spawn_future_local(async move {
+        let meta =
+            gtk::gio::spawn_blocking(move || nix_app_center_core::cached_app_meta(&package, 1280))
+                .await;
+        let Ok(meta) = meta else { return };
+        if !meta.name.is_empty() {
+            label.set_text(&meta.name);
+        }
+        if let Some(url) = meta.icon_url {
+            app.load(url);
+        }
+    });
+    line
 }
 
 #[cfg(test)]

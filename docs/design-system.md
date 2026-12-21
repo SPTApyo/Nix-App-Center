@@ -28,11 +28,12 @@ tokens.rs defines them once, for Rust and for the stylesheet: space::S is
 | --- | --- | --- |
 | space::XXS | 2 | A title and its subtitle |
 | space::XS | 6 | Parts of one thing: an icon and its label |
-| space::S | 12 | Things side by side, cards of a grid, a title and its content |
-| space::M | 18 | Inside a card, a panel or a dialog |
+| space::S | 12 | Things side by side, cards of a grid, a title and its content, around a dialog |
+| space::M | 18 | Inside a card |
 | space::L | 24 | Between sections, around a page |
 | space::XL, XXL | 36, 48 | Around a page shown alone |
 | icon::SYMBOL | 16 | Symbolic icons beside text |
+| icon::SMALL | 24 | Apps in the sidebar |
 | icon::ROW | 32 | Apps in a row |
 | icon::TILE | 64 | Apps in a tile or a search result |
 | icon::BANNER, HERO | 96, 128 | The slides, the top of a details page |
@@ -40,14 +41,29 @@ tokens.rs defines them once, for Rust and for the stylesheet: space::S is
 | width::PAGE | 860 | Reading and lists |
 | width::TILES | 1000 | Grids of tiles |
 
-Corners are in the stylesheet: --radius-control for buttons and rows,
---radius-card for cards, --radius-round for capsules and dots.
+## Corners
+
+A part in the corner of another keeps the same gap all along the curve, so the
+two arcs share a center: outer radius = inner radius + gap. The stylesheet
+computes the outer ones, never write them by hand.
+
+| Variable | Value | Use |
+| --- | --- | --- |
+| --radius-small | 8 | Small icons, the buttons of a menu |
+| --radius-card | 12 | Cards and lists |
+| --radius-control | 17 | Buttons and fields, capsules 34 px high, and sidebar rows |
+| --radius-sheet | card + space::S = 24 | Dialogs, the window, a card with a button in its corner |
+| --inset | sheet - control = 7 | The gap around a control in the corner of a sheet |
+| --radius-round | capsule | Badges, dots, buttons of any height |
+
+So a dialog has its cards at space::S and its header buttons at --inset. A
+question has taller buttons (22) at space::S, and takes 34.
 
 ## Parts
 
 | Part | Function | Use |
 | --- | --- | --- |
-| Pill button | action | A page or a panel. One Suggested at most |
+| Large button | action | A page or a panel. One Suggested at most |
 | Plain button | row_button | A row or a header bar |
 | Icon button | icon_button | An icon alone, named by its tooltip |
 | Icon and label | icon_label | A secondary action beside a title |

@@ -20,7 +20,7 @@ scale! {
 scale! {
     /// Icon sizes. Symbolic icons are drawn on a 16 px grid: only its
     /// multiples keep their edges sharp.
-    icon: SYMBOL = 16, ROW = 32, TILE = 64, BANNER = 96, HERO = 128, ART = 192,
+    icon: SYMBOL = 16, SMALL = 24, ROW = 32, TILE = 64, BANNER = 96, HERO = 128, ART = 192,
 }
 
 /// The widest a page's column gets.

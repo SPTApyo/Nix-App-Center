@@ -67,9 +67,6 @@ pub fn build(stack: &adw::ViewStack, pages: &[Page], last: Page) -> Sidebar {
         widget.append(part);
     }
     widget.append(&foot);
-    status.machine.set_margin_start(space::XS);
-    status.machine.set_margin_end(space::XS);
-    status.machine.set_margin_bottom(space::XS);
     widget.append(&status.machine);
     Sidebar {
         widget,
