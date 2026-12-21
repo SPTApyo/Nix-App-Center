@@ -38,7 +38,7 @@ pub fn row(review: &Review) -> gtk::ListBoxRow {
         .into_iter()
         .filter(|s| !s.is_empty())
         .collect::<Vec<_>>()
-        .join(" · ");
+        .join(", ");
     if !byline.is_empty() {
         let a = gtk::Label::new(Some(&byline));
         a.set_xalign(0.0);

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 21:07+0100\n"
+"POT-Creation-Date: 2026-12-21 22:00+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -587,7 +587,7 @@ msgid "Free Software"
 msgstr "自由软件"
 
 #: crates/gui/src/components/app_list.rs:523
-#: crates/gui/src/components/details/extensions.rs:189
+#: crates/gui/src/components/details/extensions.rs:188
 msgid "Proprietary"
 msgstr "专有软件"
 
@@ -801,7 +801,7 @@ msgstr "这些更改适用于此计算机的所有用户。"
 #: crates/gui/src/components/details/review_row.rs:111
 #: crates/gui/src/components/go_back.rs:53 crates/gui/src/views/detail.rs:1411
 #: crates/gui/src/views/detail.rs:1548 crates/gui/src/views/storage.rs:646
-#: crates/gui/src/views/storage.rs:662 crates/gui/src/views/updates.rs:798
+#: crates/gui/src/views/storage.rs:662 crates/gui/src/views/updates.rs:802
 msgid "_Cancel"
 msgstr "取消(_C)"
 
@@ -1013,7 +1013,7 @@ msgstr ""
 
 #: crates/gui/src/components/details/extensions.rs:59
 #: crates/gui/src/views/installed.rs:579
-#: crates/gui/src/views/system_settings.rs:828
+#: crates/gui/src/views/system_settings.rs:829
 msgid "Remove"
 msgstr "移除"
 
@@ -1109,12 +1109,12 @@ msgstr ""
 "新。"
 
 #: crates/gui/src/components/details/infobox.rs:57
-#: crates/gui/src/views/updates.rs:713
+#: crates/gui/src/views/updates.rs:717
 msgid "_Release"
 msgstr "解除固定(_R)"
 
 #: crates/gui/src/components/details/infobox.rs:58
-#: crates/gui/src/views/updates.rs:714
+#: crates/gui/src/views/updates.rs:718
 msgid "Let the app follow your configuration again."
 msgstr "让应用重新跟随您的配置。"
 
@@ -1394,7 +1394,7 @@ msgstr "下一张截图"
 #: crates/gui/src/components/details/version_history_row.rs:41
 #: crates/gui/src/components/details/versions.rs:136
 #: crates/gui/src/components/details/versions.rs:149
-#: crates/gui/src/views/updates.rs:793
+#: crates/gui/src/views/updates.rs:797
 msgid "Release Notes"
 msgstr "发行说明"
 
@@ -2861,7 +2861,7 @@ msgstr "search.nixos.org 推荐的 flake"
 msgid "Search their packages too"
 msgstr "同时搜索它们的软件包"
 
-#: crates/gui/src/views/preferences.rs:274 crates/gui/src/views/updates.rs:681
+#: crates/gui/src/views/preferences.rs:274 crates/gui/src/views/updates.rs:685
 msgid "Other Sources"
 msgstr "其他来源"
 
@@ -3367,22 +3367,30 @@ msgstr ""
 msgid "Not Readable"
 msgstr "未沙盒化"
 
-#: crates/gui/src/views/system_settings.rs:362
+#: crates/gui/src/views/system_settings.rs:361
+#: crates/gui/src/views/system_settings.rs:505
+#: crates/gui/src/views/system_settings.rs:511
+#: crates/gui/src/views/system_settings.rs:649
+#: crates/gui/src/views/system_settings.rs:756
+msgid "None"
+msgstr ""
+
+#: crates/gui/src/views/system_settings.rs:363
 #, fuzzy, rust-format
 msgid "Reset to Default ({})"
 msgstr "默认值"
 
-#: crates/gui/src/views/system_settings.rs:364
+#: crates/gui/src/views/system_settings.rs:365
 #, rust-format
 msgid "Use What {} Sets"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:380
+#: crates/gui/src/views/system_settings.rs:381
 #, fuzzy
 msgid "No System Settings"
 msgstr "停止设置(_S)"
 
-#: crates/gui/src/views/system_settings.rs:382
+#: crates/gui/src/views/system_settings.rs:383
 msgid ""
 "Your configuration declares no options of its own. Declare one in your files "
 "(options.<name> = lib.mkOption …) and it shows here."
@@ -3390,38 +3398,38 @@ msgstr ""
 "您的配置没有声明自己的选项。在您的文件中声明一个（options.<name> = "
 "lib.mkOption …），它就会显示在这里。"
 
-#: crates/gui/src/views/system_settings.rs:385
+#: crates/gui/src/views/system_settings.rs:386
 #, fuzzy
 msgid "No Settings"
 msgstr "设置"
 
-#: crates/gui/src/views/system_settings.rs:405
+#: crates/gui/src/views/system_settings.rs:406
 msgid "Pending changes"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:426
+#: crates/gui/src/views/system_settings.rs:427
 #, rust-format
 msgid "Read from {source}. Changes go to nix-app-center-settings.nix."
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:442
+#: crates/gui/src/views/system_settings.rs:443
 #, fuzzy, rust-format
 msgid "{} setting"
 msgid_plural "{} settings"
 msgstr[0] "设置"
 
-#: crates/gui/src/views/system_settings.rs:446
+#: crates/gui/src/views/system_settings.rs:447
 #, rust-format
 msgid "{} set in another file"
 msgid_plural "{} set in other files"
 msgstr[0] ""
 
-#: crates/gui/src/views/system_settings.rs:479
+#: crates/gui/src/views/system_settings.rs:480
 #, fuzzy, rust-format
 msgid "Set in {}"
 msgstr "世代 {}"
 
-#: crates/gui/src/views/system_settings.rs:483
+#: crates/gui/src/views/system_settings.rs:484
 msgid ""
 "Your own files set these. A value changed here replaces theirs, and your "
 "files stay as they are. Locked ones are forced there: edit them in the file."
@@ -3429,34 +3437,28 @@ msgstr ""
 "这些设置由您自己的文件定义。在此更改的值会替换它们的值，您的文件保持不变。已"
 "锁定的设置在文件中被强制设定：请在文件中修改。"
 
-#: crates/gui/src/views/system_settings.rs:501
+#: crates/gui/src/views/system_settings.rs:502
 msgid "On"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:502
+#: crates/gui/src/views/system_settings.rs:503
 msgid "Off"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:504
-#: crates/gui/src/views/system_settings.rs:648
-#: crates/gui/src/views/system_settings.rs:755
-msgid "None"
-msgstr ""
-
-#: crates/gui/src/views/system_settings.rs:525
+#: crates/gui/src/views/system_settings.rs:526
 msgid "Forced in your files"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:795
+#: crates/gui/src/views/system_settings.rs:796
 msgid "Edit List"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:800
+#: crates/gui/src/views/system_settings.rs:801
 #, fuzzy
 msgid "Add"
 msgstr "附加组件"
 
-#: crates/gui/src/views/system_settings.rs:943
+#: crates/gui/src/views/system_settings.rs:944
 msgid "Applying System Settings"
 msgstr ""
 
@@ -3567,7 +3569,7 @@ msgstr "软件包构建于{new}；你的构建于{old}。"
 msgid "Available: {}"
 msgstr "可用：{}"
 
-#: crates/gui/src/views/updates.rs:539 crates/gui/src/views/updates.rs:649
+#: crates/gui/src/views/updates.rs:539 crates/gui/src/views/updates.rs:653
 msgid "_Update"
 msgstr "更新(_U)"
 
@@ -3609,53 +3611,53 @@ msgstr "已是最新，来自{}"
 msgid "New version from {new}, yours is from {old}"
 msgstr "有来自{new}的新版本，您的来自{old}"
 
-#: crates/gui/src/views/updates.rs:670
+#: crates/gui/src/views/updates.rs:674
 #, fuzzy, rust-format
 msgid "{} source up to date"
 msgid_plural "{} sources up to date"
 msgstr[0] "{} 个应用更新"
 
-#: crates/gui/src/views/updates.rs:699
+#: crates/gui/src/views/updates.rs:703
 #, rust-format
 msgid "Held {age}, gets no security updates"
 msgstr "已固定 {age}，不会收到安全更新"
 
-#: crates/gui/src/views/updates.rs:726
+#: crates/gui/src/views/updates.rs:730
 msgid "Held Apps"
 msgstr "已固定的应用"
 
-#: crates/gui/src/views/updates.rs:733
+#: crates/gui/src/views/updates.rs:737
 #, rust-format
 msgid ""
 "nixpkgs comes from the “{}” input of your configuration. Update that flake, "
 "then apply."
 msgstr "nixpkgs 来自您配置中的“{}”输入。请更新该 flake，然后应用配置。"
 
-#: crates/gui/src/views/updates.rs:736
+#: crates/gui/src/views/updates.rs:740
 msgid "Nix App Center cannot update this configuration by itself."
 msgstr "Nix App Center 无法自行更新此配置。"
 
-#: crates/gui/src/views/updates.rs:743
+#: crates/gui/src/views/updates.rs:747
 msgid "Check _Again"
 msgstr "再次检查(_A)"
 
-#: crates/gui/src/views/updates.rs:754
+#: crates/gui/src/views/updates.rs:758
 msgid ""
 "Your configuration stays on its release until you switch. The next step "
 "shows what changes."
 msgstr "在你切换之前，你的配置会停留在当前版本。下一步会显示有哪些变化。"
 
-#: crates/gui/src/views/updates.rs:756
+#: crates/gui/src/views/updates.rs:760
 #, rust-format
 msgid "NixOS {0} is available."
 msgstr "NixOS {0} 已发布。"
 
-#: crates/gui/src/views/updates.rs:758
+#: crates/gui/src/views/updates.rs:762
 #, rust-format
 msgid "_Switch to NixOS {0}…"
 msgstr "切换到 NixOS {0}…(_S)"
 
-#: crates/gui/src/views/updates.rs:778
+#: crates/gui/src/views/updates.rs:782
 #, rust-format
 msgid ""
 "Nix App Center changes these lines of {file}, a backup next to it first, "
@@ -3665,7 +3667,7 @@ msgstr ""
 "Nix App Center 会先在旁边创建备份，再修改 {file} 中的这几行，然后更新 flake "
 "并应用。如果出错或您取消，flake.nix 和 flake.lock 会恢复原样。"
 
-#: crates/gui/src/views/updates.rs:780
+#: crates/gui/src/views/updates.rs:784
 msgid ""
 "Nix App Center points the nixos channel to the new release, then upgrades "
 "and applies. If you added Home Manager as a channel, switch it too."
@@ -3673,12 +3675,12 @@ msgstr ""
 "Nix App Center 会将 nixos channel 指向新版本，然后升级并应用。如果您以 "
 "channel 方式添加了 Home Manager，也请一并切换。"
 
-#: crates/gui/src/views/updates.rs:783
+#: crates/gui/src/views/updates.rs:787
 #, rust-format
 msgid "Switch to NixOS {}?"
 msgstr "切换到 NixOS {}？"
 
-#: crates/gui/src/views/updates.rs:789
+#: crates/gui/src/views/updates.rs:793
 msgid ""
 "system.stateVersion stays as it is: it is not the release you run, never "
 "change it to upgrade. Read the release notes first: some options change or "
@@ -3687,10 +3689,10 @@ msgstr ""
 "system.stateVersion 保持不变：它不是您正在运行的版本，升级时绝不要修改它。请"
 "先阅读发行说明：有些选项会更改或移除。"
 
-#: crates/gui/src/views/updates.rs:799
+#: crates/gui/src/views/updates.rs:803
 msgid "_Switch"
 msgstr "切换(_S)"
 
-#: crates/gui/src/views/updates.rs:816
+#: crates/gui/src/views/updates.rs:820
 msgid "Everything is up to date"
 msgstr "一切都是最新的"

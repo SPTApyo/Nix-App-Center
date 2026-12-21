@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 21:07+0100\n"
+"POT-Creation-Date: 2026-12-21 22:00+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -602,7 +602,7 @@ msgid "Free Software"
 msgstr "Software livre"
 
 #: crates/gui/src/components/app_list.rs:523
-#: crates/gui/src/components/details/extensions.rs:189
+#: crates/gui/src/components/details/extensions.rs:188
 msgid "Proprietary"
 msgstr "Proprietário"
 
@@ -821,7 +821,7 @@ msgstr "Estas alterações valem para todos os usuários deste computador."
 #: crates/gui/src/components/details/review_row.rs:111
 #: crates/gui/src/components/go_back.rs:53 crates/gui/src/views/detail.rs:1411
 #: crates/gui/src/views/detail.rs:1548 crates/gui/src/views/storage.rs:646
-#: crates/gui/src/views/storage.rs:662 crates/gui/src/views/updates.rs:798
+#: crates/gui/src/views/storage.rs:662 crates/gui/src/views/updates.rs:802
 msgid "_Cancel"
 msgstr "_Cancelar"
 
@@ -1046,7 +1046,7 @@ msgstr ""
 
 #: crates/gui/src/components/details/extensions.rs:59
 #: crates/gui/src/views/installed.rs:579
-#: crates/gui/src/views/system_settings.rs:828
+#: crates/gui/src/views/system_settings.rs:829
 msgid "Remove"
 msgstr "Remover"
 
@@ -1146,12 +1146,12 @@ msgstr ""
 "atualizações de segurança até que você o libere."
 
 #: crates/gui/src/components/details/infobox.rs:57
-#: crates/gui/src/views/updates.rs:713
+#: crates/gui/src/views/updates.rs:717
 msgid "_Release"
 msgstr "_Liberar"
 
 #: crates/gui/src/components/details/infobox.rs:58
-#: crates/gui/src/views/updates.rs:714
+#: crates/gui/src/views/updates.rs:718
 msgid "Let the app follow your configuration again."
 msgstr "Deixar o aplicativo seguir sua configuração novamente."
 
@@ -1445,7 +1445,7 @@ msgstr "Próxima captura"
 #: crates/gui/src/components/details/version_history_row.rs:41
 #: crates/gui/src/components/details/versions.rs:136
 #: crates/gui/src/components/details/versions.rs:149
-#: crates/gui/src/views/updates.rs:793
+#: crates/gui/src/views/updates.rs:797
 msgid "Release Notes"
 msgstr "Notas de lançamento"
 
@@ -2973,7 +2973,7 @@ msgstr "Flakes sugeridos pelo search.nixos.org"
 msgid "Search their packages too"
 msgstr "Pesquisar nos pacotes deles também"
 
-#: crates/gui/src/views/preferences.rs:274 crates/gui/src/views/updates.rs:681
+#: crates/gui/src/views/preferences.rs:274 crates/gui/src/views/updates.rs:685
 msgid "Other Sources"
 msgstr "Outras fontes"
 
@@ -3499,22 +3499,30 @@ msgstr ""
 msgid "Not Readable"
 msgstr "Sem isolamento"
 
-#: crates/gui/src/views/system_settings.rs:362
+#: crates/gui/src/views/system_settings.rs:361
+#: crates/gui/src/views/system_settings.rs:505
+#: crates/gui/src/views/system_settings.rs:511
+#: crates/gui/src/views/system_settings.rs:649
+#: crates/gui/src/views/system_settings.rs:756
+msgid "None"
+msgstr ""
+
+#: crates/gui/src/views/system_settings.rs:363
 #, fuzzy, rust-format
 msgid "Reset to Default ({})"
 msgstr "Padrão"
 
-#: crates/gui/src/views/system_settings.rs:364
+#: crates/gui/src/views/system_settings.rs:365
 #, rust-format
 msgid "Use What {} Sets"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:380
+#: crates/gui/src/views/system_settings.rs:381
 #, fuzzy
 msgid "No System Settings"
 msgstr "_Parar de definir"
 
-#: crates/gui/src/views/system_settings.rs:382
+#: crates/gui/src/views/system_settings.rs:383
 msgid ""
 "Your configuration declares no options of its own. Declare one in your files "
 "(options.<name> = lib.mkOption …) and it shows here."
@@ -3522,40 +3530,40 @@ msgstr ""
 "Sua configuração não declara opções próprias. Declare uma em seus arquivos "
 "(options.<nome> = lib.mkOption …) e ela aparecerá aqui."
 
-#: crates/gui/src/views/system_settings.rs:385
+#: crates/gui/src/views/system_settings.rs:386
 #, fuzzy
 msgid "No Settings"
 msgstr "Configurações"
 
-#: crates/gui/src/views/system_settings.rs:405
+#: crates/gui/src/views/system_settings.rs:406
 msgid "Pending changes"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:426
+#: crates/gui/src/views/system_settings.rs:427
 #, rust-format
 msgid "Read from {source}. Changes go to nix-app-center-settings.nix."
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:442
+#: crates/gui/src/views/system_settings.rs:443
 #, fuzzy, rust-format
 msgid "{} setting"
 msgid_plural "{} settings"
 msgstr[0] "Configurações"
 msgstr[1] "Configurações"
 
-#: crates/gui/src/views/system_settings.rs:446
+#: crates/gui/src/views/system_settings.rs:447
 #, rust-format
 msgid "{} set in another file"
 msgid_plural "{} set in other files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/gui/src/views/system_settings.rs:479
+#: crates/gui/src/views/system_settings.rs:480
 #, fuzzy, rust-format
 msgid "Set in {}"
 msgstr "Geração {}"
 
-#: crates/gui/src/views/system_settings.rs:483
+#: crates/gui/src/views/system_settings.rs:484
 msgid ""
 "Your own files set these. A value changed here replaces theirs, and your "
 "files stay as they are. Locked ones are forced there: edit them in the file."
@@ -3564,34 +3572,28 @@ msgstr ""
 "substitui o deles, e seus arquivos ficam como estão. As bloqueadas são "
 "forçadas lá: edite-as no arquivo."
 
-#: crates/gui/src/views/system_settings.rs:501
+#: crates/gui/src/views/system_settings.rs:502
 msgid "On"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:502
+#: crates/gui/src/views/system_settings.rs:503
 msgid "Off"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:504
-#: crates/gui/src/views/system_settings.rs:648
-#: crates/gui/src/views/system_settings.rs:755
-msgid "None"
-msgstr ""
-
-#: crates/gui/src/views/system_settings.rs:525
+#: crates/gui/src/views/system_settings.rs:526
 msgid "Forced in your files"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:795
+#: crates/gui/src/views/system_settings.rs:796
 msgid "Edit List"
 msgstr ""
 
-#: crates/gui/src/views/system_settings.rs:800
+#: crates/gui/src/views/system_settings.rs:801
 #, fuzzy
 msgid "Add"
 msgstr "Complementos"
 
-#: crates/gui/src/views/system_settings.rs:943
+#: crates/gui/src/views/system_settings.rs:944
 msgid "Applying System Settings"
 msgstr ""
 
@@ -3706,7 +3708,7 @@ msgstr "Pacotes compilados {new}; os seus, {old}."
 msgid "Available: {}"
 msgstr "Disponível: {}"
 
-#: crates/gui/src/views/updates.rs:539 crates/gui/src/views/updates.rs:649
+#: crates/gui/src/views/updates.rs:539 crates/gui/src/views/updates.rs:653
 msgid "_Update"
 msgstr "_Atualizar"
 
@@ -3750,23 +3752,23 @@ msgstr "Atualizado, de {}"
 msgid "New version from {new}, yours is from {old}"
 msgstr "Nova versão de {new}, a sua é de {old}"
 
-#: crates/gui/src/views/updates.rs:670
+#: crates/gui/src/views/updates.rs:674
 #, fuzzy, rust-format
 msgid "{} source up to date"
 msgid_plural "{} sources up to date"
 msgstr[0] "{} atualização de aplicativo"
 msgstr[1] "{} atualizações de aplicativos"
 
-#: crates/gui/src/views/updates.rs:699
+#: crates/gui/src/views/updates.rs:703
 #, rust-format
 msgid "Held {age}, gets no security updates"
 msgstr "Fixado {age}, sem atualizações de segurança"
 
-#: crates/gui/src/views/updates.rs:726
+#: crates/gui/src/views/updates.rs:730
 msgid "Held Apps"
 msgstr "Aplicativos fixados"
 
-#: crates/gui/src/views/updates.rs:733
+#: crates/gui/src/views/updates.rs:737
 #, rust-format
 msgid ""
 "nixpkgs comes from the “{}” input of your configuration. Update that flake, "
@@ -3775,15 +3777,15 @@ msgstr ""
 "O nixpkgs vem da entrada “{}” da sua configuração. Atualize esse flake e "
 "depois aplique."
 
-#: crates/gui/src/views/updates.rs:736
+#: crates/gui/src/views/updates.rs:740
 msgid "Nix App Center cannot update this configuration by itself."
 msgstr "O Nix App Center não consegue atualizar esta configuração sozinho."
 
-#: crates/gui/src/views/updates.rs:743
+#: crates/gui/src/views/updates.rs:747
 msgid "Check _Again"
 msgstr "_Verificar de novo"
 
-#: crates/gui/src/views/updates.rs:754
+#: crates/gui/src/views/updates.rs:758
 msgid ""
 "Your configuration stays on its release until you switch. The next step "
 "shows what changes."
@@ -3791,17 +3793,17 @@ msgstr ""
 "Sua configuração fica na versão atual até você mudar. A próxima etapa mostra "
 "o que muda."
 
-#: crates/gui/src/views/updates.rs:756
+#: crates/gui/src/views/updates.rs:760
 #, rust-format
 msgid "NixOS {0} is available."
 msgstr "O NixOS {0} está disponível."
 
-#: crates/gui/src/views/updates.rs:758
+#: crates/gui/src/views/updates.rs:762
 #, rust-format
 msgid "_Switch to NixOS {0}…"
 msgstr "_Mudar para o NixOS {0}…"
 
-#: crates/gui/src/views/updates.rs:778
+#: crates/gui/src/views/updates.rs:782
 #, rust-format
 msgid ""
 "Nix App Center changes these lines of {file}, a backup next to it first, "
@@ -3812,7 +3814,7 @@ msgstr ""
 "lado antes, depois atualiza o flake e aplica. Se algo falhar ou você "
 "cancelar, flake.nix e flake.lock voltam ao que eram."
 
-#: crates/gui/src/views/updates.rs:780
+#: crates/gui/src/views/updates.rs:784
 msgid ""
 "Nix App Center points the nixos channel to the new release, then upgrades "
 "and applies. If you added Home Manager as a channel, switch it too."
@@ -3820,12 +3822,12 @@ msgstr ""
 "O Nix App Center aponta o canal nixos para a nova versão, depois atualiza e "
 "aplica. Se você adicionou o Home Manager como canal, mude-o também."
 
-#: crates/gui/src/views/updates.rs:783
+#: crates/gui/src/views/updates.rs:787
 #, rust-format
 msgid "Switch to NixOS {}?"
 msgstr "Mudar para o NixOS {}?"
 
-#: crates/gui/src/views/updates.rs:789
+#: crates/gui/src/views/updates.rs:793
 msgid ""
 "system.stateVersion stays as it is: it is not the release you run, never "
 "change it to upgrade. Read the release notes first: some options change or "
@@ -3835,10 +3837,10 @@ msgstr ""
 "mude para atualizar. Leia antes as notas de lançamento: algumas opções mudam "
 "ou somem."
 
-#: crates/gui/src/views/updates.rs:799
+#: crates/gui/src/views/updates.rs:803
 msgid "_Switch"
 msgstr "_Mudar"
 
-#: crates/gui/src/views/updates.rs:816
+#: crates/gui/src/views/updates.rs:820
 msgid "Everything is up to date"
 msgstr "Tudo está atualizado"

@@ -432,7 +432,7 @@ mod tests {
         let pkg = sample_pkg();
         let fh = sample_fh();
         let mut nix = sample_nix();
-        nix.main_program = None; // no mainProgram → KeepOnly
+        nix.main_program = None; // no mainProgram means KeepOnly
         let meta = merge_app_meta(&pkg, Some(&fh), Some(&nix));
         assert!(!meta.is_runnable);
     }

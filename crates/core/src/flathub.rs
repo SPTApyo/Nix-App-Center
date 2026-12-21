@@ -403,7 +403,7 @@ mod flathub_matching_tests {
 
     #[test]
     fn case_insensitive_all_caps() {
-        // GNOME "GIMP" on Flathub → nix attr "gimp"
+        // GNOME "GIMP" on Flathub is nix attr "gimp"
         assert!(flathub_relevant("GIMP", "gimp"));
     }
 

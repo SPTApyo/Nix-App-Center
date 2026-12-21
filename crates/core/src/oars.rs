@@ -353,7 +353,7 @@ mod tests {
 
     #[test]
     fn steam_rating_is_15_csm() {
-        // social-chat=13, social-info=13, social-audio=15, money-purchasing=15 → max 15.
+        // social-chat=13, social-info=13, social-audio=15, money-purchasing=15: max 15.
         let o = oars(&[
             ("social-chat", "intense"),
             ("social-info", "intense"),
@@ -363,7 +363,7 @@ mod tests {
         let _g = crate::env_lock();
         std::env::set_var("LC_ALL", "fr_FR.UTF-8");
         let (age, descs) = rating(&o).unwrap();
-        assert_eq!(age, "12", "PEGI (FR): 15 → bucket 12");
+        assert_eq!(age, "12", "PEGI (FR): 15 falls in bucket 12");
         // Sorted by severity: the age-15 ones (money/audio) first.
         assert_eq!(descs[0], "Ability to spend real money in-app");
         assert_eq!(
@@ -380,7 +380,7 @@ mod tests {
         std::env::remove_var("LC_ALL");
         std::env::set_var("LANG", "en_US.UTF-8");
         let (age, _) = rating(&o).unwrap();
-        assert_eq!(age, "12+", "IARC (US): 15 → 12+");
+        assert_eq!(age, "12+", "IARC (US): 15 falls in 12+");
         std::env::remove_var("LANG");
     }
 
@@ -390,7 +390,7 @@ mod tests {
         let _g = crate::env_lock(); // `rating` reads LC_ALL/LANG (format_age)
         let (age, descs) = rating(&o).unwrap();
         assert!(descs.is_empty());
-        // age 0 → bucket 3
+        // age 0 falls in bucket 3
         assert!(age.starts_with('3'));
     }
 

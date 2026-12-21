@@ -2692,7 +2692,7 @@ fn opens_row(meta: &AppMeta) -> Option<adw::ActionRow> {
             }
         }
         format!(
-            "{} · {}",
+            "{} ({})",
             families.join(", "),
             crate::util::plural("{} file type", "{} file types", types.len() as i64)
         )

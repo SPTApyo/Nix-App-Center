@@ -93,7 +93,7 @@ fn main() -> ExitCode {
         Some("run") => match args.get(2) {
             Some(attr) => {
                 let pkg = Package::from_attr(attr);
-                eprintln!("→ {}", nix_app_center_core::run_command(&pkg, false));
+                eprintln!("$ {}", nix_app_center_core::run_command(&pkg, false));
                 match nix_app_center_core::run(&pkg).map(nix_app_center_core::run_failure) {
                     Ok(None) => ExitCode::SUCCESS,
                     Ok(Some(err)) => {
@@ -112,7 +112,7 @@ fn main() -> ExitCode {
         Some("shell") => match args.get(2) {
             Some(attr) => {
                 let pkg = Package::from_attr(attr);
-                eprintln!("→ {}", nix_app_center_core::shell_command(&pkg, false));
+                eprintln!("$ {}", nix_app_center_core::shell_command(&pkg, false));
                 match nix_app_center_core::shell(&pkg) {
                     Ok(nix_app_center_core::ShellOutcome::Spawned) => ExitCode::SUCCESS,
                     Ok(nix_app_center_core::ShellOutcome::NoTerminal) => {
@@ -303,7 +303,7 @@ fn main() -> ExitCode {
             if commit {
                 match nix_app_center_core::attach_commit(&plan) {
                     Ok(()) => {
-                        println!("→ attached.");
+                        println!("Attached.");
                         ExitCode::SUCCESS
                     }
                     Err(e) => {

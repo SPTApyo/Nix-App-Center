@@ -106,6 +106,6 @@ fn row_subtitle(pkg: &Package) -> String {
     } else if pkg.version.is_empty() {
         pkg.attr.clone()
     } else {
-        format!("{} · {}", pkg.version, pkg.attr)
+        format!("{} {}", pkg.attr, pkg.version)
     }
 }
