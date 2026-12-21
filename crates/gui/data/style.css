@@ -199,30 +199,6 @@ dialog.alert .response-area { padding: var(--space-s); }
 dialog.alert .response-area > button { padding: 10px var(--space-m); }
 
 
-/* ══ App icons (ui/app_icon.rs) ═══════════════════════════════════════════ */
-
-/* A package without an icon: one flat color and one white glyph per family.
-   Most nixpkgs packages have none. */
-.fallback-tile { border-radius: var(--radius-card); color: #ffffff; }
-.fallback-tile.small { border-radius: var(--radius-small); }
-.kind-game        { background: #9141ac; }
-.kind-audio       { background: #e66100; }
-.kind-video       { background: #e01b24; }
-.kind-graphics    { background: #c061cb; }
-.kind-office      { background: #3584e4; }
-.kind-development { background: #5e5c64; }
-.kind-terminal    { background: #3d3846; }
-.kind-internet    { background: #2190a4; }
-.kind-security    { background: #26a269; }
-.kind-science     { background: #0e8074; }
-.kind-education   { background: #c88a00; }
-.kind-system      { background: #77767b; }
-.kind-font        { background: #865e3c; }
-.kind-theme       { background: #e5a50a; }
-.kind-library     { background: #613583; }
-.kind-generic     { background: #62a0ea; }
-
-
 /* ══ Loading (ui/skeleton.rs) ═════════════════════════════════════════════ */
 
 /* A gradient sweeping in a loop while something loads. */

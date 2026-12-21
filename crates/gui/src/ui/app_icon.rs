@@ -5,9 +5,7 @@ use nix_app_center_core::Package;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use super::tokens::icon::SYMBOL;
-
-/// An app's icon: the colored tile of its family, a shimmer while the image
+/// An app's icon: the drawing of its family, a shimmer while the image
 /// loads, then the image resampled to the very pixels it covers.
 #[derive(Clone)]
 pub struct AppIcon {
@@ -19,19 +17,16 @@ pub struct AppIcon {
 }
 
 impl AppIcon {
-    /// The family tile of `pkg`, `px` square.
+    /// The family icon of `pkg`, `px` square.
     pub fn new(pkg: &Package, px: i32) -> Self {
         let root = gtk::Stack::new();
         root.set_size_request(px, px);
         root.set_halign(gtk::Align::Center);
         root.set_valign(gtk::Align::Center);
-        // The glyph's own expand would reach the row.
-        root.set_hexpand(false);
-        let (glyph, class) = family(pkg);
         let shimmer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         shimmer.add_css_class("icon-shimmer");
         let image = gtk::Image::builder().pixel_size(px).build();
-        root.add_named(&tile(glyph, class, px), Some("family"));
+        root.add_named(&drawing(family(pkg), px), Some("family"));
         root.add_named(&shimmer, Some("loading"));
         root.add_named(&image, Some("image"));
 
@@ -80,7 +75,7 @@ impl AppIcon {
         });
     }
 
-    /// Shows the image in `bytes`, or the family tile when unreadable.
+    /// Shows the image in `bytes`, or the family icon when unreadable.
     pub fn show(&self, bytes: Vec<u8>) {
         let bytes = gtk::glib::Bytes::from_owned(bytes);
         match texture(&bytes, self.px * self.image.scale_factor()) {
@@ -94,7 +89,7 @@ impl AppIcon {
     }
 }
 
-/// An icon of the system's theme, or a generic tile when it has none: a
+/// An icon of the system's theme, or a generic one when it has none: a
 /// menu entry can name an icon its package does not ship.
 pub fn theme_icon(icon: Option<&gtk::gio::Icon>, px: i32) -> gtk::Widget {
     let theme = gtk::gdk::Display::default().map(|d| gtk::IconTheme::for_display(&d));
@@ -108,7 +103,7 @@ pub fn theme_icon(icon: Option<&gtk::gio::Icon>, px: i32) -> gtk::Widget {
             image.set_valign(gtk::Align::Center);
             image.upcast()
         }
-        None => tile("package-x-generic-symbolic", "kind-generic", px).upcast(),
+        None => drawing("nix-app-center-kind-generic", px).upcast(),
     }
 }
 
@@ -126,45 +121,35 @@ fn texture(data: &gtk::glib::Bytes, px: i32) -> Option<gtk::gdk::Texture> {
     Some(gtk::gdk::Texture::for_pixbuf(&pixbuf))
 }
 
-/// A colored tile with a white glyph.
-fn tile(glyph: &str, class: &str, px: i32) -> gtk::Box {
-    let tile = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    tile.set_size_request(px, px);
-    tile.set_halign(gtk::Align::Center);
-    tile.set_valign(gtk::Align::Center);
-    tile.set_hexpand(false);
-    tile.add_css_class("fallback-tile");
-    tile.add_css_class(class);
-    if px <= super::icon::ROW {
-        tile.add_css_class("small");
-    }
-    let image = gtk::Image::from_icon_name(glyph);
-    // Three quarters of the tile, in whole grids.
-    image.set_pixel_size((px * 3 / 4 / SYMBOL).max(1) * SYMBOL);
-    image.set_hexpand(true);
-    tile.append(&image);
-    tile
+/// One of the app's own full color icons.
+fn drawing(name: &str, px: i32) -> gtk::Image {
+    gtk::Image::builder()
+        .icon_name(name)
+        .pixel_size(px)
+        .halign(gtk::Align::Center)
+        .valign(gtk::Align::Center)
+        .build()
 }
 
-/// Glyph and color class of a package without an icon, by family.
-fn family(pkg: &Package) -> (&'static str, &'static str) {
+/// The icon of a package that has none, by family.
+fn family(pkg: &Package) -> &'static str {
     use nix_app_center_core::IconKind::*;
     match pkg.icon_kind() {
-        Game => ("applications-games-symbolic", "kind-game"),
-        Audio => ("audio-x-generic-symbolic", "kind-audio"),
-        Video => ("video-x-generic-symbolic", "kind-video"),
-        Graphics => ("applications-graphics-symbolic", "kind-graphics"),
-        Office => ("x-office-document-symbolic", "kind-office"),
-        Development => ("applications-engineering-symbolic", "kind-development"),
-        Terminal => ("utilities-terminal-symbolic", "kind-terminal"),
-        Internet => ("web-browser-symbolic", "kind-internet"),
-        Security => ("security-high-symbolic", "kind-security"),
-        Science => ("applications-science-symbolic", "kind-science"),
-        Education => ("accessories-dictionary-symbolic", "kind-education"),
-        System => ("emblem-system-symbolic", "kind-system"),
-        Font => ("font-x-generic-symbolic", "kind-font"),
-        Theme => ("preferences-desktop-appearance-symbolic", "kind-theme"),
-        Library => ("application-x-addon-symbolic", "kind-library"),
-        Generic => ("package-x-generic-symbolic", "kind-generic"),
+        Game => "nix-app-center-kind-game",
+        Audio => "nix-app-center-kind-audio",
+        Video => "nix-app-center-kind-video",
+        Graphics => "nix-app-center-kind-graphics",
+        Office => "nix-app-center-kind-office",
+        Development => "nix-app-center-kind-development",
+        Terminal => "nix-app-center-kind-terminal",
+        Internet => "nix-app-center-kind-internet",
+        Security => "nix-app-center-kind-security",
+        Science => "nix-app-center-kind-science",
+        Education => "nix-app-center-kind-education",
+        System => "nix-app-center-kind-system",
+        Font => "nix-app-center-kind-font",
+        Theme => "nix-app-center-kind-theme",
+        Library => "nix-app-center-kind-library",
+        Generic => "nix-app-center-kind-generic",
     }
 }

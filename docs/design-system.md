@@ -16,8 +16,11 @@ cargo run -p nix-app-center-gui --features dev-gallery and open Gallery.
 - libadwaita comes first: ui only holds what it does not have, or the one way
   this app uses it.
 - Colors come from libadwaita, so dark mode, high contrast and the accent
-  color work. The exceptions are the category cards, the slides and the tiles
-  of apps without an icon.
+  color work. The exceptions are the category cards, the slides and the icons
+  of apps that have none.
+- An app without an icon shows the drawing of its family,
+  nix-app-center-kind-*.svg in crates/gui/data/icons. They share one 128 px
+  plate.
 
 ## Sizes
 
