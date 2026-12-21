@@ -129,7 +129,10 @@ often an installer behind a license or a login: the build stops and its
 log names the file, its hash type and where to get it. The failed dialog
 then links to that page and offers to choose the downloaded file, which
 goes into the store under the expected name (nix-store --add-fixed); the
-next apply finds it. The name is checked to be a plain file name first.
+next apply finds it. The name is checked to be a plain file name first. A
+garbage collector root in the data folder (required-files/) keeps it, since
+each nixpkgs update builds the package from it again and no binary cache
+has it.
 
 Opening a .deb, .rpm or AppImage with Nix App Center searches nixpkgs and
 Flathub for the app named in the file name, since one of them usually has
