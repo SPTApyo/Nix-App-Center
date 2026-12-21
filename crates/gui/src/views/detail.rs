@@ -1775,6 +1775,9 @@ impl SimpleComponent for DetailModel {
                 Ok(()) => {
                     self.kept = false;
                     self.pin = None;
+                    if let Some(meta) = self.meta.clone() {
+                        self.rebuild_problems(&meta, &sender);
+                    }
                     self.rebuild_extensions(&sender);
                     apply_toast(
                         &self.toast_overlay,
