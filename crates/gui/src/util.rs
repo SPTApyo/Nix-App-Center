@@ -268,14 +268,21 @@ pub fn desktop_row(desktop_file: &std::path::Path, subtitle: &str) -> Option<adw
     Some(row)
 }
 
-/// 32 px row icon, generic without `icon`.
-pub fn row_icon(icon: Option<&gtk::gio::Icon>) -> gtk::Image {
-    let img = match icon {
-        Some(i) => gtk::Image::from_gicon(i),
-        None => gtk::Image::from_icon_name("application-x-executable"),
-    };
-    img.set_pixel_size(32);
-    img
+/// 32 px row icon; a generic tile when the icon theme lacks `icon`.
+pub fn row_icon(icon: Option<&gtk::gio::Icon>) -> gtk::Widget {
+    use gtk::prelude::*;
+    let theme = gtk::gdk::Display::default().map(|d| gtk::IconTheme::for_display(&d));
+    let found = icon.filter(|i| {
+        !i.is::<gtk::gio::ThemedIcon>() || theme.as_ref().is_some_and(|t| t.has_gicon(*i))
+    });
+    match found {
+        Some(i) => {
+            let img = gtk::Image::from_gicon(i);
+            img.set_pixel_size(32);
+            img.upcast()
+        }
+        None => fallback_tile("package-x-generic-symbolic", "kind-generic", 32),
+    }
 }
 
 /// Five stars, filled up to the rounded `stars`.
@@ -483,8 +490,13 @@ pub fn section(
 
 /// Small fallback tile for list rows, `px` square.
 pub fn fallback_badge(pkg: &Package, px: i32) -> gtk::Widget {
-    use gtk::prelude::*;
     let (icon, class) = fallback_icon(pkg);
+    fallback_tile(icon, class, px)
+}
+
+/// A colored tile with `icon`, standing in for a missing app icon.
+fn fallback_tile(icon: &str, class: &str, px: i32) -> gtk::Widget {
+    use gtk::prelude::*;
     let tile = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     tile.set_size_request(px, px);
     tile.set_valign(gtk::Align::Center);
