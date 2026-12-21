@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 20:49+0100\n"
+"POT-Creation-Date: 2026-12-21 21:07+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Arabic\n"
@@ -16,19 +16,24 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
-#: crates/core/src/config_gen.rs:662
+#: crates/core/src/config_attach.rs:148
+msgid ""
+"The file changed since the change was shown. Look at it again, then retry."
+msgstr "تغيّر الملف منذ عرض التعديل. راجعه مرة أخرى، ثم أعد المحاولة."
+
+#: crates/core/src/config_gen.rs:720
 msgid "The build gave an unexpected result."
 msgstr "أعطى البناء نتيجة غير متوقعة."
 
-#: crates/core/src/config_gen.rs:750
+#: crates/core/src/config_gen.rs:810
 msgid "Building as administrator: the changes cannot be shown first."
 msgstr "البناء بصلاحيات المسؤول: لا يمكن عرض التغييرات مسبقًا."
 
-#: crates/core/src/config_gen.rs:929 crates/core/src/paths.rs:67
+#: crates/core/src/config_gen.rs:985 crates/core/src/paths.rs:71
 msgid "Authentication was cancelled."
 msgstr "أُلغيت المصادقة."
 
-#: crates/core/src/config_gen.rs:932 crates/core/src/paths.rs:71
+#: crates/core/src/config_gen.rs:988 crates/core/src/paths.rs:75
 msgid "Administrator rights were refused."
 msgstr "رُفضت صلاحيات المدير."
 
@@ -36,21 +41,32 @@ msgstr "رُفضت صلاحيات المدير."
 msgid "Flatpak could not remove the app."
 msgstr "تعذّر على Flatpak إزالة التطبيق."
 
-#: crates/core/src/manifest.rs:133
+#: crates/core/src/manifest.rs:143
 msgid ""
 "The list of your apps (kept.json) is damaged. Fix or remove it, then try "
 "again."
 msgstr "قائمة تطبيقاتك (kept.json) تالفة. أصلحها أو احذفها، ثم حاول مجددًا."
 
-#: crates/core/src/manifest.rs:255 crates/core/src/manifest.rs:286
+#: crates/core/src/manifest.rs:150
+#, rust-format
+msgid ""
+"The Nix App Center files of your configuration hold apps your app list "
+"(kept.json) does not have: {}. Nothing was written, so they are kept. "
+"Restore the kept.json they come from, or delete these files to start over."
+msgstr ""
+"تحتوي ملفات Nix App Center في إعداداتك على تطبيقات غير موجودة في قائمة "
+"تطبيقاتك (kept.json): {}. لم يُكتب أي شيء، لذا بقيت كما هي. استعد ملف "
+"kept.json الذي جاءت منه، أو احذف هذه الملفات للبدء من جديد."
+
+#: crates/core/src/manifest.rs:301 crates/core/src/manifest.rs:332
 msgid "This option cannot be set here."
 msgstr "لا يمكن ضبط هذا الخيار هنا."
 
-#: crates/core/src/manifest.rs:420
+#: crates/core/src/manifest.rs:482
 msgid "The nixpkgs revision in use is unknown."
 msgstr "مراجعة nixpkgs المستخدمة غير معروفة."
 
-#: crates/core/src/manifest.rs:432
+#: crates/core/src/manifest.rs:494
 msgid "This is not a nixpkgs revision."
 msgstr "هذه ليست مراجعة لـ nixpkgs."
 
@@ -352,13 +368,21 @@ msgstr "لا مشاركة للموقع الفعلي مع المستخدمين ا
 msgid "Sharing physical location with other users"
 msgstr "مشاركة الموقع الفعلي مع المستخدمين الآخرين"
 
-#: crates/core/src/paths.rs:52
+#: crates/core/src/paths.rs:56
 msgid "Writing there needs administrator rights, and pkexec is missing."
 msgstr "الكتابة هناك تحتاج صلاحيات المدير، و pkexec غير موجود."
 
-#: crates/core/src/paths.rs:74
+#: crates/core/src/paths.rs:78
 msgid "Writing the configuration failed."
 msgstr "فشلت كتابة الإعدادات."
+
+#: crates/core/src/resolve.rs:71
+msgid ""
+"Your app mapping fixes (app-mapping.json) are damaged. Fix or remove the "
+"file, then try again."
+msgstr ""
+"تصحيحات ربط التطبيقات لديك (app-mapping.json) تالفة. أصلح الملف أو احذفه، ثم "
+"أعد المحاولة."
 
 #: crates/core/src/reviews.rs:146
 msgid "No random source to create your reviewer id."
@@ -689,53 +713,59 @@ msgstr ""
 msgid "Stopping after the current step…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:460
+#: crates/gui/src/components/apply_dialog.rs:461
 #, rust-format
 msgid ""
 "Only {} free on the disk: the build may run out of space. Storage can free "
 "some."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:469
+#: crates/gui/src/components/apply_dialog.rs:470
 msgid ""
 "Your own apply command runs as it is: the changes cannot be shown first."
 msgstr "يعمل أمر التطبيق الخاص بك كما هو: لا يمكن عرض التغييرات مسبقًا."
 
-#: crates/gui/src/components/apply_dialog.rs:551
+#: crates/gui/src/components/apply_dialog.rs:552
 msgid "Working…"
 msgstr "جارٍ العمل…"
 
-#: crates/gui/src/components/apply_dialog.rs:571
+#: crates/gui/src/components/apply_dialog.rs:573
 msgid "The disk is full. Free up space in Storage, then apply again."
 msgstr "القرص ممتلئ. حرّر مساحة في التخزين، ثم طبّق مجددًا."
 
-#: crates/gui/src/components/apply_dialog.rs:578
+#: crates/gui/src/components/apply_dialog.rs:582
 msgid "Stopped"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:602
+#: crates/gui/src/components/apply_dialog.rs:606
 msgid "Done"
 msgstr "تم"
 
-#: crates/gui/src/components/apply_dialog.rs:603
+#: crates/gui/src/components/apply_dialog.rs:607
 msgid "finished"
 msgstr "انتهى"
 
-#: crates/gui/src/components/apply_dialog.rs:618
+#: crates/gui/src/components/apply_dialog.rs:629
 msgid "Failed"
 msgstr "فشل"
 
-#: crates/gui/src/components/apply_dialog.rs:647
-#: crates/gui/src/components/apply_dialog.rs:762
+#: crates/gui/src/components/apply_dialog.rs:659
+#: crates/gui/src/components/apply_dialog.rs:804
 #: crates/gui/src/views/detail.rs:1846 crates/gui/src/views/installed.rs:314
 msgid "Applying Configuration"
 msgstr "جارٍ تطبيق الإعدادات"
 
-#: crates/gui/src/components/apply_dialog.rs:675
+#: crates/gui/src/components/apply_dialog.rs:687
 msgid "Logs"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:683
+#: crates/gui/src/components/apply_dialog.rs:695
+msgid ""
+"Your configuration did not pass these NixOS checks. Change it, then try "
+"again."
+msgstr ""
+
+#: crates/gui/src/components/apply_dialog.rs:725
 #, rust-format
 msgid ""
 "The package needs {} and nixpkgs may not download it, often because of a "
@@ -743,67 +773,67 @@ msgid ""
 "apply goes on with it."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:692
+#: crates/gui/src/components/apply_dialog.rs:734
 #, fuzzy
 msgid "_Open the Download Page"
 msgstr "_صفحة التنزيل"
 
-#: crates/gui/src/components/apply_dialog.rs:696
+#: crates/gui/src/components/apply_dialog.rs:738
 #, fuzzy
 msgid "_Choose the File…"
 msgstr "اختر إصدارًا…"
 
-#: crates/gui/src/components/apply_dialog.rs:703
+#: crates/gui/src/components/apply_dialog.rs:745
 #, rust-format
 msgid "Choose {}"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:713
+#: crates/gui/src/components/apply_dialog.rs:755
 msgid "Adding it to the Nix store…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:722
+#: crates/gui/src/components/apply_dialog.rs:764
 #, fuzzy
 msgid "Added. Apply again to install it."
 msgstr "أُضيف إلى إعداداتك. طبّقها للتثبيت."
 
-#: crates/gui/src/components/apply_dialog.rs:737
+#: crates/gui/src/components/apply_dialog.rs:779
 msgid "_Undo"
 msgstr "_تراجع"
 
-#: crates/gui/src/components/apply_dialog.rs:739
+#: crates/gui/src/components/apply_dialog.rs:781
 msgid "Go back to the version running before."
 msgstr "ارجع إلى الإصدار الذي كان يعمل من قبل."
 
-#: crates/gui/src/components/apply_dialog.rs:773
+#: crates/gui/src/components/apply_dialog.rs:815
 msgid "Review the Changes"
 msgstr "راجع التغييرات"
 
-#: crates/gui/src/components/apply_dialog.rs:777
+#: crates/gui/src/components/apply_dialog.rs:819
 msgid "The kernel changes: restart the computer to use the new one."
 msgstr "تتغيّر النواة: أعد تشغيل الحاسوب لاستخدام الجديدة."
 
-#: crates/gui/src/components/apply_dialog.rs:782
+#: crates/gui/src/components/apply_dialog.rs:824
 msgid "These changes apply to every user of this computer."
 msgstr "تنطبق هذه التغييرات على كل مستخدمي هذا الحاسوب."
 
-#: crates/gui/src/components/apply_dialog.rs:822
+#: crates/gui/src/components/apply_dialog.rs:864
 #: crates/gui/src/components/cache_dialog.rs:52
 #: crates/gui/src/components/consent_dialog.rs:26
 #: crates/gui/src/components/consent_dialog.rs:40
-#: crates/gui/src/components/details/nix_editor.rs:109
+#: crates/gui/src/components/details/nix_editor.rs:115
 #: crates/gui/src/components/details/review_row.rs:111
 #: crates/gui/src/components/go_back.rs:53 crates/gui/src/views/detail.rs:1411
 #: crates/gui/src/views/detail.rs:1548 crates/gui/src/views/storage.rs:646
-#: crates/gui/src/views/storage.rs:662 crates/gui/src/views/updates.rs:795
+#: crates/gui/src/views/storage.rs:662 crates/gui/src/views/updates.rs:798
 msgid "_Cancel"
 msgstr "_ألغِ"
 
-#: crates/gui/src/components/apply_dialog.rs:823
+#: crates/gui/src/components/apply_dialog.rs:865
 msgid "_Apply Changes"
 msgstr "_طبّق التغييرات"
 
-#: crates/gui/src/components/apply_dialog.rs:847
+#: crates/gui/src/components/apply_dialog.rs:889
 #, rust-format
 msgid "{} updated"
 msgid_plural "{} updated"
@@ -814,7 +844,7 @@ msgstr[3] "{} محدَّثة"
 msgstr[4] "{} محدَّثًا"
 msgstr[5] "{} محدَّث"
 
-#: crates/gui/src/components/apply_dialog.rs:851
+#: crates/gui/src/components/apply_dialog.rs:893
 #, rust-format
 msgid "{} added"
 msgid_plural "{} added"
@@ -825,7 +855,7 @@ msgstr[3] "{} مضافة"
 msgstr[4] "{} مضافًا"
 msgstr[5] "{} مضاف"
 
-#: crates/gui/src/components/apply_dialog.rs:855
+#: crates/gui/src/components/apply_dialog.rs:897
 #, rust-format
 msgid "{} removed"
 msgid_plural "{} removed"
@@ -836,7 +866,7 @@ msgstr[3] "{} مُزالة"
 msgstr[4] "{} مُزالًا"
 msgstr[5] "{} مُزال"
 
-#: crates/gui/src/components/apply_dialog.rs:859
+#: crates/gui/src/components/apply_dialog.rs:901
 #, rust-format
 msgid "{} rebuilt"
 msgid_plural "{} rebuilt"
@@ -847,21 +877,21 @@ msgstr[3] "{} أعيد بناؤها"
 msgstr[4] "{} أعيد بناؤه"
 msgstr[5] "{} أعيد بناؤه"
 
-#: crates/gui/src/components/apply_dialog.rs:867
+#: crates/gui/src/components/apply_dialog.rs:909
 msgid "No package changes, only settings."
 msgstr "لا تتغيّر أي حزمة، الإعدادات فقط."
 
-#: crates/gui/src/components/apply_dialog.rs:880
+#: crates/gui/src/components/apply_dialog.rs:922
 #, rust-format
 msgid "Added: {}"
 msgstr "أُضيف: {}"
 
-#: crates/gui/src/components/apply_dialog.rs:881
+#: crates/gui/src/components/apply_dialog.rs:923
 #: crates/gui/src/components/machine_status.rs:177
 msgid "Removed"
 msgstr "أُزيل"
 
-#: crates/gui/src/components/apply_dialog.rs:883
+#: crates/gui/src/components/apply_dialog.rs:925
 msgid "Rebuilt"
 msgstr "أُعيد بناؤه"
 
@@ -1134,12 +1164,12 @@ msgstr ""
 "تحرّره."
 
 #: crates/gui/src/components/details/infobox.rs:57
-#: crates/gui/src/views/updates.rs:710
+#: crates/gui/src/views/updates.rs:713
 msgid "_Release"
 msgstr "_حرّر"
 
 #: crates/gui/src/components/details/infobox.rs:58
-#: crates/gui/src/views/updates.rs:711
+#: crates/gui/src/views/updates.rs:714
 msgid "Let the app follow your configuration again."
 msgstr "دع التطبيق يتبع إعداداتك من جديد."
 
@@ -1285,38 +1315,38 @@ msgstr "_افحص"
 
 #: crates/gui/src/components/details/nix_editor.rs:106
 msgid ""
-"Evaluates the whole configuration (dry-build) without applying anything. May "
-"take 1 to 2 minutes."
+"Evaluates the whole saved configuration (dry-build) without applying "
+"anything. May take 1 to 2 minutes. Save your edits first."
 msgstr ""
-"يقيّم الإعدادات كاملة (dry-build) دون تطبيق أي شيء. قد يستغرق من دقيقة إلى "
-"دقيقتين."
+"يقيّم كامل الإعدادات المحفوظة (dry-build) دون تطبيق أي شيء. قد يستغرق ذلك من "
+"دقيقة إلى دقيقتين. احفظ تعديلاتك أولًا."
 
-#: crates/gui/src/components/details/nix_editor.rs:119
+#: crates/gui/src/components/details/nix_editor.rs:125
 msgid "User scope:"
 msgstr "نطاق المستخدم:"
 
-#: crates/gui/src/components/details/nix_editor.rs:120
+#: crates/gui/src/components/details/nix_editor.rs:126
 msgid "System scope:"
 msgstr "نطاق النظام:"
 
-#: crates/gui/src/components/details/nix_editor.rs:129
+#: crates/gui/src/components/details/nix_editor.rs:135
 msgid "✓ Valid syntax"
 msgstr "✓ صياغة صحيحة"
 
-#: crates/gui/src/components/details/nix_editor.rs:177
+#: crates/gui/src/components/details/nix_editor.rs:185
 #, rust-format
 msgid "Advanced Options: {}"
 msgstr "خيارات متقدمة: {}"
 
-#: crates/gui/src/components/details/nix_editor.rs:196
+#: crates/gui/src/components/details/nix_editor.rs:204
 msgid "⏳ Checking the configuration (dry-build)…"
 msgstr "⏳ جارٍ فحص الإعدادات (dry-build)…"
 
-#: crates/gui/src/components/details/nix_editor.rs:211
+#: crates/gui/src/components/details/nix_editor.rs:220
 msgid "✓ The whole configuration evaluates, options and types included"
 msgstr "✓ الإعدادات كاملة قابلة للتقييم، بما فيها الخيارات والأنواع"
 
-#: crates/gui/src/components/details/nix_editor.rs:219
+#: crates/gui/src/components/details/nix_editor.rs:228
 #, rust-format
 msgid "Cannot check: {}"
 msgstr "تعذّر الفحص: {}"
@@ -1430,7 +1460,7 @@ msgstr "لقطة الشاشة التالية"
 #: crates/gui/src/components/details/version_history_row.rs:41
 #: crates/gui/src/components/details/versions.rs:136
 #: crates/gui/src/components/details/versions.rs:149
-#: crates/gui/src/views/updates.rs:790
+#: crates/gui/src/views/updates.rs:793
 msgid "Release Notes"
 msgstr "ملاحظات الإصدار"
 
@@ -1547,17 +1577,17 @@ msgstr "ا_رجع"
 msgid "This version no longer exists."
 msgstr "لم يعد هذا الإصدار موجودًا."
 
-#: crates/gui/src/components/go_back.rs:86
+#: crates/gui/src/components/go_back.rs:89
 #, rust-format
 msgid "Back to the version of {}."
 msgstr "عدت إلى إصدار {}."
 
-#: crates/gui/src/components/go_back.rs:87
+#: crates/gui/src/components/go_back.rs:90
 #, rust-format
 msgid "Back to the version of {}. Your configuration is unchanged."
 msgstr "عدت إلى إصدار {}. لم تتغيّر إعداداتك."
 
-#: crates/gui/src/components/go_back.rs:97
+#: crates/gui/src/components/go_back.rs:100
 msgid "Going Back"
 msgstr "جارٍ الرجوع"
 
@@ -2943,7 +2973,7 @@ msgstr "مستودعات flake يقترحها search.nixos.org"
 msgid "Search their packages too"
 msgstr "ابحث في حزمها أيضًا"
 
-#: crates/gui/src/views/preferences.rs:274 crates/gui/src/views/updates.rs:678
+#: crates/gui/src/views/preferences.rs:274 crates/gui/src/views/updates.rs:681
 msgid "Other Sources"
 msgstr "مصادر أخرى"
 
@@ -3590,47 +3620,47 @@ msgstr ""
 msgid "Switching to NixOS {}"
 msgstr "جارٍ الانتقال إلى NixOS {}"
 
-#: crates/gui/src/views/updates.rs:257
+#: crates/gui/src/views/updates.rs:260
 #, rust-format
 msgid "Your configuration now follows NixOS {}."
 msgstr "تتبع إعداداتك الآن NixOS {}."
 
-#: crates/gui/src/views/updates.rs:269
+#: crates/gui/src/views/updates.rs:272
 msgid "flake.nix and flake.lock are back as they were."
 msgstr "عاد flake.nix و flake.lock كما كانا."
 
-#: crates/gui/src/views/updates.rs:280
+#: crates/gui/src/views/updates.rs:283
 msgid "Released. Update or apply your configuration to move it forward."
 msgstr "حُرّر. حدّث إعداداتك أو طبّقها ليتقدم."
 
-#: crates/gui/src/views/updates.rs:396
+#: crates/gui/src/views/updates.rs:399
 #, rust-format
 msgid "Revision {rev}, {age}"
 msgstr "المراجعة {rev}، {age}"
 
-#: crates/gui/src/views/updates.rs:399
+#: crates/gui/src/views/updates.rs:402
 #, rust-format
 msgid "Revision {rev}"
 msgstr "المراجعة {rev}"
 
-#: crates/gui/src/views/updates.rs:400 crates/gui/src/views/updates.rs:488
+#: crates/gui/src/views/updates.rs:403 crates/gui/src/views/updates.rs:491
 msgid "Revision unknown"
 msgstr "المراجعة غير معروفة"
 
-#: crates/gui/src/views/updates.rs:421
+#: crates/gui/src/views/updates.rs:424
 msgid "Checking for updates…"
 msgstr "جارٍ التحقق من التحديثات…"
 
-#: crates/gui/src/views/updates.rs:442
+#: crates/gui/src/views/updates.rs:445
 msgid ""
 "Nix App Center cannot tell which nixpkgs branch your configuration follows."
 msgstr "لا يستطيع Nix App Center معرفة فرع nixpkgs الذي تتبعه إعداداتك."
 
-#: crates/gui/src/views/updates.rs:444
+#: crates/gui/src/views/updates.rs:447
 msgid "Nix App Center could not reach nixpkgs to check for updates."
 msgstr "تعذّر على Nix App Center الوصول إلى nixpkgs للتحقق من التحديثات."
 
-#: crates/gui/src/views/updates.rs:471
+#: crates/gui/src/views/updates.rs:474
 msgid ""
 "Apps update together: they all come from the same nixpkgs revision. To keep "
 "one app as it is, hold its version from its page."
@@ -3638,26 +3668,26 @@ msgstr ""
 "تُحدَّث التطبيقات معًا: كلها تأتي من مراجعة nixpkgs نفسها. لإبقاء تطبيق كما هو، "
 "ثبّت إصداره من صفحته."
 
-#: crates/gui/src/views/updates.rs:479
+#: crates/gui/src/views/updates.rs:482
 #, rust-format
 msgid "nixpkgs {}"
 msgstr "nixpkgs {}"
 
-#: crates/gui/src/views/updates.rs:483
+#: crates/gui/src/views/updates.rs:486
 msgid "Apps in your user profile, updated with nix profile"
 msgstr "تطبيقات في ملف المستخدم الخاص بك، تُحدَّث عبر nix profile"
 
-#: crates/gui/src/views/updates.rs:486
+#: crates/gui/src/views/updates.rs:489
 #, rust-format
 msgid "Packages built {}"
 msgstr "حزم بُنيت {}"
 
-#: crates/gui/src/views/updates.rs:491 crates/gui/src/views/updates.rs:528
+#: crates/gui/src/views/updates.rs:494 crates/gui/src/views/updates.rs:531
 #, rust-format
 msgid "Installed: {}"
 msgstr "المثبَّت: {}"
 
-#: crates/gui/src/views/updates.rs:506
+#: crates/gui/src/views/updates.rs:509
 #, rust-format
 msgid "{} app update"
 msgid_plural "{} app updates"
@@ -3668,33 +3698,33 @@ msgstr[3] "{} تحديثات تطبيقات"
 msgstr[4] "{} تحديثًا للتطبيقات"
 msgstr[5] "{} تحديث تطبيق"
 
-#: crates/gui/src/views/updates.rs:508
+#: crates/gui/src/views/updates.rs:511
 msgid "Newer packages are ready"
 msgstr "توجد حزم أحدث"
 
-#: crates/gui/src/views/updates.rs:512
+#: crates/gui/src/views/updates.rs:515
 msgid "an unknown date"
 msgstr "تاريخ غير معروف"
 
-#: crates/gui/src/views/updates.rs:517
+#: crates/gui/src/views/updates.rs:520
 #, rust-format
 msgid "Packages built {new}; yours were built {old}."
 msgstr "حزم بُنيت {new}؛ وحزمك بُنيت {old}."
 
-#: crates/gui/src/views/updates.rs:524
+#: crates/gui/src/views/updates.rs:527
 #, rust-format
 msgid "Available: {}"
 msgstr "المتاح: {}"
 
-#: crates/gui/src/views/updates.rs:536 crates/gui/src/views/updates.rs:646
+#: crates/gui/src/views/updates.rs:539 crates/gui/src/views/updates.rs:649
 msgid "_Update"
 msgstr "_حدّث"
 
-#: crates/gui/src/views/updates.rs:598
+#: crates/gui/src/views/updates.rs:601
 msgid "Update _All"
 msgstr "حدّث ال_كل"
 
-#: crates/gui/src/views/updates.rs:608
+#: crates/gui/src/views/updates.rs:611
 msgid ""
 "The flakes your configuration uses besides nixpkgs: modules, themes, apps "
 "from other sources."
@@ -3702,12 +3732,12 @@ msgstr ""
 "مستودعات flake التي تستخدمها إعداداتك إلى جانب nixpkgs: وحدات وسمات وتطبيقات "
 "من مصادر أخرى."
 
-#: crates/gui/src/views/updates.rs:610
+#: crates/gui/src/views/updates.rs:613
 #, fuzzy, rust-format
 msgid "{n} of the {total} flakes of your configuration have a newer version."
 msgstr "دع التطبيق يتبع إعداداتك من جديد."
 
-#: crates/gui/src/views/updates.rs:617
+#: crates/gui/src/views/updates.rs:620
 #, rust-format
 msgid ""
 "Home Manager follows {hm} while nixpkgs follows {nixpkgs}: Home Manager may "
@@ -3716,21 +3746,21 @@ msgstr ""
 "يتبع Home Manager ‏{hm} بينما يتبع nixpkgs ‏{nixpkgs}: قد يعرض Home Manager "
 "تحذيرات أو يتعطّل. غيّر فرعه في flake.nix."
 
-#: crates/gui/src/views/updates.rs:633
+#: crates/gui/src/views/updates.rs:636
 msgid "Could not check"
 msgstr "تعذّر التحقق"
 
-#: crates/gui/src/views/updates.rs:635
+#: crates/gui/src/views/updates.rs:638
 #, rust-format
 msgid "Up to date, from {}"
 msgstr "محدَّث، من {}"
 
-#: crates/gui/src/views/updates.rs:637
+#: crates/gui/src/views/updates.rs:640
 #, rust-format
 msgid "New version from {new}, yours is from {old}"
 msgstr "إصدار جديد من {new}، وإصدارك من {old}"
 
-#: crates/gui/src/views/updates.rs:667
+#: crates/gui/src/views/updates.rs:670
 #, fuzzy, rust-format
 msgid "{} source up to date"
 msgid_plural "{} sources up to date"
@@ -3741,47 +3771,47 @@ msgstr[3] "{} تحديثات تطبيقات"
 msgstr[4] "{} تحديثًا للتطبيقات"
 msgstr[5] "{} تحديث تطبيق"
 
-#: crates/gui/src/views/updates.rs:696
+#: crates/gui/src/views/updates.rs:699
 #, rust-format
 msgid "Held {age}, gets no security updates"
 msgstr "مثبَّت {age}، بلا تحديثات أمنية"
 
-#: crates/gui/src/views/updates.rs:723
+#: crates/gui/src/views/updates.rs:726
 msgid "Held Apps"
 msgstr "التطبيقات المثبَّتة على إصدار"
 
-#: crates/gui/src/views/updates.rs:730
+#: crates/gui/src/views/updates.rs:733
 #, rust-format
 msgid ""
 "nixpkgs comes from the “{}” input of your configuration. Update that flake, "
 "then apply."
 msgstr "يأتي nixpkgs من المُدخل «{}» في إعداداتك. حدّث ذلك الـ flake، ثم طبّق."
 
-#: crates/gui/src/views/updates.rs:733
+#: crates/gui/src/views/updates.rs:736
 msgid "Nix App Center cannot update this configuration by itself."
 msgstr "لا يستطيع Nix App Center تحديث هذه الإعدادات بنفسه."
 
-#: crates/gui/src/views/updates.rs:740
+#: crates/gui/src/views/updates.rs:743
 msgid "Check _Again"
 msgstr "_تحقّق مجددًا"
 
-#: crates/gui/src/views/updates.rs:751
+#: crates/gui/src/views/updates.rs:754
 msgid ""
 "Your configuration stays on its release until you switch. The next step "
 "shows what changes."
 msgstr "تبقى إعداداتك على إصدارها حتى تنتقل. تعرض الخطوة التالية ما يتغيّر."
 
-#: crates/gui/src/views/updates.rs:753
+#: crates/gui/src/views/updates.rs:756
 #, rust-format
 msgid "NixOS {0} is available."
 msgstr "NixOS {0} متاح."
 
-#: crates/gui/src/views/updates.rs:755
+#: crates/gui/src/views/updates.rs:758
 #, rust-format
 msgid "_Switch to NixOS {0}…"
 msgstr "ا_نتقل إلى NixOS {0}…"
 
-#: crates/gui/src/views/updates.rs:775
+#: crates/gui/src/views/updates.rs:778
 #, rust-format
 msgid ""
 "Nix App Center changes these lines of {file}, a backup next to it first, "
@@ -3792,7 +3822,7 @@ msgstr ""
 "يحدّث الـ flake ويطبّق. إن فشل شيء أو ألغيت، يعود flake.nix و flake.lock كما "
 "كانا."
 
-#: crates/gui/src/views/updates.rs:777
+#: crates/gui/src/views/updates.rs:780
 msgid ""
 "Nix App Center points the nixos channel to the new release, then upgrades "
 "and applies. If you added Home Manager as a channel, switch it too."
@@ -3800,12 +3830,12 @@ msgstr ""
 "يوجّه Nix App Center قناة nixos إلى الإصدار الجديد، ثم يرقّي ويطبّق. إن أضفت "
 "Home Manager كقناة، فغيّرها أيضًا."
 
-#: crates/gui/src/views/updates.rs:780
+#: crates/gui/src/views/updates.rs:783
 #, rust-format
 msgid "Switch to NixOS {}?"
 msgstr "أتنتقل إلى NixOS {}؟"
 
-#: crates/gui/src/views/updates.rs:786
+#: crates/gui/src/views/updates.rs:789
 msgid ""
 "system.stateVersion stays as it is: it is not the release you run, never "
 "change it to upgrade. Read the release notes first: some options change or "
@@ -3814,10 +3844,10 @@ msgstr ""
 "يبقى system.stateVersion كما هو: ليس هو الإصدار الذي تشغّله، لا تغيّره أبدًا "
 "للترقية. اقرأ ملاحظات الإصدار أولًا: بعض الخيارات تتغيّر أو تُزال."
 
-#: crates/gui/src/views/updates.rs:796
+#: crates/gui/src/views/updates.rs:799
 msgid "_Switch"
 msgstr "ا_نتقل"
 
-#: crates/gui/src/views/updates.rs:813
+#: crates/gui/src/views/updates.rs:816
 msgid "Everything is up to date"
 msgstr "كل شيء محدَّث"

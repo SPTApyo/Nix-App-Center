@@ -446,12 +446,17 @@ fn line_diff(old: &str, new: &str, from: &str, to: &str) -> String {
     out
 }
 
-/// Writes the plan's flake.nix, the original beside it first.
-pub fn write_release_edit(edit: &ReleaseEdit) -> std::io::Result<()> {
+/// The copy of the original flake.nix kept while the switch runs.
+fn release_backup(edit: &ReleaseEdit) -> PathBuf {
     let mut backup = edit.file.clone().into_os_string();
     backup.push(".nix-app-center-bak");
+    PathBuf::from(backup)
+}
+
+/// Writes the plan's flake.nix, the original beside it first.
+pub fn write_release_edit(edit: &ReleaseEdit) -> std::io::Result<()> {
     crate::paths::write_files(&[
-        (PathBuf::from(backup), edit.original.clone().into_bytes()),
+        (release_backup(edit), edit.original.clone().into_bytes()),
         (edit.file.clone(), edit.patched.clone().into_bytes()),
     ])
 }
@@ -462,7 +467,15 @@ pub fn revert_release_edit(edit: &ReleaseEdit) -> std::io::Result<()> {
     crate::paths::write_files(&[
         (edit.file.clone(), edit.original.clone().into_bytes()),
         (edit.file.with_file_name("flake.lock"), edit.lock.clone()),
-    ])
+    ])?;
+    drop_release_backup(edit);
+    Ok(())
+}
+
+/// Removes the backup once the switch is done or reverted.
+pub fn drop_release_backup(edit: &ReleaseEdit) {
+    // Root-owned folders keep it: no extra prompt.
+    let _ = std::fs::remove_file(release_backup(edit));
 }
 
 fn registry_list() -> String {
@@ -941,6 +954,7 @@ mod tests {
         revert_release_edit(&edit).unwrap();
         assert_eq!(read("flake.nix"), original);
         assert_eq!(read("flake.lock"), "{ \"old\": 1 }");
+        assert!(!dir.join("flake.nix.nix-app-center-bak").exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

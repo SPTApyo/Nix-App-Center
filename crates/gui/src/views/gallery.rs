@@ -266,6 +266,21 @@ fn build_index(
         crate::components::apply_dialog::present_review(row, &set);
     });
     apply_list.append(&row);
+    let row = scenario_row(
+        "Failed build: removed options and a required file",
+        "Each failed NixOS check with its file and hint; the missing file offered",
+    );
+    row.connect_activated(|row| {
+        let log = "error:\n       Failed assertions:\n       - The option definition `services.scx' in `/nix/store/x-source/modules/kernel.nix' no longer has any effect; please remove it.\n       Please migrate to services.scx-loader instead.\n\n       - The option definition `boot.initrd.verbose' in `/nix/store/x-source/modules/initrd.nix' no longer has any effect; please remove it.\n       Scripted stage 1 has been removed.\nUnfortunately, we cannot download file CiscoPacketTracer_900_Ubuntu_64bit.deb automatically.\nPlease go to https://www.netacad.com/resources/lab-downloads to download it yourself\n  nix-store --add-fixed sha256 CiscoPacketTracer_900_Ubuntu_64bit.deb";
+        let step = ["sh", "-c", "printf '%s\\n' \"$0\" >&2; exit 1", log].map(String::from);
+        crate::components::apply_dialog::present(
+            row,
+            "Switching to NixOS 26.11",
+            vec![step.to_vec()],
+            |_| {},
+        );
+    });
+    apply_list.append(&row);
     content.append(&apply_list);
 
     content.append(&ui::section_title("Updates"));

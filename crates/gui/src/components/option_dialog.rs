@@ -65,7 +65,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>, option: &NixOption) {
             nix_app_center_core::detect_layout().system.is_some()
         };
     if writable {
-        let current = nix_app_center_core::load_manifest().option_value(&option.name);
+        let current = nix_app_center_core::load_manifest().option_value(&option.name, option.home);
         let value = adw::EntryRow::builder()
             .title(t("Value"))
             .text(current.clone().unwrap_or_else(|| proposed_value(option)))
@@ -105,7 +105,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>, option: &NixOption) {
         unset.connect_clicked({
             let status = status.clone();
             move |b| {
-                status.set_label(&match nix_app_center_core::unset_option(&name) {
+                status.set_label(&match nix_app_center_core::unset_option(&name, home) {
                     Ok(()) => {
                         b.set_visible(false);
                         t("Removed. Apply your configuration to undo it.")
@@ -189,7 +189,7 @@ fn flake_module_actions(option: &NixOption) -> gtk::Box {
     remove.connect_clicked({
         let (import, status) = (import.clone(), status.clone());
         move |b| {
-            status.set_label(&match nix_app_center_core::unset_option(&key) {
+            status.set_label(&match nix_app_center_core::unset_option(&key, home) {
                 Ok(()) => {
                     b.set_visible(false);
                     import.set_visible(true);

@@ -103,8 +103,14 @@ pub fn present(
     let save = ui::row_button(&t("_Save"), Kind::Suggested);
     let verify = ui::row_button(&t("C_heck"), Kind::Plain);
     verify.set_tooltip_text(Some(&t(
-        "Evaluates the whole configuration (dry-build) without applying anything. May take 1 to 2 minutes.",
+        "Evaluates the whole saved configuration (dry-build) without applying anything. May take 1 to 2 minutes. Save your edits first.",
     )));
+    // The check reads the saved files, not the editor.
+    let saved = (text_of(&home_buf), text_of(&system_buf));
+    let unedited = {
+        let (home_buf, system_buf) = (home_buf.clone(), system_buf.clone());
+        Rc::new(move || (text_of(&home_buf), text_of(&system_buf)) == saved)
+    };
 
     let cancel = ui::row_button(&t("_Cancel"), Kind::Plain);
 
@@ -142,7 +148,9 @@ pub fn present(
     for buf in [&home_buf, &system_buf] {
         let recheck = recheck.clone();
         let pending = pending.clone();
+        let (verify, unedited) = (verify.clone(), unedited.clone());
         buf.connect_changed(move |_| {
+            verify.set_sensitive(unedited());
             if let Some(id) = pending.borrow_mut().take() {
                 id.remove();
             }
@@ -202,6 +210,7 @@ pub fn present(
 
             let status = status.clone();
             let verify_btn = verify_btn.clone();
+            let unedited = unedited.clone();
             glib::spawn_future_local(async move {
                 if let Ok(res) = rx.recv().await {
                     match res {
@@ -220,14 +229,22 @@ pub fn present(
                         }
                     }
                 }
-                verify_btn.set_sensitive(true);
+                verify_btn.set_sensitive(unedited());
             });
         });
     }
 
     {
         let dialog = dialog.clone();
-        save.connect_clicked(move |_| {
+        save.connect_clicked(move |save| {
+            // A check may still wait in the debounce.
+            if let Some(id) = pending.borrow_mut().take() {
+                id.remove();
+                recheck();
+            }
+            if !save.is_sensitive() {
+                return;
+            }
             on_save(Blocks {
                 home: block_or_none(&home_buf),
                 system: block_or_none(&system_buf),

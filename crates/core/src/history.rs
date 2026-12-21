@@ -276,13 +276,12 @@ pub fn record() {
         }
         let _ = std::fs::write(last_current_path(scope), current.number.to_string());
         if std::fs::create_dir_all(&dir).is_ok() {
-            let _ = std::fs::write(
-                dir.join("kept.json"),
-                serde_json::to_vec_pretty(&crate::load_manifest()).unwrap_or_default(),
-            );
-            match flake_lock() {
+            if let Ok(json) = serde_json::to_vec_pretty(&crate::load_manifest()) {
+                let _ = crate::paths::write_atomic(&dir.join("kept.json"), &json);
+            }
+            match flake_lock().and_then(|lock| std::fs::read(lock).ok()) {
                 Some(lock) => {
-                    let _ = std::fs::copy(lock, dir.join("flake.lock"));
+                    let _ = crate::paths::write_atomic(&dir.join("flake.lock"), &lock);
                 }
                 None => {
                     let _ = std::fs::remove_file(dir.join("flake.lock"));
@@ -334,11 +333,8 @@ pub fn go_back_steps(point: &Point) -> Option<Vec<Vec<String>>> {
         Scope::Home => {
             let target = std::fs::canonicalize(&link).ok()?;
             let target = target.to_str()?;
-            let safe = target.starts_with("/nix/store/")
-                && target[11..]
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b"+-._".contains(&b));
-            safe.then(|| vec![vec![format!("{target}/activate")]])
+            crate::paths::is_plain_store_path(target)
+                .then(|| vec![vec![format!("{target}/activate")]])
         }
     }
 }

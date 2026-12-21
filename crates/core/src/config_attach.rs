@@ -18,6 +18,8 @@ pub enum AttachPlan {
         added: Vec<String>,
         /// Unified diff shown to the user.
         diff: String,
+        /// The content the patch was computed from.
+        original: String,
         /// The patched content.
         patched: String,
     },
@@ -112,6 +114,7 @@ fn plan_for(layout: &Layout, needed: &[(PathBuf, String)]) -> AttachPlan {
             diff: unified_diff(&site, &src, &patched),
             added: missing,
             site,
+            original: src,
             patched,
         },
         None => AttachPlan::Manual {
@@ -135,13 +138,19 @@ pub fn commit(p: &AttachPlan) -> std::io::Result<()> {
         AttachPlan::Patch {
             site,
             backup,
+            original,
             patched,
             ..
         } => {
+            // Changed since the diff was shown: never lose the edit.
+            if std::fs::read_to_string(site)? != *original {
+                return Err(std::io::Error::other(crate::util::n_(
+                    "The file changed since the change was shown. Look at it again, then retry.",
+                )));
+            }
             // Backup first: a failed write keeps the original.
-            let original = std::fs::read(site)?;
             crate::paths::write_files(&[
-                (backup.clone(), original),
+                (backup.clone(), original.clone().into_bytes()),
                 (site.clone(), patched.clone().into_bytes()),
             ])
         }
@@ -187,10 +196,16 @@ fn list_keys(site: &Path) -> &'static [&'static str] {
 }
 
 /// `src` with `lines` inserted before the `]` of the first list named by
-/// `keys`. `None` without one.
+/// `keys`. `None` without one, or with several `modules` lists: which host
+/// is meant is unknown.
 fn splice_imports(src: &str, keys: &[&str], lines: &[String]) -> Option<String> {
-    let open = keys.iter().find_map(|key| find_list_bracket(src, key))?;
+    let (key, open) = keys
+        .iter()
+        .find_map(|key| find_list_bracket(src, key).map(|open| (*key, open)))?;
     let close = matching_bracket(src, open)?;
+    if key == "modules" && find_list_bracket(&src[close..], "modules").is_some() {
+        return None;
+    }
 
     // Indent like the last entry.
     let inner = &src[open + 1..close];
@@ -359,6 +374,12 @@ mod tests {
             "{patched}"
         );
     }
+
+    #[test]
+    fn several_hosts_leave_the_flake_to_the_user() {
+        let flake = "{ outputs = { c, ... }: {\n  nixosConfigurations.a = c { modules = [ ./a.nix ]; };\n  nixosConfigurations.b = c { modules = [ ./b.nix ]; };\n}; }\n";
+        assert!(splice_imports(flake, &["modules"], &["./x.nix".to_string()]).is_none());
+    }
     use crate::config_layout::{LayoutKind, ScopeTarget};
 
     const CONFIG: &str = "{ config, pkgs, ... }:\n\
@@ -445,6 +466,18 @@ mod tests {
         let backup =
             std::fs::read_to_string(dir.join("configuration.nix.nix-app-center-bak")).unwrap();
         assert_eq!(backup, CONFIG, "the backup must come before the change");
+    }
+
+    #[test]
+    fn an_edit_made_after_the_plan_is_never_overwritten() {
+        let dir = fixture("edited");
+        let layout = layout_for(&dir);
+        let p = plan(&layout);
+        let edited = CONFIG.replace("services.foo.enable", "services.bar.enable");
+        std::fs::write(dir.join("configuration.nix"), &edited).unwrap();
+        assert!(commit(&p).is_err());
+        let now = std::fs::read_to_string(dir.join("configuration.nix")).unwrap();
+        assert_eq!(now, edited);
     }
 
     #[test]

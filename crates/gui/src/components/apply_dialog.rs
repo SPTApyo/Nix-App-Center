@@ -449,6 +449,7 @@ fn run(
                 .find(|p| p.current)
         })
         .flatten();
+    let started_at = std::time::SystemTime::now();
     let (tx, rx) = async_channel::unbounded::<Event>();
     let (answer_tx, answer_rx) = async_channel::bounded::<bool>(1);
     let settings = nix_app_center_core::load_settings();
@@ -567,10 +568,13 @@ fn run(
                     progress.set_visible(true);
                     review.set_visible(false);
                     let full = matches!(&res, Err(e) if e.contains("No space left on device"));
+                    let custom = (!full).then(|| after(&res)).flatten();
                     let message = if full {
                         t("The disk is full. Free up space in Storage, then apply again.")
                     } else {
-                        after(&res).unwrap_or_else(|| crate::util::describe_apply(res.clone()))
+                        custom
+                            .clone()
+                            .unwrap_or_else(|| crate::util::describe_apply(res.clone()))
                     };
                     match &res {
                         Ok(ApplyOutcome::Cancelled) => {
@@ -580,7 +584,7 @@ fn run(
                         }
                         Ok(outcome) => {
                             if applies && matches!(outcome, ApplyOutcome::Done(_)) {
-                                nix_app_center_core::applied();
+                                nix_app_center_core::applied_since(started_at);
                                 nix_app_center_core::record_history();
                                 let changed = |b: &nix_app_center_core::HistoryPoint| {
                                     nix_app_center_core::history()
@@ -604,14 +608,21 @@ fn run(
                         }
                         Err(e) => {
                             let log = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
-                            if let (Some(wanted), Some(body)) = (
-                                nix_app_center_core::required_file(&format!("{log}\n{e}")),
-                                outcome_label.parent().and_downcast::<gtk::Box>(),
-                            ) {
-                                body.insert_child_after(
-                                    &required_file_box(&dialog, wanted),
-                                    Some(&outcome_label),
-                                );
+                            let log = format!("{log}\n{e}");
+                            if let Some(body) = outcome_label.parent().and_downcast::<gtk::Box>() {
+                                let checks = nix_app_center_core::failed_assertions(&log);
+                                if !checks.is_empty() {
+                                    body.insert_child_after(
+                                        &assertions_box(&checks),
+                                        Some(&outcome_label),
+                                    );
+                                }
+                                if let Some(wanted) = nix_app_center_core::required_file(&log) {
+                                    body.insert_child_after(
+                                        &required_file_box(&dialog, wanted),
+                                        Some(&outcome_label),
+                                    );
+                                }
                             }
                             storage.set_visible(full);
                             target.set(Some(bar.fraction()));
@@ -621,7 +632,8 @@ fn run(
                         }
                     }
                     outcome.set_label(&message);
-                    outcome.set_visible(!matches!(res, Ok(ApplyOutcome::Done(_))));
+                    outcome
+                        .set_visible(custom.is_some() || !matches!(res, Ok(ApplyOutcome::Done(_))));
                     notify_if_away(&dialog, &title, &message);
                     let log = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
                     let _ = nix_app_center_core::save_task_log(
@@ -673,6 +685,36 @@ pub fn present_logs(parent: &impl IsA<gtk::Widget>) {
         list.append(&row);
     }
     ui::dialog(&t("Logs"), Size::Wide, &list).present(Some(parent));
+}
+
+/// The NixOS checks the build failed; a removed option comes with the
+/// file setting it and nixpkgs' hint.
+fn assertions_box(checks: &[nix_app_center_core::FailedAssertion]) -> gtk::Box {
+    let column = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+    let text = gtk::Label::new(Some(&t(
+        "Your configuration did not pass these NixOS checks. Change it, then try again.",
+    )));
+    text.set_wrap(true);
+    text.set_xalign(0.0);
+    column.append(&text);
+    let list = crate::ui::boxed_list();
+    for check in checks {
+        let row = adw::ActionRow::builder()
+            .title(crate::util::esc(
+                check.option.as_deref().unwrap_or(&check.message),
+            ))
+            .title_selectable(true)
+            .subtitle_selectable(true)
+            .build();
+        if let Some(file) = &check.file {
+            row.set_subtitle(&crate::util::esc(
+                format!("{file}\n{}", check.message).trim_end(),
+            ));
+        }
+        list.append(&row);
+    }
+    column.append(&list);
+    column
 }
 
 /// A file the build waits for: where to get it, and a button adding it to

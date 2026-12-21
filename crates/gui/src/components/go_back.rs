@@ -81,7 +81,10 @@ pub fn run(parent: &impl IsA<gtk::Widget>, point: HistoryPoint, done: impl Fn(St
                 return None;
             }
             let restored = nix_app_center_core::restore_history(&point);
-            nix_app_center_core::record_history();
+            // Else the snapshot of this generation would be overwritten.
+            if matches!(restored, Ok(true)) {
+                nix_app_center_core::record_history();
+            }
             let text = match restored {
                 Ok(true) => t("Back to the version of {}.").replace("{}", &when(&point)),
                 Ok(false) => t("Back to the version of {}. Your configuration is unchanged.")

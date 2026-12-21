@@ -75,7 +75,39 @@ pub fn load_settings() -> Settings {
         .unwrap_or_default()
 }
 
+/// Saves `s`. An unparsable settings file is kept as `settings.json.bad`.
 pub fn save_settings(s: &Settings) -> std::io::Result<()> {
+    let path = settings_path();
+    if let Ok(old) = std::fs::read(&path) {
+        if serde_json::from_slice::<Settings>(&old).is_err() {
+            std::fs::write(path.with_extension("json.bad"), old)?;
+        }
+    }
     let json = serde_json::to_vec_pretty(s).map_err(std::io::Error::other)?;
-    crate::paths::write_atomic(&settings_path(), &json)
+    crate::paths::write_atomic(&path, &json)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn save_keeps_an_unparsable_file_aside() {
+        let _g = crate::env_lock();
+        let dir =
+            std::env::temp_dir().join(format!("nix-app-center-settings-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::env::set_var("XDG_CONFIG_HOME", &dir);
+        let path = settings_path();
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, "{ broken").unwrap();
+        save_settings(&Settings::default()).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(path.with_extension("json.bad")).unwrap(),
+            "{ broken"
+        );
+        assert!(serde_json::from_slice::<Settings>(&std::fs::read(&path).unwrap()).is_ok());
+        std::env::remove_var("XDG_CONFIG_HOME");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

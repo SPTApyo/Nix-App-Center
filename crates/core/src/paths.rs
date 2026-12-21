@@ -13,18 +13,22 @@ pub(crate) fn data_dir() -> PathBuf {
 }
 
 /// Writes `path` through a temporary file and a rename: never half written.
+/// A symlink is followed, so a dotfiles link keeps pointing at its file.
 pub(crate) fn write_atomic(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+    static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let path = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let dir = path.parent().unwrap_or_else(|| std::path::Path::new("."));
     std::fs::create_dir_all(dir)?;
     let tmp = dir.join(format!(
-        ".{}.tmp-{}",
+        ".{}.tmp-{}-{}",
         path.file_name()
             .and_then(|n| n.to_str())
             .unwrap_or("nix-app-center"),
-        std::process::id()
+        std::process::id(),
+        SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
     std::fs::write(&tmp, bytes)?;
-    std::fs::rename(&tmp, path)
+    std::fs::rename(&tmp, &path)
 }
 
 /// Writes `files` in order: directly when allowed, the rest in one pkexec
@@ -92,9 +96,16 @@ fn root_write_script(files: &[&(PathBuf, Vec<u8>)]) -> String {
                 .unwrap_or(std::path::Path::new("/"))
                 .to_string_lossy(),
         );
-        // mktemp: unguessable name, no link followed.
+        let name = sh_quote(
+            &dest
+                .file_name()
+                .map(|n| n.to_string_lossy())
+                .unwrap_or_default(),
+        );
+        // mktemp: unguessable name, no link followed. A flake sees only
+        // tracked files, and the user cannot add one to root's repository.
         parts.push(format!(
-            "tmp=$(mktemp {dir}/.nix-app-center-XXXXXX)\ncat <<'{mark}' | head -c -1 > \"$tmp\"\n{text}\n{mark}\nchmod 644 \"$tmp\" && mv \"$tmp\" {}",
+            "tmp=$(mktemp {dir}/.nix-app-center-XXXXXX)\ncat <<'{mark}' | head -c -1 > \"$tmp\"\n{text}\n{mark}\nchmod 644 \"$tmp\" && mv \"$tmp\" {}\ngit -c core.fsmonitor=false -C {dir} add --intent-to-add -- {name} >/dev/null 2>&1 || true",
             sh_quote(&dest.to_string_lossy())
         ));
     }
@@ -111,6 +122,16 @@ pub(crate) fn root_tool(name: &str) -> Option<PathBuf> {
         .split(':')
         .map(|dir| PathBuf::from(dir).join(name))
         .find(|p| p.is_file())
+}
+
+/// True for `/nix/store/<name>` with a plain name: safe to run as root.
+pub(crate) fn is_plain_store_path(path: &str) -> bool {
+    path.strip_prefix("/nix/store/").is_some_and(|name| {
+        !name.is_empty()
+            && name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"+-._".contains(&b))
+    })
 }
 
 /// Single-quotes `s` for `sh`.
@@ -154,6 +175,21 @@ mod tests {
             .filter_map(Result::ok)
             .any(|e| e.file_name().to_string_lossy().contains(".tmp"));
         assert!(!tmp_left, "no temporary file may remain");
+    }
+
+    #[test]
+    fn write_atomic_follows_a_symlink() {
+        let dir =
+            std::env::temp_dir().join(format!("nix-app-center-symlink-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let (real, link) = (dir.join("real.nix"), dir.join("link.nix"));
+        std::fs::write(&real, "one").unwrap();
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        write_atomic(&link, b"two").unwrap();
+        assert!(std::fs::symlink_metadata(&link).unwrap().is_symlink());
+        assert_eq!(std::fs::read(&real).unwrap(), b"two");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

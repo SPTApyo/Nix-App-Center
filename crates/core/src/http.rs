@@ -46,13 +46,25 @@ pub(crate) fn get_json(url: &str) -> Option<serde_json::Value> {
 }
 
 pub(crate) fn post_json(url: &str, body: &serde_json::Value) -> Option<serde_json::Value> {
-    let resp = ureq::post(url)
+    post_json_as(url, body, None, TIMEOUT)
+}
+
+/// POST `body` to `url`, sending `auth` as the Authorization header.
+pub(crate) fn post_json_as(
+    url: &str,
+    body: &serde_json::Value,
+    auth: Option<&str>,
+    timeout: Duration,
+) -> Option<serde_json::Value> {
+    let mut req = ureq::post(url)
         .config()
-        .timeout_global(Some(TIMEOUT))
+        .timeout_global(Some(timeout))
         .build()
         .header("User-Agent", USER_AGENT)
-        .header("Content-Type", "application/json")
-        .send(body.to_string())
-        .ok()?;
+        .header("Content-Type", "application/json");
+    if let Some(auth) = auth {
+        req = req.header("Authorization", auth);
+    }
+    let resp = req.send(body.to_string()).ok()?;
     serde_json::from_str(&resp.into_body().read_to_string().ok()?).ok()
 }

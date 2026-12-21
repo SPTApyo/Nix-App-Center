@@ -63,7 +63,7 @@ pub fn trusted_caches() -> Vec<String> {
 
 /// Stops using the cache at `url`.
 pub fn untrust_cache(url: &str) -> std::io::Result<()> {
-    crate::unset_option(&format!("cache:{url}"))
+    crate::unset_option(&format!("cache:{url}"), false)
 }
 
 /// The first cache of a nixConfig, with its keys. Refuses anything that

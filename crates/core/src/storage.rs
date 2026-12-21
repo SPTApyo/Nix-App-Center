@@ -685,8 +685,9 @@ fn cleanup_options(system: bool) -> Vec<(&'static str, &'static str)> {
 
 /// How the automatic clean-up is set now.
 pub fn auto_cleanup() -> AutoCleanup {
+    let home = crate::detect_layout().system.is_none();
     if crate::load_manifest()
-        .option_value("nix.gc.automatic")
+        .option_value("nix.gc.automatic", home)
         .is_some()
     {
         return AutoCleanup::On;
@@ -718,14 +719,15 @@ fn sets_gc(text: &str) -> bool {
 /// Center writes one, else the home file.
 pub fn set_auto_cleanup(on: bool) -> std::io::Result<()> {
     let system = crate::detect_layout().system.is_some();
-    for (option, value) in cleanup_options(system) {
-        if on {
-            crate::set_option(option, value, !system)?;
-        } else {
-            crate::unset_option(option)?;
-        }
+    let options = cleanup_options(system);
+    if on {
+        crate::set_options(&options, !system)
+    } else {
+        crate::unset_options(
+            &options.iter().map(|(o, _)| *o).collect::<Vec<_>>(),
+            !system,
+        )
     }
-    Ok(())
 }
 
 /// True when the store already deduplicates files as they arrive.

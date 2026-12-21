@@ -254,6 +254,9 @@ impl SimpleComponent for UpdatesModel {
                 self.updating = false;
                 let switched = matches!(res, Ok(nix_app_center_core::ApplyOutcome::Done(_)));
                 self.status = Some(if switched {
+                    if let Some(edit) = &plan.edit {
+                        nix_app_center_core::drop_release_backup(edit);
+                    }
                     t("Your configuration now follows NixOS {}.").replace("{}", &plan.release)
                 } else {
                     // Nothing switched: the configuration stays on its release.

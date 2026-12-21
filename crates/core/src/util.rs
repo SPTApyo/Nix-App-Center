@@ -13,11 +13,15 @@ pub(crate) fn nix() -> std::process::Command {
 }
 
 /// True when running as root, which needs no elevation.
-pub(crate) fn is_root() -> bool {
+pub fn is_root() -> bool {
     use std::os::unix::fs::MetadataExt;
     // /proc/self belongs to the effective user.
     std::fs::metadata("/proc/self").is_ok_and(|m| m.uid() == 0)
 }
+
+/// Why Nix App Center does not run as root: the app list and the user
+/// scope would be root's, not the user's.
+pub const ROOT_REFUSAL: &str = "Run Nix App Center as your own user, not as root: it asks for administrator rights when it needs them.";
 
 /// The user's home folder.
 pub(crate) fn home() -> std::path::PathBuf {

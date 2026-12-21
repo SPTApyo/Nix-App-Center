@@ -29,18 +29,23 @@ impl Package {
     /// The package of a `nixpkg://ATTR` link, when the attr is plain.
     pub fn from_uri(uri: &str) -> Option<Self> {
         let attr = uri.strip_prefix("nixpkg://")?.trim_end_matches('/');
-        let plain = !attr.is_empty()
-            && !attr.starts_with(['.', '-'])
-            && attr
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '\'' | '.'));
-        plain.then(|| Self::from_attr(attr))
+        is_plain_attr(attr).then(|| Self::from_attr(attr))
     }
 
     /// Package set of the attr (`haskellPackages`), `None` at top level.
     pub fn package_set(&self) -> Option<&str> {
         self.attr.split_once('.').map(|(prefix, _)| prefix)
     }
+}
+
+/// True for an attr path Nix reads as is, nothing a shell or Nix file
+/// could take for syntax.
+pub(crate) fn is_plain_attr(attr: &str) -> bool {
+    !attr.is_empty()
+        && !attr.starts_with(['.', '-'])
+        && attr
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '\'' | '.'))
 }
 
 /// Broad family of a package, for a fallback icon when AppStream has none.

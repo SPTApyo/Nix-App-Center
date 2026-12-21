@@ -382,7 +382,7 @@ impl AppList {
                 row.add_suffix(&tag);
             }
             if nix_app_center_core::load_manifest()
-                .option_value(&o.name)
+                .option_value(&o.name, o.home)
                 .is_some()
             {
                 let set = gtk::Image::from_icon_name("installed-check-symbolic");

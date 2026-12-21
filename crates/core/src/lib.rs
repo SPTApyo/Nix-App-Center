@@ -23,6 +23,7 @@ mod launch;
 mod locate;
 mod manifest;
 mod nix_check;
+mod nixos_search;
 mod nixsoftware;
 mod oars;
 mod options;
@@ -87,9 +88,10 @@ pub use installed::{find as find_installed, installed_index, Installed, Origin};
 pub use launch::{run, run_command, run_failure, shell, shell_command, ShellOutcome};
 pub use locate::{download_locate_db, locate_binary, locate_ready};
 pub use manifest::{
-    allow, applied, apply_pending, import_flake_module, keep, keep_allowing, load_manifest, pin_at,
-    pin_current, set_blocks, set_extensions, set_flags, set_mode, set_option, set_pin, trust_cache,
-    unkeep, unset_option, Allowance, InstallMode, KeptEntry, Manifest, Pin,
+    allow, applied, applied_since, apply_pending, import_flake_module, keep, keep_allowing,
+    load_manifest, pin_at, pin_current, set_blocks, set_extensions, set_flags, set_mode,
+    set_option, set_options, set_pin, trust_cache, unkeep, unset_option, unset_options, Allowance,
+    InstallMode, KeptEntry, Manifest, Pin,
 };
 pub use nix_check::{dry_build, parse_block, DryRun};
 pub use nixsoftware::similar_apps;
@@ -101,7 +103,7 @@ pub use package::{actions_for, Action, Actions, IconKind, Kind, Package};
 pub use profiles::{
     installed_app, profile_apps, profile_packages, store_sizes, ProfileApp, ProfilePackage, Scope,
 };
-pub use progress::{refusal, Phase, Refusal, StreamEvent};
+pub use progress::{failed_assertions, refusal, FailedAssertion, Phase, Refusal, StreamEvent};
 pub use ratings::{rating_for, Rating};
 pub use required_file::{add_required_file, required_file, RequiredFile};
 pub use resolve::{report_mapping, resolve_app_id};
@@ -126,16 +128,16 @@ pub use system_settings::{
 pub use task_log::{save_task_log, task_logs, TaskLog};
 pub use tried::{garbage_collect, load_tried, record_tried, remove_tried, TriedEntry, TriedLog};
 pub use updates::{
-    app_updates, current_source, flake_inputs, input_latest, inputs_update_command, installable,
-    latest, newer_in_unstable, newer_release, nixpkgs_ref, pinned_rev, release_mismatch,
-    release_plan, revert_release_edit, updatable_apps, update_command, version_newer,
-    write_release_edit, AppUpdate, FlakeInput, Latest, ReleaseEdit, ReleasePlan, Source,
-    UpdateMethod,
+    app_updates, current_source, drop_release_backup, flake_inputs, input_latest,
+    inputs_update_command, installable, latest, newer_in_unstable, newer_release, nixpkgs_ref,
+    pinned_rev, release_mismatch, release_plan, revert_release_edit, updatable_apps,
+    update_command, version_newer, write_release_edit, AppUpdate, FlakeInput, Latest, ReleaseEdit,
+    ReleasePlan, Source, UpdateMethod,
 };
 pub use user_profile::{
     nix_env_names, nix_env_remove, profile_add, profile_elements, profile_remove, ProfileElement,
 };
-pub use util::now_unix;
+pub use util::{is_root, now_unix, ROOT_REFUSAL};
 pub use versions::{versions, VersionChoice};
 pub use why::{why, Keeper};
 

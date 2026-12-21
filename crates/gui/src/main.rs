@@ -12,14 +12,19 @@ use app::{AppModel, AppMsg};
 use gtk::prelude::*;
 use relm4::RelmApp;
 
-fn main() {
+fn main() -> std::process::ExitCode {
     i18n::init();
+    if nix_app_center_core::is_root() {
+        eprintln!("{}", nix_app_center_core::ROOT_REFUSAL);
+        return std::process::ExitCode::FAILURE;
+    }
     let app = RelmApp::new("io.github.sptapyo.NixAppCenter");
     let main_app = relm4::main_application();
     main_app.set_flags(gtk::gio::ApplicationFlags::HANDLES_OPEN);
     main_app.connect_startup(|app| search_provider::register(app.upcast_ref()));
     main_app.connect_open(open_links);
     app.run::<AppModel>(());
+    std::process::ExitCode::SUCCESS
 }
 
 /// Opens the app page of each `nixpkg://ATTR` link, as nixsoftware.org

@@ -61,8 +61,16 @@ pub(crate) fn attr_for_app_id(app_id: &str) -> Option<String> {
     find(&user_overlay().mappings).or_else(|| find(community()))
 }
 
-/// Saves a local mapping fix in the user overlay.
+/// Saves a local mapping fix in the user overlay. An overlay that does not
+/// parse is left alone rather than replaced, with the fixes it holds.
 pub fn report_mapping(attr: &str, app_id: &str) -> std::io::Result<()> {
+    let damaged = std::fs::read(user_overlay_path())
+        .is_ok_and(|b| serde_json::from_slice::<Overlay>(&b).is_err());
+    if damaged {
+        return Err(std::io::Error::other(crate::util::n_(
+            "Your app mapping fixes (app-mapping.json) are damaged. Fix or remove the file, then try again.",
+        )));
+    }
     let mut o = user_overlay();
     o.mappings.insert(attr.to_string(), app_id.to_string());
     let json = serde_json::to_vec_pretty(&o).map_err(std::io::Error::other)?;
@@ -83,6 +91,22 @@ mod tests {
         assert!(!is_unmatched("zoom"));
         report_mapping("zoom", "").unwrap();
         assert!(is_unmatched("zoom"));
+        std::env::remove_var("XDG_DATA_HOME");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_damaged_overlay_is_never_overwritten() {
+        let _g = crate::env_lock();
+        let dir =
+            std::env::temp_dir().join(format!("nix-app-center-resolve-d-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::env::set_var("XDG_DATA_HOME", &dir);
+        let path = user_overlay_path();
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, "{ broken").unwrap();
+        assert!(report_mapping("zoom", "").is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "{ broken");
         std::env::remove_var("XDG_DATA_HOME");
         let _ = std::fs::remove_dir_all(&dir);
     }
