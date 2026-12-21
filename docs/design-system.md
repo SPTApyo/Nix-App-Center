@@ -51,12 +51,12 @@ Corners are in the stylesheet: --radius-control for buttons and rows,
 | Plain button | row_button | A row or a header bar |
 | Icon button | icon_button | An icon alone, named by its tooltip |
 | Icon and label | icon_label | A secondary action beside a title |
-| Badge | badge, icon_badge | A short fact, in a tone |
+| Badge | badge | A short fact, in a tone |
 | Installed pill | installed_pill, live_pill | Where and how an app is installed |
 | Card | card, mini_card | Any raised surface |
 | Notice | notice | Something to know or to fix, with its action |
 | Code | code_block, code_view | Text to copy, a log, an editor |
-| Dialog | dialog, dialog_with | Four sizes, a header and a scrolled column |
+| Dialog | dialog, dialog_with | Three sizes, a header and a scrolled column |
 | Page | fill_page, column | The centered column of a page |
 | Section | section | A title, a line about it, an action, the content |
 | Lists and grids | boxed_list, tile_grid, mini_grid | Rows, tiles, small cards |
