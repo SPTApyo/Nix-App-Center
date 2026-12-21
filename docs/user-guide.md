@@ -4,11 +4,11 @@ How to use Nix App Center. Short on purpose.
 
 ## The idea
 
-1. **Try**: the app starts without being installed. Close it and nothing
+1. Try: the app starts without being installed. Close it and nothing
    changed.
-2. **Add to Configuration**: the app is written into your configuration.
+2. Add to Configuration: the app is written into your configuration.
    Nothing is installed yet.
-3. **Apply**: your system is rebuilt and the app is installed. A card at the
+3. Apply: your system is rebuilt and the app is installed. A card at the
    bottom of the sidebar says what waits to be applied. Once built, Nix App
    Center lists what changes (updated, added, removed apps) and switches only
    when you confirm.
@@ -109,10 +109,18 @@ each button: Alt and that letter press it. Ctrl+? lists every shortcut.
 
 ## When it goes wrong
 
-- **Apps go to the wrong place**: open Settings and look at Detected. Leave
+- Apps go to the wrong place: open Settings and look at Detected. Leave
   the fields empty to let Nix App Center find your configuration.
-- **Apply fails**: open Show Details in the progress window. The last error
+- Apply fails: open Show Details in the progress window. The last error
   line is usually the one that matters, and it is often in your own
   configuration, not in the app you added.
-- **Unusual setup**: Settings, Advanced, Apply command. Put the command you
+- A task takes too long: Stop in its progress window works like Ctrl+C.
+  Activating a new system is never cut short, it ends first. The logs of
+  the last tasks are behind Logs, in the History page.
+- A release upgrade fails: the progress window lists the NixOS checks your
+  configuration did not pass. Fix them, then try again.
+- A package needs a file you download yourself (requireFile, often for a
+  license or a login): download it, then choose it in the progress window.
+  The next apply goes on with it.
+- Unusual setup: Settings, Advanced, Apply command. Put the command you
   run by hand. Start it with sudo if it needs root.
