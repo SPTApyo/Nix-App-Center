@@ -752,6 +752,6 @@ read only, since two definitions would conflict.
 - Translations use gettext, driven by the system locale like GNOME Software.
   Core strings shown in the UI are marked with n_() and translated where
   they are displayed.
-- cargo run -p nix-app-center-gui --features dev-gallery adds a Gallery page of
-  labeled scenarios opening the real views; it is absent from release
-  builds.
+- cargo run -p nix-app-center-gui --features dev-gallery adds a Gallery page: the
+  parts of the design system, then labeled scenarios opening the real views.
+  It is absent from release builds.

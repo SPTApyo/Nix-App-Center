@@ -7,7 +7,8 @@ Where everything lives, and which file to open first for a given change.
 - crates/core: all the logic, no UI dependency. Every module starts with a
   comment saying what it does.
 - crates/gui: GTK 4 and libadwaita front end written with relm4. Views are
-  pages, components are reusable widgets.
+  pages, components are the widgets they use, ui is the design system both are
+  built from.
 - crates/cli: text front end over the core, handy to try a change by hand.
 
 ## Where to start
@@ -35,6 +36,7 @@ Where everything lives, and which file to open first for a given change.
 | NixOS and Home Manager options, flake modules | crates/core/src/options.rs, crates/gui/src/components/option_dialog.rs |
 | System Settings (options the configuration declares) | crates/core/src/system_settings.rs, crates/gui/src/views/system_settings.rs |
 | App shell, tabs, About | crates/gui/src/app.rs |
+| Buttons, cards, badges, sizes | [design-system.md](design-system.md), crates/gui/src/ui/ |
 | Styles and animations | crates/gui/data/style.css |
 | Nix package, NixOS module | nix/package.nix, nix/module.nix, nix/test.nix, default.nix |
 | GNOME Shell search | crates/gui/src/search_provider.rs |
