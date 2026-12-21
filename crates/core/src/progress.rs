@@ -92,12 +92,14 @@ impl Tracker {
                 let text = plain(v["msg"].as_str()?);
                 let level = v["level"].as_u64().unwrap_or(9);
                 if level == 0 {
-                    let last = text
-                        .lines()
-                        .map(str::trim)
-                        .rfind(|l| l.starts_with("error:"));
-                    if let Some(line) = last {
-                        self.error = Some(line.to_string());
+                    let lines: Vec<&str> = text.lines().map(str::trim).collect();
+                    if let Some(i) = lines.iter().rposition(|l| l.starts_with("error:")) {
+                        // A bare "error:" names it on the next line.
+                        let next = lines[i + 1..].iter().find(|l| !l.is_empty());
+                        self.error = Some(match (lines[i], next) {
+                            ("error:", Some(next)) => format!("error: {next}"),
+                            (line, _) => line.to_string(),
+                        });
                     }
                 }
                 (level <= 3).then_some(text)
@@ -387,6 +389,9 @@ mod tests {
             t.error(),
             Some("error: The option `my.ai.models' does not exist.")
         );
+        let bare = r#"@nix {"action":"msg","level":0,"msg":"error:\n … while calling the 'throw' builtin\n\n       error:\n       Failed assertions:\n       - The option definition `services.scx' no longer has any effect."}"#;
+        t.feed(bare);
+        assert_eq!(t.error(), Some("error: Failed assertions:"));
     }
 
     #[test]
