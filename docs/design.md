@@ -139,7 +139,10 @@ often an installer behind a license or a login: the build stops and its
 log names the file, its hash type and where to get it. The failed dialog
 then links to that page and offers to choose the downloaded file, which
 goes into the store under the expected name (nix-store --add-fixed); the
-next apply finds it. The name is checked to be a plain file name first.
+next apply finds it. The name is checked to be a plain file name first. A
+garbage collector root in the data folder (required-files/) keeps it, since
+each nixpkgs update builds the package from it again and no binary cache
+has it.
 
 Opening a .deb, .rpm or AppImage with Nix App Center searches nixpkgs and
 Flathub for the app named in the file name, since one of them usually has
@@ -675,10 +678,13 @@ imports it) gets its nixos-YY.MM and release-YY.MM branches moved, after a
 backup next to it; the dialog lists each changed line. nixpkgs and the
 inputs that followed the old release are then updated and the configuration
 applied, with the usual review. If anything fails or the review is
-cancelled, flake.nix and flake.lock are written back. On channels the nixos
-channel moves before nixos-rebuild switch --upgrade; going back is the
-History list then. system.stateVersion is never touched, and the dialog says
-why.
+cancelled, flake.nix and flake.lock are written back. The backup is removed
+once the switch is done or written back, unless the folder belongs to root.
+A new release often removes options the configuration still sets: the
+failed dialog then lists each failed NixOS check, with the option, the file
+setting it and nixpkgs' hint. On channels the nixos channel moves before
+nixos-rebuild switch --upgrade; going back is the History list then.
+system.stateVersion is never touched, and the dialog says why.
 
 ## Storage
 

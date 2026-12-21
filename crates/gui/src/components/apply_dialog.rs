@@ -634,14 +634,21 @@ fn run(
                         }
                         Err(e) => {
                             let log = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
-                            if let (Some(wanted), Some(body)) = (
-                                nix_app_center_core::required_file(&format!("{log}\n{e}")),
-                                outcome_label.parent().and_downcast::<gtk::Box>(),
-                            ) {
-                                body.insert_child_after(
-                                    &required_file_box(&dialog, wanted),
-                                    Some(&outcome_label),
-                                );
+                            let log = format!("{log}\n{e}");
+                            if let Some(body) = outcome_label.parent().and_downcast::<gtk::Box>() {
+                                let checks = nix_app_center_core::failed_assertions(&log);
+                                if !checks.is_empty() {
+                                    body.insert_child_after(
+                                        &assertions_box(&checks),
+                                        Some(&outcome_label),
+                                    );
+                                }
+                                if let Some(wanted) = nix_app_center_core::required_file(&log) {
+                                    body.insert_child_after(
+                                        &required_file_box(&dialog, wanted),
+                                        Some(&outcome_label),
+                                    );
+                                }
                             }
                             storage.set_visible(full);
                             target.set(Some(bar.fraction()));
@@ -723,6 +730,36 @@ pub fn present_logs(parent: &impl IsA<gtk::Widget>) {
         .child(&toolbar)
         .build()
         .present(Some(parent));
+}
+
+/// The NixOS checks the build failed; a removed option comes with the
+/// file setting it and nixpkgs' hint.
+fn assertions_box(checks: &[nix_app_center_core::FailedAssertion]) -> gtk::Box {
+    let column = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let text = gtk::Label::new(Some(&t(
+        "Your configuration did not pass these NixOS checks. Change it, then try again.",
+    )));
+    text.set_wrap(true);
+    text.set_xalign(0.0);
+    column.append(&text);
+    let list = crate::util::boxed_list();
+    for check in checks {
+        let row = adw::ActionRow::builder()
+            .title(crate::util::esc(
+                check.option.as_deref().unwrap_or(&check.message),
+            ))
+            .title_selectable(true)
+            .subtitle_selectable(true)
+            .build();
+        if let Some(file) = &check.file {
+            row.set_subtitle(&crate::util::esc(
+                format!("{file}\n{}", check.message).trim_end(),
+            ));
+        }
+        list.append(&row);
+    }
+    column.append(&list);
+    column
 }
 
 /// A file the build waits for: where to get it, and a button adding it to
