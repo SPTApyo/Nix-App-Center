@@ -44,6 +44,7 @@ pub fn section(
 ) -> gtk::Box {
     let titles = gtk::Box::new(gtk::Orientation::Vertical, space::XXS);
     titles.set_hexpand(true);
+    titles.set_valign(gtk::Align::Center);
     titles.append(&section_title(title));
     if let Some(s) = subtitle {
         titles.append(&dim_label(s));

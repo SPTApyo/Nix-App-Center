@@ -8,11 +8,11 @@ use relm4::prelude::*;
 
 use crate::components::details::{
     attach_dialog, context_bar, infobox, license_tile, lozenge::Content, nix_editor,
-    review_histogram, review_row, screenshot_carousel::ScreenshotCarousel, version_history_row,
+    review_histogram, review_row, screenshot_carousel::ScreenshotCarousel, versions,
 };
 use crate::components::AppTile;
 use crate::i18n::t;
-use crate::ui::{self, icon, space, width, Kind, Size, Tone};
+use crate::ui::{self, icon, space, width, Kind, Size};
 use crate::util::{esc, AppItem};
 
 /// Icon of the origin button.
@@ -2143,56 +2143,37 @@ impl DetailModel {
 
     /// The version section, with its version choice when the app can be held.
     fn rebuild_versions(&self, meta: &AppMeta, sender: &ComponentSender<Self>) {
-        // The rail shows up to six versions; the dialog, the rest.
-        let shown = self.nix_versions.as_deref().unwrap_or_default().len();
-        let rail_covers = (2..=6).contains(&shown);
-        let on_choose = (self.can_hold() && !self.holding && !rail_covers).then(|| {
-            let s = sender.input_sender().clone();
-            Box::new(move || {
-                let _ = s.send(DetailMsg::ChooseVersion);
-            }) as Box<dyn Fn()>
+        ui::clear(&self.version_box);
+        let history = self.nix_versions.as_deref().unwrap_or_default();
+        let actions = (self.can_hold() && !self.holding).then(|| {
+            let (hold, choose) = (sender.input_sender().clone(), sender.input_sender().clone());
+            versions::Actions {
+                hold: std::rc::Rc::new(move |choice| {
+                    let _ = hold.send(DetailMsg::HoldAt(choice));
+                }),
+                choose: std::rc::Rc::new(move || {
+                    let _ = choose.send(DetailMsg::ChooseVersion);
+                }),
+            }
         });
-        let unstable = self
-            .unstable
-            .clone()
-            .filter(|_| self.can_hold() && !self.holding)
-            .map(|choice| {
-                let s = sender.input_sender().clone();
-                let version = choice.version.clone();
-                (
-                    version,
-                    Box::new(move || {
-                        let _ = s.send(DetailMsg::HoldAt(choice.clone()));
-                    }) as Box<dyn Fn()>,
-                )
-            });
-        build_version_history(
-            &self.version_box,
-            meta,
-            meta.version.as_deref(),
-            self.nix_versions.as_deref().unwrap_or_default(),
-            self.installed.as_ref().map(|a| a.version.as_str()) == meta.version.as_deref(),
-            VersionActions {
-                choose: on_choose,
-                unstable,
+        let channel = meta.version.as_deref();
+        let section = versions::section(
+            versions::Versions {
+                releases: match channel {
+                    Some(v) => nix_app_center_core::nix_releases(&meta.releases, v, history),
+                    None => meta.releases.clone(),
+                },
+                channel,
+                history,
+                running: self.installed.as_ref().map(|a| a.version.as_str()),
+                held_rev: self.pin.as_ref().map(|p| p.rev.as_str()),
+                unstable: self.unstable.as_ref(),
             },
-            self.toast_overlay.clone().upcast(),
+            actions,
         );
-        let pick = (self.can_hold() && !self.holding).then(|| {
-            let s = sender.input_sender().clone();
-            std::rc::Rc::new(move |c: nix_app_center_core::VersionChoice| {
-                let _ = s.send(DetailMsg::HoldAt(c));
-            }) as std::rc::Rc<dyn Fn(nix_app_center_core::VersionChoice)>
-        });
-        if let Some(rail) = version_rail(
-            self.nix_versions.as_deref().unwrap_or_default(),
-            self.installed.as_ref().map(|a| a.version.as_str()),
-            self.pin.as_ref().map(|p| p.rev.as_str()),
-            meta.version.as_deref(),
-            pick,
-        ) {
-            self.version_box.prepend(&rail);
-            self.version_box.set_visible(true);
+        self.version_box.set_visible(section.is_some());
+        if let Some(section) = section {
+            self.version_box.append(&section);
         }
         // Only for what Nix App Center writes or would write.
         let ours = self.kept || self.installed.is_none();
@@ -2326,8 +2307,10 @@ fn build_stars(container: &gtk::Box, rating: &Rating) {
     container.set_visible(true);
 }
 
-/// The ratings section: histogram and write button, featured review and
-/// the full list.
+/// Reviews on the page; the dialog has them all.
+const SHOWN_REVIEWS: usize = 3;
+
+/// The ratings section: the average, writing a review, the best reviews.
 fn build_reviews(
     container: &gtk::Box,
     rating: &Rating,
@@ -2335,79 +2318,57 @@ fn build_reviews(
     app: Option<(String, String)>,
     overlay: &adw::ToastOverlay,
 ) {
-    ui::clear(container);
-
-    container.append(&ui::section_title(&t("Ratings & Reviews")));
-
-    let inner = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
-    inner.set_homogeneous(true);
-
-    let left = ui::boxed_list();
-    let hist_row = gtk::ListBoxRow::new();
-    hist_row.set_activatable(false);
-    hist_row.set_selectable(false);
-    let hist_clamp = adw::Clamp::new();
-    hist_clamp.set_halign(gtk::Align::Start);
-    hist_clamp.set_maximum_size(500);
-    hist_clamp.set_tightening_threshold(500);
-    hist_clamp.set_valign(gtk::Align::Center);
-    hist_clamp.set_child(Some(&review_histogram::histogram(rating)));
-    hist_row.set_child(Some(&hist_clamp));
-    left.append(&hist_row);
-
-    let write = adw::ButtonRow::new();
-    write.set_title(&t("_Write a Review"));
-    write.set_use_underline(true);
-    write.set_end_icon_name(Some("go-next-symbolic"));
-    match app {
-        Some((app_id, version)) => {
+    let write = app.map(|(app_id, version)| {
+        let button = ui::row_button(&t("_Write a Review"), Kind::Plain);
+        let overlay = overlay.clone();
+        button.connect_clicked(move |button| {
             let overlay = overlay.clone();
-            write.connect_activated(move |row| {
-                let overlay = overlay.clone();
-                crate::components::details::review_dialog::present(
-                    row,
-                    app_id.clone(),
-                    version.clone(),
-                    move |res| {
-                        let text = match res {
-                            Ok(()) => t("Thanks, your review was sent."),
-                            Err(e) => crate::util::failed(&e),
-                        };
-                        crate::util::toast(&overlay, &text);
-                    },
-                );
-            });
+            crate::components::details::review_dialog::present(
+                button,
+                app_id.clone(),
+                version.clone(),
+                move |res| {
+                    let text = match res {
+                        Ok(()) => t("Thanks, your review was sent."),
+                        Err(e) => crate::util::failed(&e),
+                    };
+                    crate::util::toast(&overlay, &text);
+                },
+            );
+        });
+        button
+    });
+    ui::clear(container);
+    container.append(&ui::section(
+        &t("Ratings & Reviews"),
+        None,
+        write.as_ref(),
+        &review_histogram::histogram(rating),
+    ));
+    let mut sorted = reviews.unwrap_or_default().to_vec();
+    sorted.sort_by_key(|r| std::cmp::Reverse(r.score));
+    if !sorted.is_empty() {
+        let list = ui::boxed_list();
+        for review in sorted.iter().take(SHOWN_REVIEWS) {
+            list.append(&review_row::row(review));
         }
-        None => write.set_sensitive(false),
-    }
-    left.append(&write);
-    inner.append(&left);
-
-    if let Some(list) = reviews.filter(|r| !r.is_empty()) {
-        let right = ui::boxed_list();
-        if let Some(featured) = nix_app_center_core::featured_review(list) {
-            right.append(&review_row::row(featured));
+        if sorted.len() > SHOWN_REVIEWS {
+            let all = adw::ButtonRow::new();
+            all.set_title(&t("All Reviews"));
+            all.set_end_icon_name(Some("go-next-symbolic"));
+            let parent = container.clone();
+            all.connect_activated(move |_| show_reviews_dialog(&sorted, &parent));
+            list.append(&all);
         }
-        let all = adw::ButtonRow::new();
-        all.set_title(&t("All Reviews"));
-        all.set_end_icon_name(Some("go-next-symbolic"));
-        let list = list.to_vec();
-        let parent = container.clone();
-        all.connect_activated(move |_| show_reviews_dialog(&list, &parent));
-        right.append(&all);
-        inner.append(&right);
+        container.append(&list);
     }
-
-    container.append(&inner);
     container.set_visible(true);
 }
 
 /// Dialog listing every review, best first.
 fn show_reviews_dialog(reviews: &[Review], parent: &impl IsA<gtk::Widget>) {
     let list = ui::boxed_list();
-    let mut sorted: Vec<&Review> = reviews.iter().collect();
-    sorted.sort_by_key(|r| std::cmp::Reverse(r.score));
-    for r in sorted {
+    for r in reviews {
         list.append(&review_row::row(r));
     }
     ui::dialog(&t("All Reviews"), Size::Form, &list).present(Some(parent));
@@ -2532,123 +2493,6 @@ fn age_color(label: &str) -> &'static str {
     }
 }
 
-/// What the version section offers besides the history.
-struct VersionActions {
-    /// Opens the version choice.
-    choose: Option<Box<dyn Fn()>>,
-    /// A newer version in unstable, and installing it.
-    unstable: Option<(String, Box<dyn Fn()>)>,
-}
-
-/// The last versions nixpkgs shipped, oldest to newest, as stops on a
-/// line: filled when prebuilt, the running, held and channel ones named.
-/// Picking one holds the app there.
-fn version_rail(
-    history: &[nix_app_center_core::VersionChoice],
-    running: Option<&str>,
-    held_rev: Option<&str>,
-    channel: Option<&str>,
-    pick: Option<std::rc::Rc<dyn Fn(nix_app_center_core::VersionChoice)>>,
-) -> Option<gtk::Box> {
-    const SHOWN: usize = 6;
-    let mut stops: Vec<&nix_app_center_core::VersionChoice> = history.iter().take(SHOWN).collect();
-    if stops.len() < 2 {
-        return None;
-    }
-    stops.reverse();
-    let card = ui::card(gtk::Orientation::Vertical, space::S);
-    card.add_css_class("version-rail");
-    let head = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
-    let title = ui::heading(&t("Recent Versions"));
-    title.set_hexpand(true);
-    head.append(&title);
-    // The legend only helps when both kinds show.
-    if stops.iter().any(|c| c.cached) && stops.iter().any(|c| !c.cached) {
-        head.append(&ui::dim_label(&t(
-            "Filled: ready to download. Hollow: builds on your machine.",
-        )));
-    }
-    card.append(&head);
-    let row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    row.set_homogeneous(true);
-    let last = stops.len() - 1;
-    for (i, choice) in stops.into_iter().enumerate() {
-        let stop = gtk::Box::new(gtk::Orientation::Vertical, space::XXS);
-        let version = gtk::Label::new(Some(&choice.version));
-        version.add_css_class("heading");
-        version.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        stop.append(&version);
-        let date = ui::dim_label(&choice.date);
-        date.set_xalign(0.5);
-        stop.append(&date);
-        let dot = gtk::DrawingArea::new();
-        dot.set_content_height(22);
-        let (cached, mine) = (choice.cached, running == Some(choice.version.as_str()));
-        dot.set_draw_func(move |area, cr, w, h| {
-            let (w, h) = (f64::from(w), f64::from(h));
-            let fg = area.color();
-            cr.set_source_rgba(
-                f64::from(fg.red()),
-                f64::from(fg.green()),
-                f64::from(fg.blue()),
-                0.2,
-            );
-            cr.set_line_width(2.0);
-            cr.move_to(if i == 0 { w / 2.0 } else { 0.0 }, h / 2.0);
-            cr.line_to(if i == last { w / 2.0 } else { w }, h / 2.0);
-            let _ = cr.stroke();
-            let r = if mine { 9.0 } else { 6.0 };
-            cr.arc(w / 2.0, h / 2.0, r, 0.0, std::f64::consts::TAU);
-            if mine {
-                cr.set_source_rgb(0.18, 0.62, 0.42);
-            } else {
-                cr.set_source_rgb(0.32, 0.47, 0.76);
-            }
-            cr.set_line_width(3.0);
-            let _ = cr.stroke_preserve();
-            if cached && !mine {
-                let _ = cr.fill();
-            } else {
-                cr.set_operator(gtk::cairo::Operator::Clear);
-                let _ = cr.fill();
-            }
-        });
-        stop.append(&dot);
-        let tag = if held_rev == Some(choice.rev.as_str()) {
-            Some((t("Held"), "warning"))
-        } else if mine {
-            Some((t("You run this"), "success"))
-        } else if channel == Some(choice.version.as_str()) {
-            Some((t("In your channel"), "accent"))
-        } else {
-            None
-        };
-        if let Some((text, tone)) = tag {
-            let l = gtk::Label::new(Some(&text));
-            l.add_css_class("caption-heading");
-            l.add_css_class(tone);
-            stop.append(&l);
-        }
-        match &pick {
-            Some(pick) => {
-                let button = gtk::Button::builder()
-                    .child(&stop)
-                    .css_classes(["flat"])
-                    .build();
-                button.set_tooltip_text(Some(
-                    &t("Hold the app at {}").replace("{}", &choice.version),
-                ));
-                let (pick, choice) = (pick.clone(), choice.clone());
-                button.connect_clicked(move |_| pick(choice.clone()));
-                row.append(&button);
-            }
-            None => row.append(&stop),
-        }
-    }
-    card.append(&row);
-    Some(card)
-}
-
 /// The list item Nix App Center writes for the app, and in which file.
 fn written_card(file: &str, line: &str) -> gtk::Box {
     let card = ui::card(gtk::Orientation::Vertical, space::XS);
@@ -2660,94 +2504,6 @@ fn written_card(file: &str, line: &str) -> gtk::Box {
     card.append(&head);
     card.append(&ui::code_block(line));
     card
-}
-
-/// The nixpkgs release (else the latest) and the full history button.
-fn build_version_history(
-    container: &gtk::Box,
-    meta: &AppMeta,
-    nix_version: Option<&str>,
-    history: &[nix_app_center_core::VersionChoice],
-    installed: bool,
-    actions: VersionActions,
-    parent: gtk::Widget,
-) {
-    let VersionActions {
-        choose: on_choose,
-        unstable,
-    } = actions;
-    let badge = nix_version.map(|_| {
-        if installed {
-            let text = crate::i18n::pgettext("version badge", "Installed");
-            (text, Tone::Success)
-        } else {
-            (t("Available"), Tone::Neutral)
-        }
-    });
-    ui::clear(container);
-    let releases = match nix_version {
-        Some(v) => nix_app_center_core::nix_releases(&meta.releases, v, history),
-        None => meta.releases.clone(),
-    };
-    let Some(latest) = releases.first() else {
-        container.set_visible(false);
-        return;
-    };
-    let list = ui::boxed_list();
-    list.append(&version_history_row::row(
-        &latest.version,
-        latest.timestamp,
-        latest.description.as_deref(),
-        badge.as_ref().map(|(text, tone)| (text.as_str(), *tone)),
-        latest.url.as_deref(),
-    ));
-
-    if releases.len() > 1 {
-        let more = adw::ButtonRow::new();
-        more.set_title(&t("Release Notes"));
-        more.set_end_icon_name(Some("go-next-symbolic"));
-
-        more.connect_activated(move |_| {
-            let list = ui::boxed_list();
-            for (i, r) in releases.iter().enumerate() {
-                list.append(&version_history_row::row(
-                    &r.version,
-                    r.timestamp,
-                    r.description.as_deref(),
-                    badge
-                        .as_ref()
-                        .filter(|_| i == 0)
-                        .map(|(text, tone)| (text.as_str(), *tone)),
-                    r.url.as_deref(),
-                ));
-            }
-            ui::dialog(&t("Release Notes"), Size::Form, &list).present(Some(&parent));
-        });
-        list.append(&more);
-    }
-    if let Some((version, on_install)) = unstable {
-        let row = adw::ActionRow::builder()
-            .title(esc(&t("Version {} in Unstable").replace("{}", &version)))
-            .subtitle(esc(&t("Newer than your configuration's nixpkgs. Installing it holds the app at that revision.")))
-            .build();
-        let install = ui::row_button(&t("_Install"), Kind::Plain);
-        install.connect_clicked(move |_| on_install());
-        row.add_suffix(&install);
-        list.append(&row);
-    }
-    if let Some(on_choose) = on_choose {
-        let choose = adw::ButtonRow::new();
-        choose.set_title(&t("Choose a Version…"));
-        choose.set_end_icon_name(Some("go-next-symbolic"));
-        choose.set_tooltip_text(Some(&t(
-            "Keep the installed version, or pick an earlier one.",
-        )));
-        choose.connect_activated(move |_| on_choose());
-        list.append(&choose);
-    }
-
-    container.append(&list);
-    container.set_visible(true);
 }
 
 /// License card and what Nix knows on the left, web links on the right.

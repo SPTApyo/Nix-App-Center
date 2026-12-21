@@ -155,6 +155,25 @@ pub fn desktop_row(desktop_file: &std::path::Path, subtitle: &str) -> Option<adw
     Some(row)
 }
 
+/// The day of `ts` in full ("26 November 2026"); empty for 0.
+pub fn long_date(ts: i64) -> String {
+    if ts <= 0 {
+        return String::new();
+    }
+    gtk::glib::DateTime::from_unix_local(ts).map_or_else(|_| String::new(), in_full)
+}
+
+/// `day` (`YYYY-MM-DD`) in full, or as it is.
+pub fn long_day(day: &str) -> String {
+    gtk::glib::DateTime::from_iso8601(&format!("{day}T00:00:00Z"), None)
+        .map_or_else(|_| day.to_string(), in_full)
+}
+
+fn in_full(date: gtk::glib::DateTime) -> String {
+    date.format("%-d %B %Y")
+        .map_or_else(|_| String::new(), Into::into)
+}
+
 /// Age of `ts` ("Today", "2 weeks ago"); empty for 0.
 pub fn format_relative(ts: i64) -> String {
     let now = std::time::SystemTime::now()

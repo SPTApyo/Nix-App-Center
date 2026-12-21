@@ -106,6 +106,8 @@ button.choice:checked {
 }
 
 .task-indicator { padding: 2px var(--space-s); }
+/* Its icon under those of the pages above. */
+button.machine { padding: var(--space-xs) 14px; font-weight: normal; }
 
 
 /* ══ App icons (ui/app_icon.rs) ═══════════════════════════════════════════ */
@@ -187,19 +189,15 @@ list.boxed-list > row:nth-child(n+13), flowbox > flowboxchild:nth-child(n+13) { 
 .review-row > * { margin: var(--space-s); }
 .review-row button { font-size: smaller; }
 
-/* Thin bars in the color of the text. */
-.review-histogram-bar > trough,
-.review-histogram-bar > trough > progress {
-	min-height: 6px;
+.ratings progressbar > trough,
+.ratings progressbar > trough > progress {
+	min-height: 8px;
 	border-radius: var(--radius-round);
 }
-.review-histogram-bar > trough { background-color: alpha(@window_fg_color, .1); }
-.review-histogram-bar > trough > progress {
-	background-color: alpha(@window_fg_color, .4);
-	background-image: none;
-}
-.review-histogram image { color: alpha(@window_fg_color, .4); }
-.review-average { font-size: 5em; font-weight: 300; }
+.ratings progressbar > trough { background-color: alpha(@window_fg_color, .08); }
+.ratings progressbar > trough > progress { background: var(--star); }
+.ratings grid image { color: var(--star); }
+.review-average { font-size: 3.6em; font-weight: 800; line-height: 1; }
 
 
 /* ══ Tiles and grids ══════════════════════════════════════════════════════ */
@@ -352,9 +350,8 @@ button.lightbox, button.lightbox:hover {
 	color: var(--tone);
 }
 
-/* The last versions on a line. */
-.version-rail button.flat { padding: var(--space-xs) 0; margin: 0; }
-.version-rail label.dim-label { font-weight: normal; }
+/* The versions of an app. */
+.version-row { padding: var(--space-s); }
 
 
 /* ══ History ══════════════════════════════════════════════════════════════ */

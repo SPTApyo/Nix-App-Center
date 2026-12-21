@@ -70,11 +70,6 @@ pub fn reviews_for(app_id: &str, version: &str) -> Vec<Review> {
     fetched
 }
 
-/// The review ODRS ranks best.
-pub fn featured_review(reviews: &[Review]) -> Option<&Review> {
-    reviews.iter().max_by_key(|r| r.score)
-}
-
 fn fetch_reviews(app_id: &str, version: &str) -> Option<Vec<Review>> {
     let body = serde_json::json!({
         "user_hash": ANONYMOUS_HASH,
@@ -264,20 +259,8 @@ mod tests {
     }
 
     #[test]
-    fn featured_is_highest_score() {
-        let r = parse(FIXTURE);
-        // Reviews without text are dropped.
-        assert_eq!(featured_review(&r).unwrap().summary, "Excellent");
-    }
-
-    #[test]
     fn parse_tolerates_garbage() {
         assert!(parse("{\"error\": \"nope\"}").is_empty());
         assert!(parse("[{}]").is_empty());
-    }
-
-    #[test]
-    fn featured_of_empty_is_none() {
-        assert!(featured_review(&[]).is_none());
     }
 }

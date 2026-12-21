@@ -1,67 +1,38 @@
-//! The ratings histogram: average, stars, one bar per star level, total.
+//! The ratings card: the average and its stars, beside one bar per level.
 
 use gtk::prelude::*;
 use nix_app_center_core::Rating;
 
-use crate::i18n::t;
 use crate::ui::{self, icon, space};
 use crate::util::plural;
 
-/// The histogram of `rating`.
-pub fn histogram(rating: &Rating) -> gtk::Grid {
-    let grid = gtk::Grid::new();
-    ui::pad_panel(&grid);
-    grid.set_row_spacing(space::XS as u32);
-    grid.set_column_spacing(space::XS as u32);
-
+/// The card of `rating`.
+pub fn histogram(rating: &Rating) -> gtk::Box {
     let value = gtk::Label::new(Some(&format!("{:.1}", rating.stars)));
-    value.set_halign(gtk::Align::Start);
-    value.set_valign(gtk::Align::Center);
     value.add_css_class("review-average");
-    grid.attach(&value, 0, 0, 1, 1);
+    let stars = ui::stars(rating.stars, icon::SYMBOL);
+    stars.set_halign(gtk::Align::Center);
+    let total = ui::dim_label(&plural("{} rating", "{} ratings", rating.total as i64));
+    total.set_xalign(0.5);
 
-    let vbox = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
-    vbox.set_halign(gtk::Align::Start);
-    vbox.set_valign(gtk::Align::Center);
-    vbox.set_hexpand(true);
-    vbox.set_vexpand(true);
-    vbox.set_margin_start(space::XS);
-    vbox.set_margin_top(space::XS);
+    let average = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
+    average.set_valign(gtk::Align::Center);
+    average.append(&value);
+    average.append(&stars);
+    average.append(&total);
 
-    vbox.append(&ui::stars(rating.stars, icon::ROW));
-
-    let out_of = gtk::Label::new(Some(&t("out of 5 stars")));
-    out_of.set_halign(gtk::Align::Start);
-    out_of.set_valign(gtk::Align::Center);
-    out_of.add_css_class("caption");
-    vbox.append(&out_of);
-    grid.attach(&vbox, 1, 0, 1, 1);
-
-    grid.attach(&bars(rating), 0, 1, 2, 1);
-
-    let total = gtk::Label::new(Some(&plural(
-        "{} rating in total",
-        "{} ratings in total",
-        rating.total as i64,
-    )));
-    total.set_halign(gtk::Align::Start);
-    total.set_valign(gtk::Align::Center);
-    total.set_hexpand(true);
-    total.set_margin_top(space::XS);
-    grid.attach(&total, 0, 2, 2, 1);
-
-    grid
+    let card = ui::card(gtk::Orientation::Horizontal, space::XL);
+    card.add_css_class("ratings");
+    card.append(&average);
+    card.append(&bars(rating));
+    card
 }
 
-/// The stars naming each bar, as high as its text would be.
-const STAR: i32 = 12;
-
 fn bars(rating: &Rating) -> gtk::Grid {
-    let g = gtk::Grid::new();
-    g.set_row_spacing(space::XXS as u32);
-    g.set_column_spacing(space::XXS as u32);
-    g.add_css_class("review-histogram");
-
+    let grid = gtk::Grid::new();
+    grid.set_row_spacing(space::XS as u32);
+    grid.set_column_spacing(space::S as u32);
+    grid.set_valign(gtk::Align::Center);
     let counts = [
         rating.star5,
         rating.star4,
@@ -69,28 +40,27 @@ fn bars(rating: &Rating) -> gtk::Grid {
         rating.star2,
         rating.star1,
     ];
-    // Bars relative to the most frequent level.
-    let max = counts.iter().copied().max().unwrap_or(0).max(1);
-
-    for (row, count) in counts.iter().enumerate() {
-        let level = 5 - row as i32;
+    let total = counts.iter().sum::<u64>().max(1);
+    for (row, count) in counts.into_iter().enumerate() {
+        let level = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
+        let number = gtk::Label::new(Some(&(5 - row).to_string()));
+        number.add_css_class("numeric");
+        level.append(&number);
+        level.append(&gtk::Image::from_icon_name("starred-symbolic"));
 
         let bar = gtk::ProgressBar::new();
-        bar.set_fraction(*count as f64 / max as f64);
-        bar.set_halign(gtk::Align::Fill);
+        bar.set_fraction(count as f64 / total as f64);
         bar.set_hexpand(true);
         bar.set_valign(gtk::Align::Center);
-        bar.set_height_request(6);
-        bar.set_margin_end(space::XS);
-        bar.add_css_class("review-histogram-bar");
-        g.attach(&bar, 0, row as i32, 1, 1);
 
-        for col in 1..=level {
-            let star = gtk::Image::from_icon_name("starred-symbolic");
-            star.set_pixel_size(STAR);
-            star.set_sensitive(false);
-            g.attach(&star, col, row as i32, 1, 1);
-        }
+        let count = ui::dim_label(&count.to_string());
+        count.set_xalign(1.0);
+        count.add_css_class("numeric");
+
+        let row = row as i32;
+        grid.attach(&level, 0, row, 1, 1);
+        grid.attach(&bar, 1, row, 1, 1);
+        grid.attach(&count, 2, row, 1, 1);
     }
-    g
+    grid
 }

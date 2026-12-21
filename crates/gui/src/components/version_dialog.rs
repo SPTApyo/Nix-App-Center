@@ -57,14 +57,9 @@ pub fn present(
     });
     list.append(&top);
     for choice in choices {
-        let source = if choice.cached {
-            t("Ready to download")
-        } else {
-            t("Builds on your computer")
-        };
         let row = adw::ActionRow::builder()
             .title(esc(&choice.version))
-            .subtitle(esc(&format!("{} · {source}", choice.date)))
+            .subtitle(esc(&crate::components::details::versions::origin(&choice)))
             .activatable(true)
             .build();
         if installed.as_deref() == Some(choice.version.as_str()) {

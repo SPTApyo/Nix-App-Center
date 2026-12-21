@@ -12,3 +12,4 @@ pub mod review_histogram;
 pub mod review_row;
 pub mod screenshot_carousel;
 pub mod version_history_row;
+pub mod versions;

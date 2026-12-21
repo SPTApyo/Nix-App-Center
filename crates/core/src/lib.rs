@@ -101,9 +101,7 @@ pub use progress::{refusal, Phase, Refusal, StreamEvent};
 pub use ratings::{rating_for, Rating};
 pub use required_file::{add_required_file, required_file, RequiredFile};
 pub use resolve::{report_mapping, resolve_app_id};
-pub use reviews::{
-    act_on_review, featured_review, reviews_for, submit_review, Review, ReviewAction,
-};
+pub use reviews::{act_on_review, reviews_for, submit_review, Review, ReviewAction};
 pub use search::{results_meta, search, search_apps, ResultMeta, SearchResult};
 /// A setting's value, as JSON.
 pub use serde_json::Value as SettingValue;
