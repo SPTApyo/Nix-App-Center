@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 22:04+0100\n"
+"POT-Creation-Date: 2026-12-21 22:12+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Hindi\n"
@@ -15,19 +15,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: crates/core/src/config_gen.rs:621
+#: crates/core/src/config_attach.rs:148
+msgid ""
+"The file changed since the change was shown. Look at it again, then retry."
+msgstr "बदलाव दिखाए जाने के बाद फ़ाइल बदल गई है। इसे फिर से देखें, फिर दोबारा कोशिश करें।"
+
+#: crates/core/src/config_gen.rs:679
 msgid "The build gave an unexpected result."
 msgstr "बिल्ड का परिणाम अपेक्षित नहीं था।"
 
-#: crates/core/src/config_gen.rs:709
+#: crates/core/src/config_gen.rs:769
 msgid "Building as administrator: the changes cannot be shown first."
 msgstr "व्यवस्थापक के रूप में बिल्ड हो रहा है: बदलाव पहले नहीं दिखाए जा सकते।"
 
-#: crates/core/src/config_gen.rs:888 crates/core/src/paths.rs:67
+#: crates/core/src/config_gen.rs:944 crates/core/src/paths.rs:71
 msgid "Authentication was cancelled."
 msgstr "प्रमाणीकरण रद्द कर दिया गया।"
 
-#: crates/core/src/config_gen.rs:891 crates/core/src/paths.rs:71
+#: crates/core/src/config_gen.rs:947 crates/core/src/paths.rs:75
 msgid "Administrator rights were refused."
 msgstr "प्रशासक अधिकार अस्वीकार कर दिए गए।"
 
@@ -35,22 +40,33 @@ msgstr "प्रशासक अधिकार अस्वीकार कर
 msgid "Flatpak could not remove the app."
 msgstr "Flatpak ऐप को हटा नहीं सका।"
 
-#: crates/core/src/manifest.rs:130
+#: crates/core/src/manifest.rs:140
 msgid ""
 "The list of your apps (kept.json) is damaged. Fix or remove it, then try "
 "again."
 msgstr ""
 "आपके ऐप की सूची (kept.json) खराब है। इसे ठीक करें या हटाएँ, फिर दोबारा कोशिश करें।"
 
-#: crates/core/src/manifest.rs:252 crates/core/src/manifest.rs:283
+#: crates/core/src/manifest.rs:147
+#, rust-format
+msgid ""
+"The Nix App Center files of your configuration hold apps your app list "
+"(kept.json) does not have: {}. Nothing was written, so they are kept. "
+"Restore the kept.json they come from, or delete these files to start over."
+msgstr ""
+"आपके कॉन्फ़िगरेशन की Nix App Center फ़ाइलों में ऐसे ऐप हैं जो आपकी ऐप सूची (kept.json) में "
+"नहीं हैं: {}। कुछ भी नहीं लिखा गया, इसलिए वे बने रहेंगे। जिस kept.json से वे आए हैं उसे "
+"वापस लाएँ, या नए सिरे से शुरू करने के लिए इन फ़ाइलों को हटाएँ।"
+
+#: crates/core/src/manifest.rs:298 crates/core/src/manifest.rs:329
 msgid "This option cannot be set here."
 msgstr "यह विकल्प यहाँ सेट नहीं किया जा सकता।"
 
-#: crates/core/src/manifest.rs:412
+#: crates/core/src/manifest.rs:474
 msgid "The nixpkgs revision in use is unknown."
 msgstr "उपयोग में nixpkgs संशोधन अज्ञात है।"
 
-#: crates/core/src/manifest.rs:424
+#: crates/core/src/manifest.rs:486
 msgid "This is not a nixpkgs revision."
 msgstr "यह nixpkgs संशोधन नहीं है।"
 
@@ -350,13 +366,21 @@ msgstr "अन्य उपयोगकर्ताओं के साथ भ�
 msgid "Sharing physical location with other users"
 msgstr "अन्य उपयोगकर्ताओं के साथ भौतिक स्थान साझा किया जाता है"
 
-#: crates/core/src/paths.rs:52
+#: crates/core/src/paths.rs:56
 msgid "Writing there needs administrator rights, and pkexec is missing."
 msgstr "वहाँ लिखने के लिए प्रशासक अधिकार चाहिए, और pkexec मौजूद नहीं है।"
 
-#: crates/core/src/paths.rs:74
+#: crates/core/src/paths.rs:78
 msgid "Writing the configuration failed."
 msgstr "कॉन्फ़िगरेशन लिखना विफल रहा।"
+
+#: crates/core/src/resolve.rs:71
+msgid ""
+"Your app mapping fixes (app-mapping.json) are damaged. Fix or remove the "
+"file, then try again."
+msgstr ""
+"आपके ऐप मैपिंग सुधार (app-mapping.json) खराब हो गए हैं। फ़ाइल ठीक करें या हटाएँ, फिर "
+"दोबारा कोशिश करें।"
 
 #: crates/core/src/reviews.rs:151
 msgid "No random source to create your reviewer id."
@@ -424,7 +448,7 @@ msgid "Your configuration changed: rebuild it to install or remove the apps."
 msgstr ""
 "आपका कॉन्फ़िगरेशन बदल गया है: ऐप्स इंस्टॉल करने या हटाने के लिए इसे फिर से बिल्ड करें।"
 
-#: crates/gui/src/app.rs:168 crates/gui/src/components/apply_dialog.rs:860
+#: crates/gui/src/app.rs:168 crates/gui/src/components/apply_dialog.rs:865
 #: crates/gui/src/views/detail.rs:1958 crates/gui/src/views/installed.rs:326
 msgid "Applying Configuration"
 msgstr "कॉन्फ़िगरेशन लागू किया जा रहा है"
@@ -690,54 +714,54 @@ msgstr ""
 msgid "Stopping after the current step…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:492
+#: crates/gui/src/components/apply_dialog.rs:493
 #, rust-format
 msgid ""
 "Only {} free on the disk: the build may run out of space. Storage can free "
 "some."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:501
+#: crates/gui/src/components/apply_dialog.rs:502
 msgid ""
 "Your own apply command runs as it is: the changes cannot be shown first."
 msgstr ""
 "आपका अपना लागू करने का कमांड जैसा है वैसा चलता है: बदलाव पहले नहीं दिखाए जा सकते।"
 
-#: crates/gui/src/components/apply_dialog.rs:581
+#: crates/gui/src/components/apply_dialog.rs:582
 msgid "Working…"
 msgstr "काम चल रहा है…"
 
-#: crates/gui/src/components/apply_dialog.rs:601
+#: crates/gui/src/components/apply_dialog.rs:603
 msgid "The disk is full. Free up space in Storage, then apply again."
 msgstr "डिस्क भर गई है। स्टोरेज में जगह खाली करें, फिर दोबारा लागू करें।"
 
-#: crates/gui/src/components/apply_dialog.rs:608
+#: crates/gui/src/components/apply_dialog.rs:612
 msgid "Stopped"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:632
+#: crates/gui/src/components/apply_dialog.rs:636
 msgid "Done"
 msgstr "हो गया"
 
-#: crates/gui/src/components/apply_dialog.rs:633
+#: crates/gui/src/components/apply_dialog.rs:637
 msgid "finished"
 msgstr "पूरा हुआ"
 
-#: crates/gui/src/components/apply_dialog.rs:655
+#: crates/gui/src/components/apply_dialog.rs:659
 msgid "Failed"
 msgstr "विफल"
 
-#: crates/gui/src/components/apply_dialog.rs:727
+#: crates/gui/src/components/apply_dialog.rs:732
 msgid "Logs"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:740
+#: crates/gui/src/components/apply_dialog.rs:745
 msgid ""
 "Your configuration did not pass these NixOS checks. Change it, then try "
 "again."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:772
+#: crates/gui/src/components/apply_dialog.rs:777
 #, rust-format
 msgid ""
 "The package needs {} and nixpkgs may not download it, often because of a "
@@ -745,55 +769,55 @@ msgid ""
 "apply goes on with it."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:781
+#: crates/gui/src/components/apply_dialog.rs:786
 #, fuzzy
 msgid "_Open the Download Page"
 msgstr "डाउनलोड पेज (_P)"
 
-#: crates/gui/src/components/apply_dialog.rs:785
+#: crates/gui/src/components/apply_dialog.rs:790
 #, fuzzy
 msgid "_Choose the File…"
 msgstr "संस्करण चुनें…"
 
-#: crates/gui/src/components/apply_dialog.rs:793
+#: crates/gui/src/components/apply_dialog.rs:798
 #, rust-format
 msgid "Choose {}"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:803
+#: crates/gui/src/components/apply_dialog.rs:808
 msgid "Adding it to the Nix store…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:812
+#: crates/gui/src/components/apply_dialog.rs:817
 #, fuzzy
 msgid "Added. Apply again to install it."
 msgstr "आपके कॉन्फ़िगरेशन में जोड़ा गया। इंस्टॉल करने के लिए इसे लागू करें।"
 
-#: crates/gui/src/components/apply_dialog.rs:827
+#: crates/gui/src/components/apply_dialog.rs:832
 msgid "_Undo"
 msgstr "पूर्ववत करें (_U)"
 
-#: crates/gui/src/components/apply_dialog.rs:829
+#: crates/gui/src/components/apply_dialog.rs:834
 msgid "Go back to the version running before."
 msgstr "पहले चल रहे संस्करण पर वापस जाएँ।"
 
-#: crates/gui/src/components/apply_dialog.rs:877
+#: crates/gui/src/components/apply_dialog.rs:882
 msgid "Review the Changes"
 msgstr "बदलावों की समीक्षा करें"
 
-#: crates/gui/src/components/apply_dialog.rs:884
+#: crates/gui/src/components/apply_dialog.rs:889
 msgid "The kernel changes: restart the computer to use the new one."
 msgstr "कर्नेल बदल रहा है: नया उपयोग करने के लिए कंप्यूटर को फिर से शुरू करें।"
 
-#: crates/gui/src/components/apply_dialog.rs:889
+#: crates/gui/src/components/apply_dialog.rs:894
 msgid "These changes apply to every user of this computer."
 msgstr "ये बदलाव इस कंप्यूटर के हर उपयोगकर्ता पर लागू होते हैं।"
 
-#: crates/gui/src/components/apply_dialog.rs:929
+#: crates/gui/src/components/apply_dialog.rs:934
 #: crates/gui/src/components/cache_dialog.rs:63
 #: crates/gui/src/components/consent_dialog.rs:26
 #: crates/gui/src/components/consent_dialog.rs:40
-#: crates/gui/src/components/details/nix_editor.rs:126
+#: crates/gui/src/components/details/nix_editor.rs:132
 #: crates/gui/src/components/details/review_row.rs:113
 #: crates/gui/src/components/go_back.rs:51 crates/gui/src/views/detail.rs:1493
 #: crates/gui/src/views/detail.rs:1665 crates/gui/src/views/storage.rs:642
@@ -801,52 +825,52 @@ msgstr "ये बदलाव इस कंप्यूटर के हर उ
 msgid "_Cancel"
 msgstr "रद्द करें (_C)"
 
-#: crates/gui/src/components/apply_dialog.rs:930
+#: crates/gui/src/components/apply_dialog.rs:935
 msgid "_Apply Changes"
 msgstr "बदलाव लागू करें (_A)"
 
-#: crates/gui/src/components/apply_dialog.rs:955
+#: crates/gui/src/components/apply_dialog.rs:960
 #, rust-format
 msgid "{} updated"
 msgid_plural "{} updated"
 msgstr[0] "{} अपडेट हुआ"
 msgstr[1] "{} अपडेट हुए"
 
-#: crates/gui/src/components/apply_dialog.rs:959
+#: crates/gui/src/components/apply_dialog.rs:964
 #, rust-format
 msgid "{} added"
 msgid_plural "{} added"
 msgstr[0] "{} जोड़ा गया"
 msgstr[1] "{} जोड़े गए"
 
-#: crates/gui/src/components/apply_dialog.rs:963
+#: crates/gui/src/components/apply_dialog.rs:968
 #, rust-format
 msgid "{} removed"
 msgid_plural "{} removed"
 msgstr[0] "{} हटाया गया"
 msgstr[1] "{} हटाए गए"
 
-#: crates/gui/src/components/apply_dialog.rs:967
+#: crates/gui/src/components/apply_dialog.rs:972
 #, rust-format
 msgid "{} rebuilt"
 msgid_plural "{} rebuilt"
 msgstr[0] "{} फिर से बिल्ड हुआ"
 msgstr[1] "{} फिर से बिल्ड हुए"
 
-#: crates/gui/src/components/apply_dialog.rs:975
+#: crates/gui/src/components/apply_dialog.rs:980
 msgid "No package changes, only settings."
 msgstr "कोई पैकेज नहीं बदलता, केवल सेटिंग्स।"
 
-#: crates/gui/src/components/apply_dialog.rs:988
+#: crates/gui/src/components/apply_dialog.rs:993
 #, rust-format
 msgid "Added: {}"
 msgstr "जोड़ा गया: {}"
 
-#: crates/gui/src/components/apply_dialog.rs:989
+#: crates/gui/src/components/apply_dialog.rs:994
 msgid "Removed"
 msgstr "हटाया गया"
 
-#: crates/gui/src/components/apply_dialog.rs:991
+#: crates/gui/src/components/apply_dialog.rs:996
 msgid "Rebuilt"
 msgstr "फिर से बिल्ड किया गया"
 
@@ -1208,38 +1232,38 @@ msgstr "जाँचें (_H)"
 
 #: crates/gui/src/components/details/nix_editor.rs:123
 msgid ""
-"Evaluates the whole configuration (dry-build) without applying anything. May "
-"take 1 to 2 minutes."
+"Evaluates the whole saved configuration (dry-build) without applying "
+"anything. May take 1 to 2 minutes. Save your edits first."
 msgstr ""
-"कुछ भी लागू किए बिना पूरे कॉन्फ़िगरेशन का मूल्यांकन करता है (dry-build)। इसमें 1 से 2 मिनट "
-"लग सकते हैं।"
+"पूरे सहेजे गए कॉन्फ़िगरेशन का मूल्यांकन (dry-build) करता है, कुछ भी लागू किए बिना। इसमें 1 "
+"से 2 मिनट लग सकते हैं। पहले अपने बदलाव सहेजें।"
 
-#: crates/gui/src/components/details/nix_editor.rs:136
+#: crates/gui/src/components/details/nix_editor.rs:142
 msgid "User scope:"
 msgstr "उपयोगकर्ता दायरा:"
 
-#: crates/gui/src/components/details/nix_editor.rs:137
+#: crates/gui/src/components/details/nix_editor.rs:143
 msgid "System scope:"
 msgstr "सिस्टम दायरा:"
 
-#: crates/gui/src/components/details/nix_editor.rs:146
+#: crates/gui/src/components/details/nix_editor.rs:152
 msgid "✓ Valid syntax"
 msgstr "✓ मान्य सिंटैक्स"
 
-#: crates/gui/src/components/details/nix_editor.rs:201
+#: crates/gui/src/components/details/nix_editor.rs:209
 #, rust-format
 msgid "Advanced Options: {}"
 msgstr "उन्नत विकल्प: {}"
 
-#: crates/gui/src/components/details/nix_editor.rs:219
+#: crates/gui/src/components/details/nix_editor.rs:227
 msgid "⏳ Checking the configuration (dry-build)…"
 msgstr "⏳ कॉन्फ़िगरेशन की जाँच हो रही है (dry-build)…"
 
-#: crates/gui/src/components/details/nix_editor.rs:234
+#: crates/gui/src/components/details/nix_editor.rs:243
 msgid "✓ The whole configuration evaluates, options and types included"
 msgstr "✓ पूरे कॉन्फ़िगरेशन का मूल्यांकन होता है, विकल्प और प्रकार सहित"
 
-#: crates/gui/src/components/details/nix_editor.rs:242
+#: crates/gui/src/components/details/nix_editor.rs:251
 #, rust-format
 msgid "Cannot check: {}"
 msgstr "जाँच नहीं हो सकती: {}"
@@ -1414,17 +1438,17 @@ msgstr "वापस जाएँ (_G)"
 msgid "This version no longer exists."
 msgstr "यह संस्करण अब मौजूद नहीं है।"
 
-#: crates/gui/src/components/go_back.rs:83
+#: crates/gui/src/components/go_back.rs:86
 #, rust-format
 msgid "Back to the version of {}."
 msgstr "{} के संस्करण पर वापस आ गए।"
 
-#: crates/gui/src/components/go_back.rs:84
+#: crates/gui/src/components/go_back.rs:87
 #, rust-format
 msgid "Back to the version of {}. Your configuration is unchanged."
 msgstr "{} के संस्करण पर वापस आ गए। आपका कॉन्फ़िगरेशन नहीं बदला।"
 
-#: crates/gui/src/components/go_back.rs:94
+#: crates/gui/src/components/go_back.rs:97
 msgid "Going Back"
 msgstr "वापस जा रहे हैं"
 

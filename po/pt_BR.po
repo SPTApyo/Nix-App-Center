@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 22:04+0100\n"
+"POT-Creation-Date: 2026-12-21 22:12+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -15,20 +15,27 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: crates/core/src/config_gen.rs:621
+#: crates/core/src/config_attach.rs:148
+msgid ""
+"The file changed since the change was shown. Look at it again, then retry."
+msgstr ""
+"O arquivo mudou desde que a alteração foi mostrada. Verifique-o novamente e "
+"tente de novo."
+
+#: crates/core/src/config_gen.rs:679
 msgid "The build gave an unexpected result."
 msgstr "A compilação deu um resultado inesperado."
 
-#: crates/core/src/config_gen.rs:709
+#: crates/core/src/config_gen.rs:769
 msgid "Building as administrator: the changes cannot be shown first."
 msgstr ""
 "Compilando como administrador: as mudanças não podem ser mostradas antes."
 
-#: crates/core/src/config_gen.rs:888 crates/core/src/paths.rs:67
+#: crates/core/src/config_gen.rs:944 crates/core/src/paths.rs:71
 msgid "Authentication was cancelled."
 msgstr "A autenticação foi cancelada."
 
-#: crates/core/src/config_gen.rs:891 crates/core/src/paths.rs:71
+#: crates/core/src/config_gen.rs:947 crates/core/src/paths.rs:75
 msgid "Administrator rights were refused."
 msgstr "As permissões de administrador foram recusadas."
 
@@ -36,7 +43,7 @@ msgstr "As permissões de administrador foram recusadas."
 msgid "Flatpak could not remove the app."
 msgstr "O Flatpak não conseguiu remover o aplicativo."
 
-#: crates/core/src/manifest.rs:130
+#: crates/core/src/manifest.rs:140
 msgid ""
 "The list of your apps (kept.json) is damaged. Fix or remove it, then try "
 "again."
@@ -44,15 +51,26 @@ msgstr ""
 "A lista dos seus apps (kept.json) está danificada. Corrija-a ou remova-a e "
 "tente de novo."
 
-#: crates/core/src/manifest.rs:252 crates/core/src/manifest.rs:283
+#: crates/core/src/manifest.rs:147
+#, rust-format
+msgid ""
+"The Nix App Center files of your configuration hold apps your app list "
+"(kept.json) does not have: {}. Nothing was written, so they are kept. "
+"Restore the kept.json they come from, or delete these files to start over."
+msgstr ""
+"Os arquivos do Nix App Center da sua configuração contêm apps que sua lista "
+"de apps (kept.json) não tem: {}. Nada foi gravado, então eles são mantidos. "
+"Restaure o kept.json de onde vieram ou exclua esses arquivos para recomeçar."
+
+#: crates/core/src/manifest.rs:298 crates/core/src/manifest.rs:329
 msgid "This option cannot be set here."
 msgstr "Esta opção não pode ser definida aqui."
 
-#: crates/core/src/manifest.rs:412
+#: crates/core/src/manifest.rs:474
 msgid "The nixpkgs revision in use is unknown."
 msgstr "A revisão do nixpkgs em uso é desconhecida."
 
-#: crates/core/src/manifest.rs:424
+#: crates/core/src/manifest.rs:486
 msgid "This is not a nixpkgs revision."
 msgstr "Isto não é uma revisão do nixpkgs."
 
@@ -360,13 +378,21 @@ msgstr "Sem compartilhamento da localização física com outros usuários"
 msgid "Sharing physical location with other users"
 msgstr "Compartilhamento da localização física com outros usuários"
 
-#: crates/core/src/paths.rs:52
+#: crates/core/src/paths.rs:56
 msgid "Writing there needs administrator rights, and pkexec is missing."
 msgstr "Gravar ali exige permissões de administrador, e o pkexec está ausente."
 
-#: crates/core/src/paths.rs:74
+#: crates/core/src/paths.rs:78
 msgid "Writing the configuration failed."
 msgstr "Falha ao gravar a configuração."
+
+#: crates/core/src/resolve.rs:71
+msgid ""
+"Your app mapping fixes (app-mapping.json) are damaged. Fix or remove the "
+"file, then try again."
+msgstr ""
+"Suas correções de mapeamento de apps (app-mapping.json) estão danificadas. "
+"Corrija ou remova o arquivo e tente novamente."
 
 #: crates/core/src/reviews.rs:151
 msgid "No random source to create your reviewer id."
@@ -434,7 +460,7 @@ msgid "Your configuration changed: rebuild it to install or remove the apps."
 msgstr ""
 "Sua configuração mudou: reconstrua-a para instalar ou remover os aplicativos."
 
-#: crates/gui/src/app.rs:168 crates/gui/src/components/apply_dialog.rs:860
+#: crates/gui/src/app.rs:168 crates/gui/src/components/apply_dialog.rs:865
 #: crates/gui/src/views/detail.rs:1958 crates/gui/src/views/installed.rs:326
 msgid "Applying Configuration"
 msgstr "Aplicando a configuração"
@@ -700,55 +726,55 @@ msgstr ""
 msgid "Stopping after the current step…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:492
+#: crates/gui/src/components/apply_dialog.rs:493
 #, rust-format
 msgid ""
 "Only {} free on the disk: the build may run out of space. Storage can free "
 "some."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:501
+#: crates/gui/src/components/apply_dialog.rs:502
 msgid ""
 "Your own apply command runs as it is: the changes cannot be shown first."
 msgstr ""
 "O seu próprio comando de aplicação roda como está: as mudanças não podem ser "
 "mostradas antes."
 
-#: crates/gui/src/components/apply_dialog.rs:581
+#: crates/gui/src/components/apply_dialog.rs:582
 msgid "Working…"
 msgstr "Trabalhando…"
 
-#: crates/gui/src/components/apply_dialog.rs:601
+#: crates/gui/src/components/apply_dialog.rs:603
 msgid "The disk is full. Free up space in Storage, then apply again."
 msgstr "O disco está cheio. Libere espaço em Armazenamento e aplique de novo."
 
-#: crates/gui/src/components/apply_dialog.rs:608
+#: crates/gui/src/components/apply_dialog.rs:612
 msgid "Stopped"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:632
+#: crates/gui/src/components/apply_dialog.rs:636
 msgid "Done"
 msgstr "Concluído"
 
-#: crates/gui/src/components/apply_dialog.rs:633
+#: crates/gui/src/components/apply_dialog.rs:637
 msgid "finished"
 msgstr "concluído"
 
-#: crates/gui/src/components/apply_dialog.rs:655
+#: crates/gui/src/components/apply_dialog.rs:659
 msgid "Failed"
 msgstr "Falhou"
 
-#: crates/gui/src/components/apply_dialog.rs:727
+#: crates/gui/src/components/apply_dialog.rs:732
 msgid "Logs"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:740
+#: crates/gui/src/components/apply_dialog.rs:745
 msgid ""
 "Your configuration did not pass these NixOS checks. Change it, then try "
 "again."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:772
+#: crates/gui/src/components/apply_dialog.rs:777
 #, rust-format
 msgid ""
 "The package needs {} and nixpkgs may not download it, often because of a "
@@ -756,55 +782,55 @@ msgid ""
 "apply goes on with it."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:781
+#: crates/gui/src/components/apply_dialog.rs:786
 #, fuzzy
 msgid "_Open the Download Page"
 msgstr "_Página de download"
 
-#: crates/gui/src/components/apply_dialog.rs:785
+#: crates/gui/src/components/apply_dialog.rs:790
 #, fuzzy
 msgid "_Choose the File…"
 msgstr "Escolher uma versão…"
 
-#: crates/gui/src/components/apply_dialog.rs:793
+#: crates/gui/src/components/apply_dialog.rs:798
 #, rust-format
 msgid "Choose {}"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:803
+#: crates/gui/src/components/apply_dialog.rs:808
 msgid "Adding it to the Nix store…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:812
+#: crates/gui/src/components/apply_dialog.rs:817
 #, fuzzy
 msgid "Added. Apply again to install it."
 msgstr "Adicionado à sua configuração. Aplique-a para instalar."
 
-#: crates/gui/src/components/apply_dialog.rs:827
+#: crates/gui/src/components/apply_dialog.rs:832
 msgid "_Undo"
 msgstr "_Desfazer"
 
-#: crates/gui/src/components/apply_dialog.rs:829
+#: crates/gui/src/components/apply_dialog.rs:834
 msgid "Go back to the version running before."
 msgstr "Voltar à versão que rodava antes."
 
-#: crates/gui/src/components/apply_dialog.rs:877
+#: crates/gui/src/components/apply_dialog.rs:882
 msgid "Review the Changes"
 msgstr "Revisar as alterações"
 
-#: crates/gui/src/components/apply_dialog.rs:884
+#: crates/gui/src/components/apply_dialog.rs:889
 msgid "The kernel changes: restart the computer to use the new one."
 msgstr "O kernel muda: reinicie o computador para usar o novo."
 
-#: crates/gui/src/components/apply_dialog.rs:889
+#: crates/gui/src/components/apply_dialog.rs:894
 msgid "These changes apply to every user of this computer."
 msgstr "Estas alterações valem para todos os usuários deste computador."
 
-#: crates/gui/src/components/apply_dialog.rs:929
+#: crates/gui/src/components/apply_dialog.rs:934
 #: crates/gui/src/components/cache_dialog.rs:63
 #: crates/gui/src/components/consent_dialog.rs:26
 #: crates/gui/src/components/consent_dialog.rs:40
-#: crates/gui/src/components/details/nix_editor.rs:126
+#: crates/gui/src/components/details/nix_editor.rs:132
 #: crates/gui/src/components/details/review_row.rs:113
 #: crates/gui/src/components/go_back.rs:51 crates/gui/src/views/detail.rs:1493
 #: crates/gui/src/views/detail.rs:1665 crates/gui/src/views/storage.rs:642
@@ -812,52 +838,52 @@ msgstr "Estas alterações valem para todos os usuários deste computador."
 msgid "_Cancel"
 msgstr "_Cancelar"
 
-#: crates/gui/src/components/apply_dialog.rs:930
+#: crates/gui/src/components/apply_dialog.rs:935
 msgid "_Apply Changes"
 msgstr "_Aplicar as alterações"
 
-#: crates/gui/src/components/apply_dialog.rs:955
+#: crates/gui/src/components/apply_dialog.rs:960
 #, rust-format
 msgid "{} updated"
 msgid_plural "{} updated"
 msgstr[0] "{} atualizado"
 msgstr[1] "{} atualizados"
 
-#: crates/gui/src/components/apply_dialog.rs:959
+#: crates/gui/src/components/apply_dialog.rs:964
 #, rust-format
 msgid "{} added"
 msgid_plural "{} added"
 msgstr[0] "{} adicionado"
 msgstr[1] "{} adicionados"
 
-#: crates/gui/src/components/apply_dialog.rs:963
+#: crates/gui/src/components/apply_dialog.rs:968
 #, rust-format
 msgid "{} removed"
 msgid_plural "{} removed"
 msgstr[0] "{} removido"
 msgstr[1] "{} removidos"
 
-#: crates/gui/src/components/apply_dialog.rs:967
+#: crates/gui/src/components/apply_dialog.rs:972
 #, rust-format
 msgid "{} rebuilt"
 msgid_plural "{} rebuilt"
 msgstr[0] "{} recompilado"
 msgstr[1] "{} recompilados"
 
-#: crates/gui/src/components/apply_dialog.rs:975
+#: crates/gui/src/components/apply_dialog.rs:980
 msgid "No package changes, only settings."
 msgstr "Nenhum pacote muda, só configurações."
 
-#: crates/gui/src/components/apply_dialog.rs:988
+#: crates/gui/src/components/apply_dialog.rs:993
 #, rust-format
 msgid "Added: {}"
 msgstr "Adicionado: {}"
 
-#: crates/gui/src/components/apply_dialog.rs:989
+#: crates/gui/src/components/apply_dialog.rs:994
 msgid "Removed"
 msgstr "Removido"
 
-#: crates/gui/src/components/apply_dialog.rs:991
+#: crates/gui/src/components/apply_dialog.rs:996
 msgid "Rebuilt"
 msgstr "Recompilado"
 
@@ -1231,38 +1257,38 @@ msgstr "_Verificar"
 
 #: crates/gui/src/components/details/nix_editor.rs:123
 msgid ""
-"Evaluates the whole configuration (dry-build) without applying anything. May "
-"take 1 to 2 minutes."
+"Evaluates the whole saved configuration (dry-build) without applying "
+"anything. May take 1 to 2 minutes. Save your edits first."
 msgstr ""
-"Avalia toda a configuração (dry-build) sem aplicar nada. Pode levar de 1 a 2 "
-"minutos."
+"Avalia toda a configuração salva (dry-build) sem aplicar nada. Pode levar de "
+"1 a 2 minutos. Salve suas edições primeiro."
 
-#: crates/gui/src/components/details/nix_editor.rs:136
+#: crates/gui/src/components/details/nix_editor.rs:142
 msgid "User scope:"
 msgstr "Escopo do usuário:"
 
-#: crates/gui/src/components/details/nix_editor.rs:137
+#: crates/gui/src/components/details/nix_editor.rs:143
 msgid "System scope:"
 msgstr "Escopo do sistema:"
 
-#: crates/gui/src/components/details/nix_editor.rs:146
+#: crates/gui/src/components/details/nix_editor.rs:152
 msgid "✓ Valid syntax"
 msgstr "✓ Sintaxe válida"
 
-#: crates/gui/src/components/details/nix_editor.rs:201
+#: crates/gui/src/components/details/nix_editor.rs:209
 #, rust-format
 msgid "Advanced Options: {}"
 msgstr "Opções avançadas: {}"
 
-#: crates/gui/src/components/details/nix_editor.rs:219
+#: crates/gui/src/components/details/nix_editor.rs:227
 msgid "⏳ Checking the configuration (dry-build)…"
 msgstr "⏳ Verificando a configuração (dry-build)…"
 
-#: crates/gui/src/components/details/nix_editor.rs:234
+#: crates/gui/src/components/details/nix_editor.rs:243
 msgid "✓ The whole configuration evaluates, options and types included"
 msgstr "✓ Toda a configuração é avaliada, incluindo opções e tipos"
 
-#: crates/gui/src/components/details/nix_editor.rs:242
+#: crates/gui/src/components/details/nix_editor.rs:251
 #, rust-format
 msgid "Cannot check: {}"
 msgstr "Não foi possível verificar: {}"
@@ -1441,17 +1467,17 @@ msgstr "_Voltar"
 msgid "This version no longer exists."
 msgstr "Esta versão não existe mais."
 
-#: crates/gui/src/components/go_back.rs:83
+#: crates/gui/src/components/go_back.rs:86
 #, rust-format
 msgid "Back to the version of {}."
 msgstr "De volta à versão de {}."
 
-#: crates/gui/src/components/go_back.rs:84
+#: crates/gui/src/components/go_back.rs:87
 #, rust-format
 msgid "Back to the version of {}. Your configuration is unchanged."
 msgstr "De volta à versão de {}. Sua configuração não mudou."
 
-#: crates/gui/src/components/go_back.rs:94
+#: crates/gui/src/components/go_back.rs:97
 msgid "Going Back"
 msgstr "Voltando"
 

@@ -26,6 +26,12 @@ use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
+    // The version touches no data: root may ask it.
+    let version = matches!(args.get(1).map(String::as_str), Some("--version" | "-V"));
+    if nix_app_center_core::is_root() && !version {
+        eprintln!("{}", nix_app_center_core::ROOT_REFUSAL);
+        return ExitCode::FAILURE;
+    }
 
     match args.get(1).map(String::as_str) {
         Some("--version" | "-V") => {

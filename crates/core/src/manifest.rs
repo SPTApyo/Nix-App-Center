@@ -80,11 +80,12 @@ impl Manifest {
             .collect()
     }
 
-    /// The value Nix App Center sets `option` to, if it does.
-    pub fn option_value(&self, option: &str) -> Option<String> {
+    /// The value Nix App Center sets `option` to in the home or the
+    /// system file, if it does.
+    pub fn option_value(&self, option: &str, home: bool) -> Option<String> {
         self.kept
             .iter()
-            .find(|e| e.option && e.package.attr == option)
+            .find(|e| e.is_option(option, home))
             .and_then(|e| {
                 let line = e
                     .system_nix
@@ -115,6 +116,12 @@ pub fn load_manifest() -> Manifest {
         .unwrap_or_default()
 }
 
+/// Held from load to commit, so two threads never lose each other's edit.
+fn edit_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 fn save_manifest(m: &Manifest) -> std::io::Result<()> {
     let json = serde_json::to_vec_pretty(m).map_err(std::io::Error::other)?;
     crate::paths::write_atomic(&manifest_path(), &json)
@@ -123,12 +130,24 @@ fn save_manifest(m: &Manifest) -> std::io::Result<()> {
 /// Writes the Nix files, then the manifest: a failed write keeps it unchanged.
 /// Refuses while kept.json is unreadable, since `m` then lost its apps.
 pub(crate) fn commit(m: &Manifest) -> std::io::Result<()> {
-    let damaged = std::fs::read(manifest_path())
-        .is_ok_and(|b| serde_json::from_slice::<Manifest>(&b).is_err());
+    // Unreadable is as unknown as damaged: never replace it.
+    let damaged = match std::fs::read(manifest_path()) {
+        Ok(b) => serde_json::from_slice::<Manifest>(&b).is_err(),
+        Err(e) => e.kind() != std::io::ErrorKind::NotFound,
+    };
     if damaged {
         return Err(std::io::Error::other(crate::util::n_(
             "The list of your apps (kept.json) is damaged. Fix or remove it, then try again.",
         )));
+    }
+    let unknown = config_gen::unknown_in_files(&crate::detect_layout(), &load_manifest().kept);
+    if !unknown.is_empty() {
+        return Err(std::io::Error::other(
+            crate::util::n_(
+                "The Nix App Center files of your configuration hold apps your app list (kept.json) does not have: {}. Nothing was written, so they are kept. Restore the kept.json they come from, or delete these files to start over.",
+            )
+            .replace("{}", &unknown.join(", ")),
+        ));
     }
     config_gen::sync_config(&m.kept)?;
     save_manifest(m)?;
@@ -154,6 +173,17 @@ pub fn applied() {
     let _ = std::fs::remove_file(pending_path());
 }
 
+/// [`applied`] for an apply started at `start`: changes made since then
+/// were not in it.
+pub fn applied_since(start: std::time::SystemTime) {
+    let newer = std::fs::metadata(pending_path())
+        .and_then(|m| m.modified())
+        .is_ok_and(|t| t > start);
+    if !newer {
+        applied();
+    }
+}
+
 /// Keeps `pkg`; nothing when already kept.
 pub fn keep(pkg: &Package) -> std::io::Result<()> {
     keep_allowing(pkg, Allowance::default())
@@ -171,6 +201,7 @@ pub fn allow(attr: &str, allow: Allowance) -> std::io::Result<()> {
     if allow == Allowance::default() {
         return Ok(());
     }
+    let _edit = edit_lock();
     let mut m = load_manifest();
     let Some(e) = m.kept.iter_mut().find(|e| e.package.attr == attr) else {
         return Ok(());
@@ -185,6 +216,7 @@ pub fn allow(attr: &str, allow: Allowance) -> std::io::Result<()> {
 
 /// Keeps `pkg`, allowing it although it is proprietary or insecure.
 pub fn keep_allowing(pkg: &Package, allow: Allowance) -> std::io::Result<()> {
+    let _edit = edit_lock();
     let mut m = load_manifest();
     match m.kept.iter_mut().find(|e| e.package.attr == pkg.attr) {
         Some(e) => {
@@ -207,6 +239,7 @@ pub fn keep_allowing(pkg: &Package, allow: Allowance) -> std::io::Result<()> {
 
 /// Stops keeping `attr`.
 pub fn unkeep(attr: &str) -> std::io::Result<()> {
+    let _edit = edit_lock();
     let mut m = load_manifest();
     let before = m.kept.len();
     m.kept.retain(|e| e.package.attr != attr);
@@ -223,7 +256,12 @@ pub fn set_blocks(
     system_nix: Option<String>,
 ) -> std::io::Result<()> {
     let plain = config_gen::default_home_block(&crate::detect_layout(), &pkg.attr);
-    let home_nix = home_nix.filter(|b| b.trim() != plain);
+    // No home block next to a system one: not in home.packages.
+    let home_nix = match home_nix {
+        None if system_nix.is_some() => Some(String::new()),
+        h => h.filter(|b| b.trim() != plain),
+    };
+    let _edit = edit_lock();
     let mut m = load_manifest();
     match m.kept.iter_mut().find(|e| e.package.attr == pkg.attr) {
         Some(e) => {
@@ -242,25 +280,33 @@ pub fn set_blocks(
 /// Sets `option` to the Nix expression `value`, in the home file for a
 /// Home Manager option, else in the system file.
 pub fn set_option(option: &str, value: &str, home: bool) -> std::io::Result<()> {
-    let plain = !option.is_empty()
-        && option
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '"' | '<' | '>'));
-    let value = value.trim().trim_end_matches(';').trim();
-    if !plain || value.is_empty() || value.contains("nix-app-center:") {
-        return Err(std::io::Error::other(crate::util::n_(
-            "This option cannot be set here.",
-        )));
-    }
-    let line = format!("{option} = {value};");
+    set_options(&[(option, value)], home)
+}
+
+/// `set_option` for each `(option, value)`, in one commit.
+pub fn set_options(options: &[(&str, &str)], home: bool) -> std::io::Result<()> {
+    let _edit = edit_lock();
     let mut m = load_manifest();
-    m.kept.retain(|e| !(e.option && e.package.attr == option));
-    m.kept.push(KeptEntry {
-        option: true,
-        home_nix: Some(if home { line.clone() } else { String::new() }),
-        system_nix: (!home).then_some(line),
-        ..KeptEntry::simple(Package::from_attr(option))
-    });
+    for (option, value) in options {
+        let plain = !option.is_empty()
+            && option.chars().all(|c| {
+                c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '"' | '<' | '>')
+            });
+        let value = value.trim().trim_end_matches(';').trim();
+        if !plain || value.is_empty() || value.contains("nix-app-center:") {
+            return Err(std::io::Error::other(crate::util::n_(
+                "This option cannot be set here.",
+            )));
+        }
+        let line = format!("{option} = {value};");
+        m.kept.retain(|e| !e.is_option(option, home));
+        m.kept.push(KeptEntry {
+            option: true,
+            home_nix: Some(if home { line.clone() } else { String::new() }),
+            system_nix: (!home).then_some(line),
+            ..KeptEntry::simple(Package::from_attr(*option))
+        });
+    }
     commit(&m)
 }
 
@@ -290,8 +336,9 @@ pub fn import_flake_module(source: &str, module: &str, home: bool) -> std::io::R
         "nixosModules"
     };
     let line = format!("imports = [ {flake}.{set}.{module} ];");
+    let _edit = edit_lock();
     let mut m = load_manifest();
-    m.kept.retain(|e| !(e.option && e.package.attr == key));
+    m.kept.retain(|e| !e.is_option(&key, home));
     m.kept.push(KeptEntry {
         option: true,
         home_nix: Some(if home { line.clone() } else { String::new() }),
@@ -318,8 +365,9 @@ pub fn trust_cache(cache: &crate::Cache) -> std::io::Result<()> {
         quoted(&cache.keys)
     );
     let key = format!("cache:{}", cache.url);
+    let _edit = edit_lock();
     let mut m = load_manifest();
-    m.kept.retain(|e| !(e.option && e.package.attr == key));
+    m.kept.retain(|e| !e.is_option(&key, false));
     m.kept.push(KeptEntry {
         option: true,
         home_nix: Some(String::new()),
@@ -329,10 +377,17 @@ pub fn trust_cache(cache: &crate::Cache) -> std::io::Result<()> {
     commit(&m)
 }
 
-/// Stops setting `option`.
-pub fn unset_option(option: &str) -> std::io::Result<()> {
+/// Stops setting `option` in the home or the system file.
+pub fn unset_option(option: &str, home: bool) -> std::io::Result<()> {
+    unset_options(&[option], home)
+}
+
+/// Stops setting each of `options`, in one commit.
+pub fn unset_options(options: &[&str], home: bool) -> std::io::Result<()> {
+    let _edit = edit_lock();
     let mut m = load_manifest();
-    m.kept.retain(|e| !(e.option && e.package.attr == option));
+    m.kept
+        .retain(|e| !options.iter().any(|o| e.is_option(o, home)));
     commit(&m)
 }
 
@@ -348,6 +403,12 @@ pub enum InstallMode {
 }
 
 impl KeptEntry {
+    /// True for the option `name` set in the home (else system) file. A
+    /// NixOS and a Home Manager option can share a name.
+    fn is_option(&self, name: &str, home: bool) -> bool {
+        self.option && self.package.attr == name && self.system_nix.is_none() == home
+    }
+
     /// The mode; `None` when custom blocks say more than a mode.
     pub fn mode(&self) -> Option<InstallMode> {
         match (self.home_nix.as_deref(), self.system_nix.as_deref()) {
@@ -383,6 +444,7 @@ pub fn set_mode(pkg: &Package, mode: &InstallMode) -> std::io::Result<()> {
 
 /// Applies `edit` to the entry of `pkg`, keeping it first.
 fn edit_entry(pkg: &Package, edit: impl FnOnce(&mut KeptEntry)) -> std::io::Result<()> {
+    let _edit = edit_lock();
     let mut m = load_manifest();
     if !m.kept.iter().any(|e| e.package.attr == pkg.attr) {
         m.kept.push(KeptEntry::simple(pkg.clone()));
@@ -489,6 +551,16 @@ mod tests {
     }
 
     #[test]
+    fn an_unreadable_manifest_is_never_overwritten() {
+        let _g = crate::env_lock();
+        sandbox("unreadable");
+        std::fs::create_dir_all(manifest_path()).unwrap();
+        assert!(keep(&Package::from_attr("hello")).is_err());
+        assert!(manifest_path().is_dir(), "kept.json must stay as it is");
+        cleanup();
+    }
+
+    #[test]
     fn a_damaged_manifest_is_never_overwritten() {
         let _g = crate::env_lock();
         let base = sandbox("damaged");
@@ -508,15 +580,19 @@ mod tests {
         set_option("services.printing.enable", "true", false).unwrap();
         let m = load_manifest();
         assert_eq!(
-            m.option_value("services.printing.enable").as_deref(),
+            m.option_value("services.printing.enable", false).as_deref(),
             Some("true")
         );
+        assert!(m.option_value("services.printing.enable", true).is_none());
         assert!(m.packages().is_empty());
         let system = std::fs::read_to_string(base.join("nix-app-center-system.nix")).unwrap();
         assert!(system.contains("services.printing.enable = true;"));
         assert!(set_option("x; y = 1", "true", false).is_err());
-        unset_option("services.printing.enable").unwrap();
-        assert!(load_manifest().kept.is_empty());
+        set_option("services.printing.enable", "false", true).unwrap();
+        unset_option("services.printing.enable", false).unwrap();
+        let m = load_manifest();
+        assert_eq!(m.kept.len(), 1, "the home option stays");
+        assert!(m.option_value("services.printing.enable", true).is_some());
         cleanup();
     }
 
@@ -590,6 +666,12 @@ mod tests {
         assert!(!apply_pending());
         keep(&Package::from_attr("ripgrep")).unwrap();
         assert!(apply_pending());
+        let start = std::time::SystemTime::now() - std::time::Duration::from_secs(60);
+        applied_since(start);
+        assert!(
+            apply_pending(),
+            "a change made during the apply stays pending"
+        );
         applied();
         assert!(!apply_pending());
         let after_keep = std::fs::read_to_string(base.join("nix-app-center-home.nix")).unwrap();
@@ -617,6 +699,34 @@ mod tests {
         let e = load_manifest().entry("hello").cloned().unwrap();
         assert!(e.home_nix.is_none(), "{:?}", e.home_nix);
         assert!(e.system_nix.is_some());
+        cleanup();
+    }
+
+    #[test]
+    fn files_from_another_manifest_are_never_overwritten() {
+        let _g = crate::env_lock();
+        let base = sandbox("lost-manifest");
+        keep(&Package::from_attr("firefox")).unwrap();
+        // The manifest goes missing, the files stay.
+        std::fs::remove_file(manifest_path()).unwrap();
+        let home = base.join("nix-app-center-home.nix");
+        let before = std::fs::read_to_string(&home).unwrap();
+        let err = keep(&Package::from_attr("hello")).unwrap_err();
+        assert!(err.to_string().contains("firefox"), "{err}");
+        assert_eq!(std::fs::read_to_string(&home).unwrap(), before);
+        // The same manifest writes again.
+        unkeep("hello").unwrap();
+        cleanup();
+    }
+
+    #[test]
+    fn an_empty_home_block_leaves_home_packages() {
+        let _g = crate::env_lock();
+        sandbox("empty-home");
+        let pkg = Package::from_attr("hello");
+        set_blocks(&pkg, None, Some("networking.hostName = \"x\";".into())).unwrap();
+        let e = load_manifest().entry("hello").cloned().unwrap();
+        assert_eq!(e.home_nix.as_deref(), Some(""));
         cleanup();
     }
 

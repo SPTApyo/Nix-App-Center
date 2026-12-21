@@ -481,6 +481,7 @@ fn run(
                 .find(|p| p.current)
         })
         .flatten();
+    let started_at = std::time::SystemTime::now();
     let (tx, rx) = async_channel::unbounded::<Event>();
     let (answer_tx, answer_rx) = async_channel::bounded::<bool>(1);
     let settings = nix_app_center_core::load_settings();
@@ -597,10 +598,13 @@ fn run(
                     progress.set_visible(true);
                     review.set_visible(false);
                     let full = matches!(&res, Err(e) if e.contains("No space left on device"));
+                    let custom = (!full).then(|| after(&res)).flatten();
                     let message = if full {
                         t("The disk is full. Free up space in Storage, then apply again.")
                     } else {
-                        after(&res).unwrap_or_else(|| crate::util::describe_apply(res.clone()))
+                        custom
+                            .clone()
+                            .unwrap_or_else(|| crate::util::describe_apply(res.clone()))
                     };
                     match &res {
                         Ok(ApplyOutcome::Cancelled) => {
@@ -610,7 +614,7 @@ fn run(
                         }
                         Ok(outcome) => {
                             if applies && matches!(outcome, ApplyOutcome::Done(_)) {
-                                nix_app_center_core::applied();
+                                nix_app_center_core::applied_since(started_at);
                                 nix_app_center_core::record_history();
                                 let changed = |b: &nix_app_center_core::HistoryPoint| {
                                     nix_app_center_core::history()
@@ -658,7 +662,8 @@ fn run(
                         }
                     }
                     outcome.set_label(&message);
-                    outcome.set_visible(!matches!(res, Ok(ApplyOutcome::Done(_))));
+                    outcome
+                        .set_visible(custom.is_some() || !matches!(res, Ok(ApplyOutcome::Done(_))));
                     notify_if_away(&dialog, &title, &message);
                     let log = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
                     let _ = nix_app_center_core::save_task_log(
