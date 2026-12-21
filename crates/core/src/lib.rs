@@ -97,7 +97,7 @@ pub use package::{actions_for, Action, Actions, IconKind, Kind, Package};
 pub use profiles::{
     installed_app, profile_apps, profile_packages, store_sizes, ProfileApp, ProfilePackage, Scope,
 };
-pub use progress::{refusal, Phase, Refusal, StreamEvent};
+pub use progress::{failed_assertions, refusal, FailedAssertion, Phase, Refusal, StreamEvent};
 pub use ratings::{rating_for, Rating};
 pub use required_file::{add_required_file, required_file, RequiredFile};
 pub use resolve::{report_mapping, resolve_app_id};

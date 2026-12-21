@@ -670,9 +670,11 @@ inputs that followed the old release are then updated and the configuration
 applied, with the usual review. If anything fails or the review is
 cancelled, flake.nix and flake.lock are written back. The backup is removed
 once the switch is done or written back, unless the folder belongs to root.
-On channels the nixos channel moves before nixos-rebuild switch --upgrade;
-going back is the History list then. system.stateVersion is never touched,
-and the dialog says why.
+A new release often removes options the configuration still sets: the
+failed dialog then lists each failed NixOS check, with the option, the file
+setting it and nixpkgs' hint. On channels the nixos channel moves before
+nixos-rebuild switch --upgrade; going back is the History list then.
+system.stateVersion is never touched, and the dialog says why.
 
 ## Storage
 

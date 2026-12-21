@@ -224,6 +224,82 @@ pub fn refusal(error: &str) -> Option<Refusal> {
     }
 }
 
+/// A NixOS check the configuration failed. A removed option names the
+/// option and the file setting it; `message` is then nixpkgs' hint.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FailedAssertion {
+    pub option: Option<String>,
+    pub file: Option<String>,
+    pub message: String,
+}
+
+/// The checks listed under "Failed assertions:" in a Nix error, with
+/// paths read from their source folder rather than the store.
+pub fn failed_assertions(log: &str) -> Vec<FailedAssertion> {
+    let Some(start) = log.rfind("Failed assertions:") else {
+        return Vec::new();
+    };
+    let mut items: Vec<String> = Vec::new();
+    for line in log[start..].lines().skip(1) {
+        let text = line.trim();
+        if let Some(first) = text.strip_prefix("- ") {
+            items.push(first.to_string());
+        } else if text.is_empty() {
+            continue;
+        } else if !line.starts_with(char::is_whitespace) {
+            // The error block ends at its first unindented line.
+            break;
+        } else if let Some(item) = items.last_mut() {
+            item.push(' ');
+            item.push_str(text);
+        }
+    }
+    items
+        .iter()
+        .map(|item| {
+            let text = without_store_dir(item);
+            let removed = text
+                .strip_prefix("The option definition `")
+                .and_then(|rest| rest.split_once("' in `"))
+                .and_then(|(option, rest)| {
+                    let (file, hint) =
+                        rest.split_once("' no longer has any effect; please remove it.")?;
+                    Some(FailedAssertion {
+                        option: Some(option.to_string()),
+                        file: Some(file.to_string()),
+                        message: hint.trim().to_string(),
+                    })
+                });
+            removed.unwrap_or(FailedAssertion {
+                option: None,
+                file: None,
+                message: text,
+            })
+        })
+        .collect()
+}
+
+/// `text` without the `/nix/store/<hash>-<name>/` before each path.
+fn without_store_dir(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(i) = rest.find("/nix/store/") {
+        out.push_str(&rest[..i]);
+        let path = &rest[i + "/nix/store/".len()..];
+        let end = path
+            .find(|c: char| c == '/' || c == '\'' || c == '`' || c.is_whitespace())
+            .unwrap_or(path.len());
+        if path[end..].starts_with('/') {
+            rest = &path[end + 1..];
+        } else {
+            out.push_str(&rest[i..i + "/nix/store/".len() + end]);
+            rest = &path[end..];
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -267,6 +343,39 @@ mod tests {
         let e = "error: Refusing to evaluate package 'vscode-1.119.0' in /x:106 because it has an unfree license (‘unfree’)";
         assert_eq!(refusal(e), Some(Refusal::Unfree("vscode-1.119.0".into())));
         assert_eq!(refusal("error: attribute 'x' missing"), None);
+    }
+
+    #[test]
+    fn reads_the_checks_a_configuration_failed() {
+        let log = "       error:\n       Failed assertions:\n       - The option definition `services.journald.extraConfig' in `/nix/store/20a29g1wdr6cnwmixqp62sgvgkdnbw3f-source/modules/nixos/3-system/nix.nix' no longer has any effect; please remove it.\n       Use services.journald.settings.Journal instead.\n\n       - The option definition `boot.initrd.verbose' in `/nix/store/20a29g1wdr6cnwmixqp62sgvgkdnbw3f-source/modules/nixos/2-boot/initrd.nix' no longer has any effect; please remove it.\n       Scripted stage 1 has been removed.\n\n\n       - You must set fileSystems.\"/\" in\n       /nix/store/abc-source/hardware.nix or /nix/store/abc-file.nix.\nCommand 'nix build' returned non-zero exit status 1.\n";
+        let removed = |option: &str, file: &str, message: &str| FailedAssertion {
+            option: Some(option.into()),
+            file: Some(file.into()),
+            message: message.into(),
+        };
+        assert_eq!(
+            failed_assertions(log),
+            vec![
+                removed(
+                    "services.journald.extraConfig",
+                    "modules/nixos/3-system/nix.nix",
+                    "Use services.journald.settings.Journal instead."
+                ),
+                removed(
+                    "boot.initrd.verbose",
+                    "modules/nixos/2-boot/initrd.nix",
+                    "Scripted stage 1 has been removed."
+                ),
+                FailedAssertion {
+                    option: None,
+                    file: None,
+                    message:
+                        "You must set fileSystems.\"/\" in hardware.nix or /nix/store/abc-file.nix."
+                            .into(),
+                },
+            ]
+        );
+        assert!(failed_assertions("error: attribute 'x' missing").is_empty());
     }
 
     #[test]
