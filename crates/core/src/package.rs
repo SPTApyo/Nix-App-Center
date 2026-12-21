@@ -225,7 +225,8 @@ const KIND_WORDS: &[(IconKind, &[&str])] = &[
             "learning",
             "dictionary",
             "language learning",
-            "typing",
+            "touch typing",
+            "typing tutor",
         ],
     ),
     (
@@ -429,6 +430,10 @@ mod tests {
         assert_eq!(
             kind("audacity", "Sound editor with graphical UI"),
             IconKind::Audio
+        );
+        assert_ne!(
+            kind("mypy", "Optional static typing for Python"),
+            IconKind::Education
         );
         assert_eq!(
             kind(
