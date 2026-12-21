@@ -1219,7 +1219,9 @@ impl SimpleComponent for DetailModel {
                 if meta.screenshot_urls.is_empty() {
                     self.carousel.show_fallback();
                 }
-                self.carousel.widget().set_visible(meta.app_id.is_some());
+                self.carousel
+                    .widget()
+                    .set_visible(meta.app_id.is_some() || !meta.screenshot_urls.is_empty());
 
                 let pkg = self.package.clone();
                 let s = sender.input_sender().clone();

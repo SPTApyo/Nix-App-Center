@@ -22,6 +22,7 @@ mod launch;
 mod locate;
 mod manifest;
 mod nix_check;
+mod nixos_search;
 mod nixsoftware;
 mod oars;
 mod options;
@@ -98,7 +99,7 @@ pub use package::{actions_for, Action, Actions, IconKind, Kind, Package};
 pub use profiles::{
     installed_app, profile_apps, profile_packages, store_sizes, ProfileApp, ProfilePackage, Scope,
 };
-pub use progress::{refusal, Phase, Refusal, StreamEvent};
+pub use progress::{failed_assertions, refusal, FailedAssertion, Phase, Refusal, StreamEvent};
 pub use ratings::{rating_for, Rating};
 pub use required_file::{add_required_file, required_file, RequiredFile};
 pub use resolve::{report_mapping, resolve_app_id};
@@ -125,11 +126,11 @@ pub use system_settings::{
 pub use task_log::{save_task_log, task_logs, TaskLog};
 pub use tried::{garbage_collect, load_tried, record_tried, remove_tried, TriedEntry, TriedLog};
 pub use updates::{
-    app_updates, current_source, flake_inputs, input_latest, inputs_update_command, installable,
-    latest, newer_in_unstable, newer_release, nixpkgs_ref, pinned_rev, release_mismatch,
-    release_plan, revert_release_edit, updatable_apps, update_command, version_newer,
-    write_release_edit, AppUpdate, FlakeInput, Latest, ReleaseEdit, ReleasePlan, Source,
-    UpdateMethod,
+    app_updates, current_source, drop_release_backup, flake_inputs, input_latest,
+    inputs_update_command, installable, latest, newer_in_unstable, newer_release, nixpkgs_ref,
+    pinned_rev, release_mismatch, release_plan, revert_release_edit, updatable_apps,
+    update_command, version_newer, write_release_edit, AppUpdate, FlakeInput, Latest, ReleaseEdit,
+    ReleasePlan, Source, UpdateMethod,
 };
 pub use user_profile::{
     nix_env_names, nix_env_remove, profile_add, profile_elements, profile_remove, ProfileElement,

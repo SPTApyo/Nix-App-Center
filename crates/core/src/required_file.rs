@@ -38,7 +38,9 @@ pub fn required_file(log: &str) -> Option<RequiredFile> {
     Some(RequiredFile { name, algo, url })
 }
 
-/// Adds `file` to the store under the name the build expects. Blocking.
+/// Adds `file` to the store under the name the build expects, with a
+/// garbage collector root: the next nixpkgs update builds from it again.
+/// Blocking.
 ///
 /// # Errors
 /// Copying failed, or nix-store's message.
@@ -54,16 +56,27 @@ pub fn add_required_file(file: &Path, wanted: &RequiredFile) -> std::io::Result<
     // A new private folder: nothing planted in it can be followed.
     std::fs::DirBuilder::new().mode(0o700).create(&dir)?;
     let copy = dir.join(&wanted.name);
-    let added = std::fs::copy(file, &copy).and_then(|_| {
-        Command::new("nix-store")
-            .args(["--add-fixed", &wanted.algo])
-            .arg(&copy)
-            .output()
-    });
+    let added = std::fs::copy(file, &copy)
+        .and_then(|_| nix_store(&["--add-fixed".as_ref(), wanted.algo.as_ref(), copy.as_ref()]));
     let _ = std::fs::remove_dir_all(&dir);
-    let out = added?;
+    let path = added?;
+    let root = crate::paths::data_dir()
+        .join("required-files")
+        .join(&wanted.name);
+    nix_store(&[
+        "--add-root".as_ref(),
+        root.as_ref(),
+        "--realise".as_ref(),
+        path.as_ref(),
+    ])
+    .map(drop)
+}
+
+/// Runs nix-store: its output, or its last error line.
+fn nix_store(args: &[&std::ffi::OsStr]) -> std::io::Result<String> {
+    let out = Command::new("nix-store").args(args).output()?;
     if out.status.success() {
-        Ok(())
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
     } else {
         Err(std::io::Error::other(crate::util::last_error_line(
             &out.stderr,
