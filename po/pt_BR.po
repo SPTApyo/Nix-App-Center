@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 20:35+0100\n"
+"POT-Creation-Date: 2026-12-21 20:41+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Brazilian Portuguese\n"
@@ -442,7 +442,7 @@ msgid "Storage"
 msgstr "Armazenamento"
 
 #: crates/gui/src/app.rs:255 crates/gui/src/app.rs:300
-#: crates/gui/src/app.rs:621 crates/gui/src/views/storage.rs:603
+#: crates/gui/src/app.rs:621 crates/gui/src/views/storage.rs:606
 msgid "Settings"
 msgstr "Configurações"
 
@@ -788,8 +788,8 @@ msgstr "Estas alterações valem para todos os usuários deste computador."
 #: crates/gui/src/components/details/nix_editor.rs:109
 #: crates/gui/src/components/details/review_row.rs:111
 #: crates/gui/src/components/go_back.rs:53 crates/gui/src/views/detail.rs:1411
-#: crates/gui/src/views/detail.rs:1548 crates/gui/src/views/storage.rs:643
-#: crates/gui/src/views/storage.rs:659 crates/gui/src/views/updates.rs:795
+#: crates/gui/src/views/detail.rs:1548 crates/gui/src/views/storage.rs:646
+#: crates/gui/src/views/storage.rs:662 crates/gui/src/views/updates.rs:795
 msgid "_Cancel"
 msgstr "_Cancelar"
 
@@ -871,7 +871,7 @@ msgstr "Usar o cache binário de {}?"
 
 #: crates/gui/src/components/cache_dialog.rs:48
 #: crates/gui/src/components/details/attach_dialog.rs:82
-#: crates/gui/src/views/storage.rs:456
+#: crates/gui/src/views/storage.rs:459
 msgid "_Close"
 msgstr "_Fechar"
 
@@ -2203,7 +2203,7 @@ msgstr ""
 "Estes arquivos serão excluídos:\n"
 "{}"
 
-#: crates/gui/src/views/detail.rs:1412 crates/gui/src/views/storage.rs:660
+#: crates/gui/src/views/detail.rs:1412 crates/gui/src/views/storage.rs:663
 msgid "_Delete"
 msgstr "_Excluir"
 
@@ -3180,34 +3180,34 @@ msgstr "Lixo"
 msgid "Nothing uses it anymore"
 msgstr "Nada mais o usa"
 
-#: crates/gui/src/views/storage.rs:317
+#: crates/gui/src/views/storage.rs:320
 msgid "Empty Garbage"
 msgstr "Esvaziar o lixo"
 
-#: crates/gui/src/views/storage.rs:319
+#: crates/gui/src/views/storage.rs:322
 msgid "Nothing to delete right now."
 msgstr "Nada para apagar agora."
 
-#: crates/gui/src/views/storage.rs:321
+#: crates/gui/src/views/storage.rs:324
 #, rust-format
 msgid "{} that nothing uses anymore. Safe to delete."
 msgstr "{} que nada mais usa. Pode ser excluído com segurança."
 
-#: crates/gui/src/views/storage.rs:325
+#: crates/gui/src/views/storage.rs:328
 msgid "Runs the Nix garbage collector: deletes store paths nothing uses."
 msgstr ""
 "Executa o coletor de lixo do Nix: exclui os caminhos do armazenamento que "
 "nada usa."
 
-#: crates/gui/src/views/storage.rs:327
+#: crates/gui/src/views/storage.rs:330
 msgid "_Clean"
 msgstr "_Limpar"
 
-#: crates/gui/src/views/storage.rs:341
+#: crates/gui/src/views/storage.rs:344
 msgid "Delete Old Generations"
 msgstr "Excluir gerações antigas"
 
-#: crates/gui/src/views/storage.rs:342
+#: crates/gui/src/views/storage.rs:345
 #, rust-format
 msgid ""
 "About {}, and you can no longer roll back to them. The boot menu follows at "
@@ -3216,30 +3216,30 @@ msgstr ""
 "Cerca de {}, e você não poderá mais voltar a elas. O menu de inicialização "
 "acompanha na próxima reconstrução."
 
-#: crates/gui/src/views/storage.rs:345
+#: crates/gui/src/views/storage.rs:348
 msgid ""
 "Deletes the old generations: you can no longer boot or roll back to them."
 msgstr ""
 "Exclui as gerações antigas: você não poderá mais iniciar nem voltar a elas."
 
-#: crates/gui/src/views/storage.rs:347
+#: crates/gui/src/views/storage.rs:350
 #, fuzzy
 msgid "_History"
 msgstr "Histórico"
 
-#: crates/gui/src/views/storage.rs:348
+#: crates/gui/src/views/storage.rs:351
 msgid "See the generations in History"
 msgstr "Ver as gerações no Histórico"
 
-#: crates/gui/src/views/storage.rs:352
+#: crates/gui/src/views/storage.rs:355
 msgid "_Delete…"
 msgstr "_Excluir…"
 
-#: crates/gui/src/views/storage.rs:361
+#: crates/gui/src/views/storage.rs:364
 msgid "Deduplicate Files"
 msgstr "Desduplicar arquivos"
 
-#: crates/gui/src/views/storage.rs:362
+#: crates/gui/src/views/storage.rs:365
 msgid ""
 "Replaces identical files in the store with links to a single copy. Can take "
 "a long time on a big store."
@@ -3247,71 +3247,71 @@ msgstr ""
 "Substitui arquivos idênticos do store por links para uma única cópia. Pode "
 "demorar bastante num store grande."
 
-#: crates/gui/src/views/storage.rs:364
+#: crates/gui/src/views/storage.rs:367
 msgid "De_duplicate"
 msgstr "_Desduplicar"
 
-#: crates/gui/src/views/storage.rs:374
+#: crates/gui/src/views/storage.rs:377
 msgid "Free Up Space"
 msgstr "Liberar espaço"
 
-#: crates/gui/src/views/storage.rs:405
+#: crates/gui/src/views/storage.rs:408
 #, rust-format
 msgid " ({first} to {last})"
 msgstr " ({first} a {last})"
 
-#: crates/gui/src/views/storage.rs:421
+#: crates/gui/src/views/storage.rs:424
 #, rust-format
 msgid "{} system generation"
 msgid_plural "{} system generations"
 msgstr[0] "{} geração do sistema"
 msgstr[1] "{} gerações do sistema"
 
-#: crates/gui/src/views/storage.rs:428
+#: crates/gui/src/views/storage.rs:431
 #, rust-format
 msgid "{} Home Manager generation"
 msgid_plural "{} Home Manager generations"
 msgstr[0] "{} geração do Home Manager"
 msgstr[1] "{} gerações do Home Manager"
 
-#: crates/gui/src/views/storage.rs:433
+#: crates/gui/src/views/storage.rs:436
 msgid "The system running now"
 msgstr "O sistema em uso"
 
-#: crates/gui/src/views/storage.rs:434
+#: crates/gui/src/views/storage.rs:437
 msgid "The system the computer started with"
 msgstr "O sistema com que o computador iniciou"
 
-#: crates/gui/src/views/storage.rs:435
+#: crates/gui/src/views/storage.rs:438
 msgid "Your Home Manager setup"
 msgstr "Sua configuração do Home Manager"
 
-#: crates/gui/src/views/storage.rs:436
+#: crates/gui/src/views/storage.rs:439
 msgid "Your user profile"
 msgstr "Seu perfil de usuário"
 
-#: crates/gui/src/views/storage.rs:437
+#: crates/gui/src/views/storage.rs:440
 msgid "A program running now"
 msgstr "Um programa em execução"
 
-#: crates/gui/src/views/storage.rs:443
+#: crates/gui/src/views/storage.rs:446
 msgid "Nothing keeps it anymore: the next clean-up deletes it."
 msgstr "Nada mais o mantém: a próxima limpeza o apaga."
 
-#: crates/gui/src/views/storage.rs:445
+#: crates/gui/src/views/storage.rs:448
 msgid "Kept by:"
 msgstr "Mantido por:"
 
-#: crates/gui/src/views/storage.rs:449
+#: crates/gui/src/views/storage.rs:452
 msgid "Used by the running system through:"
 msgstr "Usado pelo sistema em uso através de:"
 
-#: crates/gui/src/views/storage.rs:453
+#: crates/gui/src/views/storage.rs:456
 #, rust-format
 msgid "Why Is {} Here?"
 msgstr "Por que {} está aqui?"
 
-#: crates/gui/src/views/storage.rs:568
+#: crates/gui/src/views/storage.rs:571
 #, rust-format
 msgid ""
 "{store} in {paths} store paths, before hard link sharing. The disk has "
@@ -3320,36 +3320,36 @@ msgstr ""
 "{store} em {paths} caminhos do armazenamento, antes do compartilhamento por "
 "links físicos. O disco tem {free} livres de {disk}."
 
-#: crates/gui/src/views/storage.rs:573 crates/gui/src/views/storage.rs:578
+#: crates/gui/src/views/storage.rs:576 crates/gui/src/views/storage.rs:581
 msgid "Measure Again"
 msgstr "Medir novamente"
 
-#: crates/gui/src/views/storage.rs:588
+#: crates/gui/src/views/storage.rs:591
 msgid "Nix Store"
 msgstr "Armazenamento do Nix"
 
-#: crates/gui/src/views/storage.rs:601
+#: crates/gui/src/views/storage.rs:604
 msgid "Cache"
 msgstr "Cache"
 
-#: crates/gui/src/views/storage.rs:602
+#: crates/gui/src/views/storage.rs:605
 msgid "Data"
 msgstr "Dados"
 
-#: crates/gui/src/views/storage.rs:609
+#: crates/gui/src/views/storage.rs:612
 #, rust-format
 msgid "used by {}"
 msgstr "usado por {}"
 
-#: crates/gui/src/views/storage.rs:621
+#: crates/gui/src/views/storage.rs:624
 msgid "Clear…"
 msgstr "Limpar…"
 
-#: crates/gui/src/views/storage.rs:628
+#: crates/gui/src/views/storage.rs:631
 msgid "Your Files"
 msgstr "Seus arquivos"
 
-#: crates/gui/src/views/storage.rs:629
+#: crates/gui/src/views/storage.rs:632
 #, rust-format
 msgid ""
 "Folders apps keep in your home: {} in all. A cache is rebuilt when needed; "
@@ -3359,12 +3359,12 @@ msgstr ""
 "é reconstruído quando necessário; dados e configurações são seus, o Nix App "
 "Center nunca os exclui."
 
-#: crates/gui/src/views/storage.rs:637
+#: crates/gui/src/views/storage.rs:640
 #, rust-format
 msgid "Clear the “{}” Cache?"
 msgstr "Limpar o cache de “{}”?"
 
-#: crates/gui/src/views/storage.rs:639
+#: crates/gui/src/views/storage.rs:642
 #, rust-format
 msgid ""
 "This frees {}. The app rebuilds what it needs; close it first if it is "
@@ -3373,15 +3373,15 @@ msgstr ""
 "Isso libera {}. O aplicativo reconstrói o que precisa; feche-o antes se "
 "estiver em execução."
 
-#: crates/gui/src/views/storage.rs:644
+#: crates/gui/src/views/storage.rs:647
 msgid "C_lear"
 msgstr "_Limpar"
 
-#: crates/gui/src/views/storage.rs:656
+#: crates/gui/src/views/storage.rs:659
 msgid "Delete Old Generations?"
 msgstr "Excluir as gerações antigas?"
 
-#: crates/gui/src/views/storage.rs:657
+#: crates/gui/src/views/storage.rs:660
 msgid ""
 "You will not be able to roll back to them. The current system and your "
 "current user setup stay."

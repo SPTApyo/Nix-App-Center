@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 20:35+0100\n"
+"POT-Creation-Date: 2026-12-21 20:41+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Hindi\n"
@@ -432,7 +432,7 @@ msgid "Storage"
 msgstr "स्टोरेज"
 
 #: crates/gui/src/app.rs:255 crates/gui/src/app.rs:300
-#: crates/gui/src/app.rs:621 crates/gui/src/views/storage.rs:603
+#: crates/gui/src/app.rs:621 crates/gui/src/views/storage.rs:606
 msgid "Settings"
 msgstr "सेटिंग्स"
 
@@ -777,8 +777,8 @@ msgstr "ये बदलाव इस कंप्यूटर के हर उ
 #: crates/gui/src/components/details/nix_editor.rs:109
 #: crates/gui/src/components/details/review_row.rs:111
 #: crates/gui/src/components/go_back.rs:53 crates/gui/src/views/detail.rs:1411
-#: crates/gui/src/views/detail.rs:1548 crates/gui/src/views/storage.rs:643
-#: crates/gui/src/views/storage.rs:659 crates/gui/src/views/updates.rs:795
+#: crates/gui/src/views/detail.rs:1548 crates/gui/src/views/storage.rs:646
+#: crates/gui/src/views/storage.rs:662 crates/gui/src/views/updates.rs:795
 msgid "_Cancel"
 msgstr "रद्द करें (_C)"
 
@@ -859,7 +859,7 @@ msgstr "{} का बाइनरी कैश उपयोग करें?"
 
 #: crates/gui/src/components/cache_dialog.rs:48
 #: crates/gui/src/components/details/attach_dialog.rs:82
-#: crates/gui/src/views/storage.rs:456
+#: crates/gui/src/views/storage.rs:459
 msgid "_Close"
 msgstr "बंद करें (_C)"
 
@@ -2161,7 +2161,7 @@ msgstr ""
 "ये फ़ाइलें हटाई जाएँगी:\n"
 "{}"
 
-#: crates/gui/src/views/detail.rs:1412 crates/gui/src/views/storage.rs:660
+#: crates/gui/src/views/detail.rs:1412 crates/gui/src/views/storage.rs:663
 msgid "_Delete"
 msgstr "हटाएँ (_D)"
 
@@ -3117,33 +3117,33 @@ msgstr "कचरा"
 msgid "Nothing uses it anymore"
 msgstr "अब इसका कोई उपयोग नहीं करता"
 
-#: crates/gui/src/views/storage.rs:317
+#: crates/gui/src/views/storage.rs:320
 msgid "Empty Garbage"
 msgstr "कचरा खाली करें"
 
-#: crates/gui/src/views/storage.rs:319
+#: crates/gui/src/views/storage.rs:322
 msgid "Nothing to delete right now."
 msgstr "अभी हटाने को कुछ नहीं है।"
 
-#: crates/gui/src/views/storage.rs:321
+#: crates/gui/src/views/storage.rs:324
 #, rust-format
 msgid "{} that nothing uses anymore. Safe to delete."
 msgstr "{} जिसका अब कोई उपयोग नहीं करता। हटाना सुरक्षित है।"
 
-#: crates/gui/src/views/storage.rs:325
+#: crates/gui/src/views/storage.rs:328
 msgid "Runs the Nix garbage collector: deletes store paths nothing uses."
 msgstr ""
 "Nix कचरा संग्राहक चलाता है: उन store पथों को हटाता है जिनका कोई उपयोग नहीं करता।"
 
-#: crates/gui/src/views/storage.rs:327
+#: crates/gui/src/views/storage.rs:330
 msgid "_Clean"
 msgstr "साफ़ करें (_C)"
 
-#: crates/gui/src/views/storage.rs:341
+#: crates/gui/src/views/storage.rs:344
 msgid "Delete Old Generations"
 msgstr "पुरानी जनरेशन हटाएँ"
 
-#: crates/gui/src/views/storage.rs:342
+#: crates/gui/src/views/storage.rs:345
 #, rust-format
 msgid ""
 "About {}, and you can no longer roll back to them. The boot menu follows at "
@@ -3152,29 +3152,29 @@ msgstr ""
 "लगभग {}, और आप उन पर वापस नहीं लौट पाएँगे। बूट मेनू अगली बार फिर से बिल्ड करने पर "
 "अपडेट होगा।"
 
-#: crates/gui/src/views/storage.rs:345
+#: crates/gui/src/views/storage.rs:348
 msgid ""
 "Deletes the old generations: you can no longer boot or roll back to them."
 msgstr "पुरानी जनरेशन हटाता है: आप उनसे बूट नहीं कर पाएँगे और उन पर वापस नहीं लौट पाएँगे।"
 
-#: crates/gui/src/views/storage.rs:347
+#: crates/gui/src/views/storage.rs:350
 #, fuzzy
 msgid "_History"
 msgstr "इतिहास"
 
-#: crates/gui/src/views/storage.rs:348
+#: crates/gui/src/views/storage.rs:351
 msgid "See the generations in History"
 msgstr "इतिहास में जनरेशन देखें"
 
-#: crates/gui/src/views/storage.rs:352
+#: crates/gui/src/views/storage.rs:355
 msgid "_Delete…"
 msgstr "हटाएँ… (_D)"
 
-#: crates/gui/src/views/storage.rs:361
+#: crates/gui/src/views/storage.rs:364
 msgid "Deduplicate Files"
 msgstr "डुप्लिकेट फ़ाइलें हटाएँ"
 
-#: crates/gui/src/views/storage.rs:362
+#: crates/gui/src/views/storage.rs:365
 msgid ""
 "Replaces identical files in the store with links to a single copy. Can take "
 "a long time on a big store."
@@ -3182,71 +3182,71 @@ msgstr ""
 "store की एक जैसी फ़ाइलों को एक ही प्रति के लिंक से बदलता है। बड़े store पर लंबा समय लग "
 "सकता है।"
 
-#: crates/gui/src/views/storage.rs:364
+#: crates/gui/src/views/storage.rs:367
 msgid "De_duplicate"
 msgstr "डुप्लिकेट हटाएँ(_D)"
 
-#: crates/gui/src/views/storage.rs:374
+#: crates/gui/src/views/storage.rs:377
 msgid "Free Up Space"
 msgstr "जगह खाली करें"
 
-#: crates/gui/src/views/storage.rs:405
+#: crates/gui/src/views/storage.rs:408
 #, rust-format
 msgid " ({first} to {last})"
 msgstr " ({first} से {last})"
 
-#: crates/gui/src/views/storage.rs:421
+#: crates/gui/src/views/storage.rs:424
 #, rust-format
 msgid "{} system generation"
 msgid_plural "{} system generations"
 msgstr[0] "{} सिस्टम पीढ़ी"
 msgstr[1] "{} सिस्टम पीढ़ियाँ"
 
-#: crates/gui/src/views/storage.rs:428
+#: crates/gui/src/views/storage.rs:431
 #, rust-format
 msgid "{} Home Manager generation"
 msgid_plural "{} Home Manager generations"
 msgstr[0] "{} Home Manager पीढ़ी"
 msgstr[1] "{} Home Manager पीढ़ियाँ"
 
-#: crates/gui/src/views/storage.rs:433
+#: crates/gui/src/views/storage.rs:436
 msgid "The system running now"
 msgstr "अभी चल रहा सिस्टम"
 
-#: crates/gui/src/views/storage.rs:434
+#: crates/gui/src/views/storage.rs:437
 msgid "The system the computer started with"
 msgstr "वह सिस्टम जिससे कंप्यूटर शुरू हुआ"
 
-#: crates/gui/src/views/storage.rs:435
+#: crates/gui/src/views/storage.rs:438
 msgid "Your Home Manager setup"
 msgstr "आपका Home Manager सेटअप"
 
-#: crates/gui/src/views/storage.rs:436
+#: crates/gui/src/views/storage.rs:439
 msgid "Your user profile"
 msgstr "आपकी उपयोगकर्ता प्रोफ़ाइल"
 
-#: crates/gui/src/views/storage.rs:437
+#: crates/gui/src/views/storage.rs:440
 msgid "A program running now"
 msgstr "अभी चल रहा एक प्रोग्राम"
 
-#: crates/gui/src/views/storage.rs:443
+#: crates/gui/src/views/storage.rs:446
 msgid "Nothing keeps it anymore: the next clean-up deletes it."
 msgstr "अब इसे कुछ भी नहीं रखता: अगली सफ़ाई इसे हटा देगी।"
 
-#: crates/gui/src/views/storage.rs:445
+#: crates/gui/src/views/storage.rs:448
 msgid "Kept by:"
 msgstr "इनके द्वारा रखा गया:"
 
-#: crates/gui/src/views/storage.rs:449
+#: crates/gui/src/views/storage.rs:452
 msgid "Used by the running system through:"
 msgstr "चल रहे सिस्टम द्वारा इसके ज़रिए उपयोग:"
 
-#: crates/gui/src/views/storage.rs:453
+#: crates/gui/src/views/storage.rs:456
 #, rust-format
 msgid "Why Is {} Here?"
 msgstr "{} यहाँ क्यों है?"
 
-#: crates/gui/src/views/storage.rs:568
+#: crates/gui/src/views/storage.rs:571
 #, rust-format
 msgid ""
 "{store} in {paths} store paths, before hard link sharing. The disk has "
@@ -3255,36 +3255,36 @@ msgstr ""
 "{paths} store पथों में {store}, हार्ड लिंक साझा करने से पहले। डिस्क पर {disk} में से "
 "{free} खाली है।"
 
-#: crates/gui/src/views/storage.rs:573 crates/gui/src/views/storage.rs:578
+#: crates/gui/src/views/storage.rs:576 crates/gui/src/views/storage.rs:581
 msgid "Measure Again"
 msgstr "फिर से मापें"
 
-#: crates/gui/src/views/storage.rs:588
+#: crates/gui/src/views/storage.rs:591
 msgid "Nix Store"
 msgstr "Nix Store"
 
-#: crates/gui/src/views/storage.rs:601
+#: crates/gui/src/views/storage.rs:604
 msgid "Cache"
 msgstr "कैश"
 
-#: crates/gui/src/views/storage.rs:602
+#: crates/gui/src/views/storage.rs:605
 msgid "Data"
 msgstr "डेटा"
 
-#: crates/gui/src/views/storage.rs:609
+#: crates/gui/src/views/storage.rs:612
 #, rust-format
 msgid "used by {}"
 msgstr "{} द्वारा उपयोग"
 
-#: crates/gui/src/views/storage.rs:621
+#: crates/gui/src/views/storage.rs:624
 msgid "Clear…"
 msgstr "साफ़ करें…"
 
-#: crates/gui/src/views/storage.rs:628
+#: crates/gui/src/views/storage.rs:631
 msgid "Your Files"
 msgstr "आपकी फ़ाइलें"
 
-#: crates/gui/src/views/storage.rs:629
+#: crates/gui/src/views/storage.rs:632
 #, rust-format
 msgid ""
 "Folders apps keep in your home: {} in all. A cache is rebuilt when needed; "
@@ -3293,12 +3293,12 @@ msgstr ""
 "वे फ़ोल्डर जो ऐप्स आपकी होम निर्देशिका में रखते हैं: कुल {}। कैश ज़रूरत पड़ने पर फिर से बनता "
 "है; डेटा और सेटिंग्स आपकी हैं, Nix App Center उन्हें कभी नहीं हटाता।"
 
-#: crates/gui/src/views/storage.rs:637
+#: crates/gui/src/views/storage.rs:640
 #, rust-format
 msgid "Clear the “{}” Cache?"
 msgstr "“{}” का कैश साफ़ करें?"
 
-#: crates/gui/src/views/storage.rs:639
+#: crates/gui/src/views/storage.rs:642
 #, rust-format
 msgid ""
 "This frees {}. The app rebuilds what it needs; close it first if it is "
@@ -3307,15 +3307,15 @@ msgstr ""
 "इससे {} खाली होगा। ऐप अपनी ज़रूरत की चीज़ें फिर से बनाता है; अगर यह चल रहा है तो पहले "
 "इसे बंद करें।"
 
-#: crates/gui/src/views/storage.rs:644
+#: crates/gui/src/views/storage.rs:647
 msgid "C_lear"
 msgstr "साफ़ करें (_L)"
 
-#: crates/gui/src/views/storage.rs:656
+#: crates/gui/src/views/storage.rs:659
 msgid "Delete Old Generations?"
 msgstr "पुरानी जनरेशन हटाएँ?"
 
-#: crates/gui/src/views/storage.rs:657
+#: crates/gui/src/views/storage.rs:660
 msgid ""
 "You will not be able to roll back to them. The current system and your "
 "current user setup stay."

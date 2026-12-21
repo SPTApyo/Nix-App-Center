@@ -299,6 +299,9 @@ impl StorageModel {
         let (Some(dirs), Some(Ok(report))) = (&self.home, &self.report) else {
             return;
         };
+        if dirs.is_empty() {
+            return;
+        }
         let sec = home_files(dirs, report, sender);
         util::appear(&sec, 0);
         self.home_slot.append(&sec);
