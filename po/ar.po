@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 19:34+0100\n"
+"POT-Creation-Date: 2026-12-21 20:01+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Arabic\n"
@@ -725,7 +725,7 @@ msgstr "انتهى"
 msgid "Failed"
 msgstr "فشل"
 
-#: crates/gui/src/components/apply_dialog.rs:648
+#: crates/gui/src/components/apply_dialog.rs:647
 #: crates/gui/src/components/apply_dialog.rs:762
 #: crates/gui/src/views/detail.rs:1910 crates/gui/src/views/installed.rs:313
 msgid "Applying Configuration"
@@ -857,7 +857,7 @@ msgid "Added: {}"
 msgstr "أُضيف: {}"
 
 #: crates/gui/src/components/apply_dialog.rs:881
-#: crates/gui/src/components/machine_status.rs:179
+#: crates/gui/src/components/machine_status.rs:177
 msgid "Removed"
 msgstr "أُزيل"
 
@@ -1648,26 +1648,22 @@ msgstr "لا وحدة لهذا التطبيق هنا."
 msgid "Installation Options"
 msgstr "خيارات التثبيت"
 
-#: crates/gui/src/components/machine_status.rs:62
+#: crates/gui/src/components/machine_status.rs:63
 #, fuzzy
 msgid "Open History"
 msgstr "فتح ال_سجل"
 
-#: crates/gui/src/components/machine_status.rs:118
+#: crates/gui/src/components/machine_status.rs:119
 #: crates/gui/src/views/history.rs:495
 #, rust-format
 msgid "Generation {}"
 msgstr "الجيل {}"
 
-#: crates/gui/src/components/machine_status.rs:128
+#: crates/gui/src/components/machine_status.rs:129
 msgid "Waiting to Be Applied"
 msgstr "بانتظار التطبيق"
 
-#: crates/gui/src/components/machine_status.rs:137
-msgid "Settings changed, no app."
-msgstr "تغيّرت إعدادات، لا تطبيق."
-
-#: crates/gui/src/components/machine_status.rs:145
+#: crates/gui/src/components/machine_status.rs:143
 #, rust-format
 msgid "and {} more"
 msgid_plural "and {} more"
@@ -1678,12 +1674,12 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#: crates/gui/src/components/machine_status.rs:151
+#: crates/gui/src/components/machine_status.rs:149
 #: crates/gui/src/views/installed.rs:144
 msgid "_Apply"
 msgstr "_طبّق"
 
-#: crates/gui/src/components/machine_status.rs:153
+#: crates/gui/src/components/machine_status.rs:151
 msgid "Your configuration changed: rebuild it to install or remove the apps."
 msgstr "تغيّرت إعداداتك: أعد بناءها لتثبيت التطبيقات أو إزالتها."
 

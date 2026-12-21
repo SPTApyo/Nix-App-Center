@@ -13,7 +13,8 @@ const NAMED: usize = 3;
 /// What the foot shows, to rebuild it only when it changed.
 #[derive(PartialEq)]
 struct State {
-    /// The apps to add and to remove, when something waits.
+    /// The apps to add and to remove, when something waits. Both empty for
+    /// other settings, or when the running generation recorded no app.
     pending: Option<(Vec<String>, Vec<String>)>,
     /// The NixOS release and the generation that runs.
     release: Option<String>,
@@ -133,9 +134,6 @@ fn fill(card: &gtk::Box, added: &[String], removed: &[String]) {
         .map(|app| (app, false))
         .chain(removed.iter().map(|app| (app, true)))
         .collect();
-    if changes.is_empty() {
-        card.append(&ui::dim_label(&t("Settings changed, no app.")));
-    }
     for (attr, removed) in changes.iter().take(NAMED) {
         card.append(&app_line(attr, *removed));
     }

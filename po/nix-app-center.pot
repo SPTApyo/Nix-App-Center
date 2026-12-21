@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.3.0\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 19:35+0100\n"
+"POT-Creation-Date: 2026-12-21 20:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -706,7 +706,7 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:648
+#: crates/gui/src/components/apply_dialog.rs:647
 #: crates/gui/src/components/apply_dialog.rs:762
 #: crates/gui/src/views/detail.rs:1910 crates/gui/src/views/installed.rs:313
 msgid "Applying Configuration"
@@ -819,7 +819,7 @@ msgid "Added: {}"
 msgstr ""
 
 #: crates/gui/src/components/apply_dialog.rs:881
-#: crates/gui/src/components/machine_status.rs:179
+#: crates/gui/src/components/machine_status.rs:177
 msgid "Removed"
 msgstr ""
 
@@ -1537,37 +1537,33 @@ msgstr ""
 msgid "Installation Options"
 msgstr ""
 
-#: crates/gui/src/components/machine_status.rs:62
+#: crates/gui/src/components/machine_status.rs:63
 msgid "Open History"
 msgstr ""
 
-#: crates/gui/src/components/machine_status.rs:118
+#: crates/gui/src/components/machine_status.rs:119
 #: crates/gui/src/views/history.rs:495
 #, rust-format
 msgid "Generation {}"
 msgstr ""
 
-#: crates/gui/src/components/machine_status.rs:128
+#: crates/gui/src/components/machine_status.rs:129
 msgid "Waiting to Be Applied"
 msgstr ""
 
-#: crates/gui/src/components/machine_status.rs:137
-msgid "Settings changed, no app."
-msgstr ""
-
-#: crates/gui/src/components/machine_status.rs:145
+#: crates/gui/src/components/machine_status.rs:143
 #, rust-format
 msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/gui/src/components/machine_status.rs:151
+#: crates/gui/src/components/machine_status.rs:149
 #: crates/gui/src/views/installed.rs:144
 msgid "_Apply"
 msgstr ""
 
-#: crates/gui/src/components/machine_status.rs:153
+#: crates/gui/src/components/machine_status.rs:151
 msgid "Your configuration changed: rebuild it to install or remove the apps."
 msgstr ""
 

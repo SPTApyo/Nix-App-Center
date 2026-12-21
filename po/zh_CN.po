@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 19:34+0100\n"
+"POT-Creation-Date: 2026-12-21 20:01+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Chinese (Simplified)\n"
@@ -702,7 +702,7 @@ msgstr "已完成"
 msgid "Failed"
 msgstr "失败"
 
-#: crates/gui/src/components/apply_dialog.rs:648
+#: crates/gui/src/components/apply_dialog.rs:647
 #: crates/gui/src/components/apply_dialog.rs:762
 #: crates/gui/src/views/detail.rs:1910 crates/gui/src/views/installed.rs:313
 msgid "Applying Configuration"
@@ -814,7 +814,7 @@ msgid "Added: {}"
 msgstr "新增：{}"
 
 #: crates/gui/src/components/apply_dialog.rs:881
-#: crates/gui/src/components/machine_status.rs:179
+#: crates/gui/src/components/machine_status.rs:177
 msgid "Removed"
 msgstr "已移除"
 
@@ -1575,37 +1575,33 @@ msgstr "这里没有此应用的模块。"
 msgid "Installation Options"
 msgstr "安装选项"
 
-#: crates/gui/src/components/machine_status.rs:62
+#: crates/gui/src/components/machine_status.rs:63
 #, fuzzy
 msgid "Open History"
 msgstr "打开历史(_H)"
 
-#: crates/gui/src/components/machine_status.rs:118
+#: crates/gui/src/components/machine_status.rs:119
 #: crates/gui/src/views/history.rs:495
 #, rust-format
 msgid "Generation {}"
 msgstr "第 {} 代"
 
-#: crates/gui/src/components/machine_status.rs:128
+#: crates/gui/src/components/machine_status.rs:129
 msgid "Waiting to Be Applied"
 msgstr "等待应用"
 
-#: crates/gui/src/components/machine_status.rs:137
-msgid "Settings changed, no app."
-msgstr "设置已更改，无应用。"
-
-#: crates/gui/src/components/machine_status.rs:145
+#: crates/gui/src/components/machine_status.rs:143
 #, rust-format
 msgid "and {} more"
 msgid_plural "and {} more"
 msgstr[0] ""
 
-#: crates/gui/src/components/machine_status.rs:151
+#: crates/gui/src/components/machine_status.rs:149
 #: crates/gui/src/views/installed.rs:144
 msgid "_Apply"
 msgstr "应用(_A)"
 
-#: crates/gui/src/components/machine_status.rs:153
+#: crates/gui/src/components/machine_status.rs:151
 msgid "Your configuration changed: rebuild it to install or remove the apps."
 msgstr "您的配置已更改：请重新构建以安装或移除应用。"
 
