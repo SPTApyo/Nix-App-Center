@@ -1,13 +1,14 @@
-//! The four context tiles of the details page: storage, safety, hardware
-//! and age, filled with Nix facts.
+//! The context tiles of the details page: storage, safety and age, filled
+//! with Nix facts.
 
 use gtk::prelude::*;
 
 use super::lozenge::{lozenge, Content};
+use crate::ui::{self, space};
 
 /// A tile: lozenge, title and a short description.
 pub fn tile(content: Content, color: &str, title: &str, description: &str) -> gtk::Button {
-    let v = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let v = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
     v.append(&lozenge(content, color));
 
     let t = gtk::Label::new(Some(title));
@@ -42,18 +43,10 @@ pub fn container() -> gtk::Box {
     b
 }
 
-/// Replaces the four tiles, two per group.
+/// Replaces the tiles, leaving out those with nothing to say.
 pub fn fill(container: &gtk::Box, tiles: [gtk::Button; 4]) {
-    while let Some(c) = container.first_child() {
-        container.remove(&c);
-    }
-    let [storage, safety, hardware, age] = tiles;
-    for pair in [[storage, safety], [hardware, age]] {
-        let sub = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        sub.set_homogeneous(true);
-        for t in pair {
-            sub.append(&t);
-        }
-        container.append(&sub);
+    ui::clear(container);
+    for tile in tiles.iter().filter(|t| t.is_visible()) {
+        container.append(tile);
     }
 }

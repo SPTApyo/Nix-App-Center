@@ -7,7 +7,8 @@ use relm4::prelude::*;
 
 use crate::components::AppTile;
 use crate::i18n::t;
-use crate::util::{skeleton_grid, AppItem};
+use crate::ui::{self, space, width};
+use crate::util::AppItem;
 
 type Section = Vec<(Package, Option<String>)>;
 
@@ -45,17 +46,13 @@ impl SimpleComponent for CategoryModel {
                 set_content = &gtk::ScrolledWindow {
                     set_vexpand: true,
 
-                    adw::Clamp {
-                        set_maximum_size: 1000,
-                        set_tightening_threshold: 600,
-                        set_margin_top: 24,
-                        set_margin_bottom: 24,
-                        set_margin_start: 12,
-                        set_margin_end: 12,
+                    ui::column(width::TILES) -> adw::Clamp {
+                        set_margin_top: space::L,
+                        set_margin_bottom: space::L,
 
                         gtk::Box {
                             set_orientation: gtk::Orientation::Vertical,
-                            set_spacing: 14,
+                            set_spacing: space::S,
 
                             #[local_ref]
                             skeleton -> gtk::FlowBox {
@@ -63,56 +60,34 @@ impl SimpleComponent for CategoryModel {
                                 set_visible: model.loading,
                             },
 
-                            adw::StatusPage {
+                            ui::empty_page(
+                                "edit-find-symbolic",
+                                &t("Nothing to Show"),
+                                &t("None of these apps are in nixpkgs"),
+                            ) -> adw::StatusPage {
                                 #[watch]
                                 set_visible: !model.loading && !model.has_recent && !model.has_others,
-                                set_vexpand: true,
-                                set_icon_name: Some("edit-find-symbolic"),
-                                set_title: &t("Nothing to Show"),
-                                set_description: Some(&t("None of these apps are in nixpkgs")),
                             },
 
-                            gtk::Label {
+                            ui::section_title(&t("New & Updated")) -> gtk::Label {
                                 #[watch]
                                 set_visible: model.has_recent,
-                                set_label: &t("New & Updated"),
-                                set_xalign: 0.0,
-                                add_css_class: "heading",
                             },
                             #[local_ref]
                             recent_flow -> gtk::FlowBox {
                                 #[watch]
                                 set_visible: model.has_recent,
-                                set_homogeneous: true,
-                                set_column_spacing: 14,
-                                set_row_spacing: 14,
-                                set_min_children_per_line: 1,
-                                set_max_children_per_line: 3,
-                                set_hexpand: true,
-                                set_valign: gtk::Align::Start,
-                                set_selection_mode: gtk::SelectionMode::None,
                             },
 
-                            gtk::Label {
+                            ui::section_title(&t("Other Software")) -> gtk::Label {
                                 #[watch]
                                 set_visible: model.has_others,
-                                set_label: &t("Other Software"),
-                                set_xalign: 0.0,
-                                set_margin_top: 12,
-                                add_css_class: "heading",
+                                set_margin_top: space::S,
                             },
                             #[local_ref]
                             others_flow -> gtk::FlowBox {
                                 #[watch]
                                 set_visible: model.has_others,
-                                set_homogeneous: true,
-                                set_column_spacing: 14,
-                                set_row_spacing: 14,
-                                set_min_children_per_line: 1,
-                                set_max_children_per_line: 3,
-                                set_hexpand: true,
-                                set_valign: gtk::Align::Start,
-                                set_selection_mode: gtk::SelectionMode::None,
                             },
                         }
                     }
@@ -127,10 +102,10 @@ impl SimpleComponent for CategoryModel {
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let recent = FactoryVecDeque::builder()
-            .launch(gtk::FlowBox::new())
+            .launch(ui::tile_grid(3))
             .forward(sender.input_sender(), CategoryMsg::Open);
         let others = FactoryVecDeque::builder()
-            .launch(gtk::FlowBox::new())
+            .launch(ui::tile_grid(3))
             .forward(sender.input_sender(), CategoryMsg::Open);
 
         let model = CategoryModel {
@@ -143,7 +118,7 @@ impl SimpleComponent for CategoryModel {
         };
         let recent_flow: &gtk::FlowBox = model.recent.widget();
         let others_flow: &gtk::FlowBox = model.others.widget();
-        let skeleton = skeleton_grid(9);
+        let skeleton = ui::skeleton_grid(9);
         let widgets = view_output!();
         crate::util::smooth_scroll(&widgets.scroller);
 

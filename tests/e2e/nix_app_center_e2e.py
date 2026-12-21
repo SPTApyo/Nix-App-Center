@@ -192,41 +192,50 @@ class Environment:
         self.log.close()
 
 
-# Window geometry at 1100×760 (Broadway draws the window at its default size).
-TOUR_SKIP = "click:196,659"
-SEARCH_TOGGLE = "click:47,48"
-BACK = "click:47,48"
-FIRST_RESULT = "click:600,170"
-TAB_INSTALLED = "click:443,48"
+# Window geometry: Broadway draws the window at its default size, clamped to
+# the canvas. The sidebar stays beside details pages and holds the search.
+TOUR_SKIP = "click:168,681"
+SEARCH = "key:Control+f"
+BACK = "click:288,48"
+FIRST_RESULT = "click:780,143"
+TAB_INSTALLED = "click:101,174"
 # Installed tab: its page switcher, the first tool, the first tried row's Remove.
-PAGE_TOOLS = "click:292,111"
-PAGE_TRIED = "click:381,111"
-KEPT_TOOL = "click:160,229"
-TRIED_REMOVE = "click:846,232"
-TAB_UPDATES = "click:566,48"
-TAB_STORAGE = "click:690,48"
-# Details page of a CLI tool ("Try in a Shell" primary): menu arrow and entries.
-MENU = "click:895,145"
-MENU_KEEP_TOGGLE = "click:894,221"
-MENU_RUN = "click:834,259"
-MENU_COPY = "click:834,297"
-MENU_ADVANCED = "click:834,335"
-VERSION_TOP = "click:504,248"
+PAGE_TOOLS = "click:501,114"
+PAGE_TRIED = "click:594,114"
+KEPT_TOOL = "click:500,231"
+TRIED_REMOVE = "click:955,231"
+TAB_UPDATES = "click:100,212"
+TAB_HISTORY = "click:96,250"
+TAB_STORAGE = "click:99,288"
+# Details page of a CLI tool ("Try in a Shell" primary). Add to Configuration
+# leads while the app is not kept; the menu arrow moves a little with the
+# buttons beside it, and this x hits it in every state.
+KEEP = "click:755,147"
+MENU = "click:1001,147"
+MENU_RUN = "click:944,222"
+# Once kept, the menu starts with Remove from Configuration.
+MENU_REMOVE = "click:946,222"
+MENU_COPY = "click:901,303"
+MENU_ADVANCED = "click:917,343"
 # Install As… is hidden once the app has its own block: Apply moves up.
-MENU_APPLY = "click:834,378"
-# Version section of the details page.
-VERSION_CHOOSE = "click:494,669"
+MENU_APPLY = "click:917,390"
+# The version list on the details page: Use on the newest version that is not
+# the channel's, and the scroll down to the whole list.
+VERSION_USE = "click:971,676"
+VERSION_SCROLL = "scroll:400@500,450"
+# The held version banner's Release, once scrolled.
+HOLD_RELEASE = "click:657,580"
 # Search results with an option only, and its dialog.
-FIRST_OPTION = "click:500,187"
-OPTION_SET = "click:504,586"
-PRIMARY = "click:820,145"
+FIRST_OPTION = "click:780,143"
+OPTION_SET = "click:537,583"
+PRIMARY = "click:885,147"
 
 
 # Advanced options editor.
-EDITOR_SYSTEM_TAB = "click:566,147"
-EDITOR_TEXT = "click:500,300"
-EDITOR_SAVE = "click:783,147"
-ATTACH_ACCEPT = "click:764,148"
+EDITOR_SYSTEM_TAB = "click:598,89"
+EDITOR_TEXT = "click:536,400"
+EDITOR_SAVE = "click:862,89"
+ATTACH_ACCEPT = "click:821,89"
 
 
 def scenario(env, s):
@@ -239,7 +248,7 @@ def scenario(env, s):
     s.do("wait:800")
     s.shot("home")
 
-    s.do(SEARCH_TOGGLE)
+    s.do(SEARCH)
     s.do("type:hello")
     s.do("key:Enter")
     s.do("wait:8000")
@@ -255,8 +264,7 @@ def scenario(env, s):
     wait_for(lambda: '"hello"' in env.tried(), 120, "hello in tried.json")
     s.shot("after-run")
 
-    s.do(MENU)
-    s.do(MENU_KEEP_TOGGLE)
+    s.do(KEEP)
     wait_for(lambda: "hello" in env.kept(), 10, "hello in kept.json")
     s.do("wait:1000")
     s.shot("attach-dialog")
@@ -285,7 +293,7 @@ def scenario(env, s):
     s.do("wait:3000")
     s.shot("installed-tool")
     s.do(MENU)
-    s.do(MENU_KEEP_TOGGLE)
+    s.do(MENU_REMOVE)
     wait_for(lambda: "hello" not in env.kept(), 10, "hello removed from kept.json")
     assert "hello" not in home.read_text(), "nix-app-center-home.nix must drop hello"
     s.do(BACK)
@@ -299,11 +307,18 @@ def scenario(env, s):
     wait_for(lambda: '"hello"' not in env.tried(), 180, "hello removed from tried.json")
     s.do("wait:1000")
     s.shot("tried-removed")
+    # The removal dialog stays open once done: close it.
+    s.do("key:Escape")
+    s.do("wait:500")
 
     s.do(TAB_UPDATES)
     s.do("wait:60000")
     s.shot("updates")
 
+    # History: the generations of the machine, read only here.
+    s.do(TAB_HISTORY)
+    s.do("wait:2500")
+    s.shot("history")
     s.do(TAB_STORAGE)
     s.do("wait:30000")
     s.shot("storage")
@@ -345,7 +360,8 @@ def actions(env, s):
     # Built as the user first, then the changes, then root activates.
     wait_for(lambda: "build" in env.logged("rebuild"), 20, "built as the user")
     assert "--log-format internal-json" in env.logged("rebuild"), "apply must ask for progress"
-    s.do("wait:3000")
+    # nix store diff-closures against the real system can take a while.
+    s.do("wait:12000")
     s.shot("action-apply-review")
     s.do("key:Enter")
     wait_for(lambda: "switch-to-configuration" in env.logged("pkexec"), 20, "activated through pkexec")
@@ -358,25 +374,26 @@ def actions(env, s):
 
     home = env.config / "nix-app-center-home.nix"
     manifest = env.data / "nix-app-center" / "kept.json"
-    s.do(VERSION_CHOOSE)
+    # The version list: Use holds hello at that version.
     s.do("wait:8000")
     s.shot("action-versions")
-    s.do(VERSION_TOP)
+    s.do(VERSION_USE)
     wait_for(lambda: '"pin"' in manifest.read_text(), 180, "hello held in kept.json")
     wait_for(lambda: "builtins.fetchTarball" in home.read_text(), 10, "held revision imported")
     assert ".hello" in home.read_text(), "hello must come from the held revision"
     s.do("wait:1500")
     s.shot("action-hold")
-    s.do(VERSION_CHOOSE)
-    s.do("wait:8000")
-    s.do(VERSION_TOP)
+    s.do(VERSION_SCROLL)
+    s.do("wait:800")
+    s.shot("action-hold-scrolled")
+    s.do(HOLD_RELEASE)
     wait_for(lambda: '"pin"' not in manifest.read_text(), 10, "hold released")
     assert "fetchTarball" not in home.read_text(), "a release drops the held import"
 
     # Options: found by search, set in the system file.
     s.do(BACK)
     s.do("wait:800")
-    s.do(SEARCH_TOGGLE)
+    s.do(SEARCH)
     s.do("key:Control+a")
     s.do("type:services.printing.enable")
     s.do("key:Enter")

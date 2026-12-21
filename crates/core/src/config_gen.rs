@@ -38,6 +38,44 @@ impl HomeShape {
     }
 }
 
+/// What Nix App Center writes for `pkg`, as (file name, list): its entry
+/// when kept, else the one keeping it would add. `None` for an app with its
+/// own Nix blocks, or without a configuration to write to.
+pub fn written_line(pkg: &crate::Package) -> Option<(String, String)> {
+    let layout = detect();
+    let entry = crate::load_manifest()
+        .entry(&pkg.attr)
+        .cloned()
+        .unwrap_or_else(|| KeptEntry {
+            system_wide: crate::settings::load_settings().install_for_everyone
+                && layout.system.is_some(),
+            ..KeptEntry::simple(pkg.clone())
+        });
+    if entry.is_promoted() {
+        return None;
+    }
+    let (target, option) = if entry.system_wide {
+        (
+            layout.system.as_ref()?,
+            "environment.systemPackages".to_string(),
+        )
+    } else {
+        (
+            layout.home.as_ref()?,
+            HomeShape::of(&layout).packages_option(),
+        )
+    };
+    let file = target
+        .nix_app_center_file
+        .file_name()?
+        .to_string_lossy()
+        .into_owned();
+    Some((
+        file,
+        format!("{option} = with pkgs; [ {} ];", package_expr(&entry)?),
+    ))
+}
+
 /// The block equivalent to a plain entry, to start editing from.
 pub fn default_home_block(layout: &Layout, attr: &str) -> String {
     default_block(&HomeShape::of(layout), attr)
@@ -115,10 +153,10 @@ fn source(e: &KeptEntry) -> Option<Source<'_>> {
     (s.rev.is_some() || s.unfree || s.insecure).then_some(s)
 }
 
-/// The package expression of a plain entry: its attr, from the held
-/// revision when pinned, with its build options.
-/// The Nix expression of an entry; `None` when its names are not plain
-/// identifiers, since they come from other flakes and end up run as root.
+/// The Nix expression of an entry: its attr, from the held revision when
+/// pinned, with its build options and extensions. `None` when its names are
+/// not plain identifiers, since they come from other flakes and end up run
+/// as root.
 fn package_expr(e: &KeptEntry) -> Option<String> {
     let attr = &e.package.attr;
     let ident = |s: &str, dots: bool| {
@@ -157,14 +195,17 @@ fn package_expr(e: &KeptEntry) -> Option<String> {
         ));
     }
     let src = source(e);
-    if src.is_none() && e.flags.is_empty() {
+    if src.is_none() && e.flags.is_empty() && e.extensions.is_empty() {
         return Some(attr.clone());
     }
-    let base = match src {
-        Some(s) => format!("{}.{attr}", s.binding()),
-        None => format!("pkgs.{attr}"),
-    };
-    Some(crate::build_flags::with_flags(&base, &e.flags))
+    let pkgs = src.map_or_else(|| "pkgs".to_string(), |s| s.binding());
+    let app = crate::build_flags::with_flags(&format!("{pkgs}.{attr}"), &e.flags);
+    Some(crate::extensions::with_extensions(
+        &pkgs,
+        attr,
+        app,
+        &e.extensions,
+    ))
 }
 
 /// The entry's hold, when its revision and hash are safe to write as Nix.

@@ -7,7 +7,8 @@ Where everything lives, and which file to open first for a given change.
 - crates/core: all the logic, no UI dependency. Every module starts with a
   comment saying what it does.
 - crates/gui: GTK 4 and libadwaita front end written with relm4. Views are
-  pages, components are reusable widgets.
+  pages, components are the widgets they use, ui is the design system both are
+  built from.
 - crates/cli: text front end over the core, handy to try a change by hand.
 
 ## Where to start
@@ -28,14 +29,18 @@ Where everything lives, and which file to open first for a given change.
 | Modules and packages in the user's files | crates/core/src/enabled.rs |
 | nix profile and nix-env | crates/core/src/user_profile.rs |
 | Install modes, held versions | crates/core/src/manifest.rs, crates/core/src/versions.rs, crates/gui/src/components/install_options.rs |
+| Extensions of an app | crates/core/src/extensions.rs, crates/gui/src/components/details/extensions.rs |
 | Applying, progress | crates/core/src/config_gen.rs, crates/core/src/progress.rs, crates/gui/src/components/apply_dialog.rs |
 | Updates tab | crates/core/src/updates.rs, crates/gui/src/views/updates.rs |
 | Storage tab | crates/core/src/storage.rs, crates/gui/src/views/storage.rs |
 | Details page | crates/gui/src/views/detail.rs, crates/gui/src/components/details/ |
 | Reviews and ratings | crates/core/src/reviews.rs, crates/core/src/ratings.rs |
 | NixOS and Home Manager options, flake modules | crates/core/src/options.rs, crates/gui/src/components/option_dialog.rs |
-| System Settings (options the configuration declares) | crates/core/src/system_settings.rs, crates/gui/src/views/system_settings.rs |
-| App shell, tabs, About | crates/gui/src/app.rs |
+| Settings page, its categories | crates/gui/src/views/settings.rs, crates/gui/src/views/preferences.rs, crates/gui/src/components/sidebar.rs |
+| Settings of this computer (options the configuration declares) | crates/core/src/system_settings.rs, crates/gui/src/views/system_settings.rs |
+| App shell, tabs, About | crates/gui/src/app.rs, crates/gui/src/components/nav_sidebar.rs |
+| This machine, what waits to be applied | crates/gui/src/components/machine_status.rs |
+| Buttons, cards, badges, sizes | [design-system.md](design-system.md), crates/gui/src/ui/ |
 | Styles and animations | crates/gui/data/style.css |
 | Nix package, NixOS module | nix/package.nix, nix/module.nix, nix/test.nix, default.nix |
 | GNOME Shell search | crates/gui/src/search_provider.rs |

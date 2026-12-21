@@ -1,242 +1,284 @@
 /* Nix App Center stylesheet.
  *
- * Blocks marked "← gnome-software src/style.css:N" are ported verbatim from
- * the clone. Do not reformat them: a `diff` against the source must stay readable.
- *
- * Only systematic adaptation: GNOME targets NODE names (`app-context-bar`,
- * `screenshot-carousel`) declared by its custom GObjects. Nix App Center has no GTK
- * subclasses, so it uses equivalent style CLASSES (`.app-context-bar`).
- */
+ * --space-* and --icon-* come from crates/gui/src/ui/tokens.rs, loaded
+ * before this file. The parts below match the components of
+ * crates/gui/src/ui, see docs/design-system.md.
+ * The details page, the category cards and the lozenges started from the
+ * stylesheet of GNOME Software. */
 
-/* Packaging color. GNOME declares `@define-color flatpak_packaging_color @blue_4;`
- * (style.css:1) then applies it in code to the origin icon, the "verified" icon
- * and its label (gs-details-page.c:299-306). Same mechanism, nixpkgs source. */
-@define-color nix_packaging_color @blue_4;
-.nix-packaging-color { color: @nix_packaging_color; }
+/* Corners. A part in the corner of another keeps the same gap all along the
+   curve: outer radius = inner radius + gap. A control is a capsule 34 px high;
+   a sheet (a dialog, the window) holds cards at --space-s and controls at
+   --inset. */
+:root {
+	--radius-small: 8px;
+	--radius-card: 12px;
+	--radius-control: 17px;
+	--radius-round: 9999px;
+	--radius-sheet: calc(var(--radius-card) + var(--space-s));
+	--inset: calc(var(--radius-sheet) - var(--radius-control));
+	--star: #e5a50a;
+}
+/* Tiled and maximized windows stay square. */
+window.csd:not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom):not(.maximized):not(.fullscreen) {
+	--window-radius: var(--radius-sheet);
+}
+floating-sheet > sheet { border-radius: var(--radius-sheet); }
+/* libadwaita draws header bars 1 px wider on each side. */
+headerbar > windowhandle > box { padding: var(--inset) calc(var(--inset) + 1px); }
+/* It also adds 3 px around bars that follow one another. */
+.collapse-spacing headerbar > windowhandle > box {
+	padding-top: calc(var(--inset) - 3px);
+	padding-bottom: calc(var(--inset) - 3px);
+}
+actionbar > revealer > box { padding: var(--inset); }
+.sheet-foot { margin: var(--inset); }
 
 
-/* ══ Details page ═════════════════════════════════════════════════════════ */
+/* ══ Tones ════════════════════════════════════════════════════════════════
+   A tone sets --tone: the text of a badge or a lozenge has that color, its
+   background a tint of it. */
 
-/* ← style.css:3 */
-.details-page {
-	margin: 24px 0px;
+.neutral, .grey { --tone: alpha(@window_fg_color, .75); --tint: alpha(@window_fg_color, .1); }
+.success, .green { --tone: @success_color; --tint: alpha(@green_3, .22); }
+.blue { --tone: @blue_4; --tint: alpha(@blue_3, .22); }
+.yellow { --tone: #8f6400; --tint: alpha(@yellow_5, .22); }
+.warning, .orange { --tone: @warning_color; --tint: alpha(@orange_4, .22); }
+.red { --tone: @error_color; --tint: alpha(@red_2, .22); }
+.badge.accent { --tone: @accent_fg_color; --tint: @accent_bg_color; }
+
+@media (prefers-color-scheme: dark) {
+	.success, .green { --tint: alpha(@green_5, .3); }
+	.blue { --tone: @blue_1; --tint: alpha(@blue_5, .3); }
+	.yellow { --tone: @yellow_2; --tint: alpha(@yellow_5, .25); }
+	.warning, .orange { --tint: alpha(@orange_5, .3); }
+	.red { --tint: alpha(@red_5, .3); }
 }
 
-/* ← style.css:486-492 */
-window.narrow .app-title {
-	font-size: 16pt;
-}
 
-window.narrow .app-developer {
-	font-size: small;
-}
+/* ══ Surfaces (ui/card.rs) ════════════════════════════════════════════════ */
 
-/* ← style.css:71 */
-.origin-button > button { padding: 2px 8px; }
-
-
-/* ══ Screenshot carousel (GsScreenshotCarousel) ════════════════════════════ */
-
-/* ← style.css:15-22. `.view` already provides @view_bg_color; only the 1px
-   top/bottom border is kept, without rounding, for the full width rendering. */
-.screenshot-carousel.frame {
-	border-width: 1px 0;
-	border-radius: 0;
-}
-
-.screenshot-carousel button.osd { margin: 12px; }
-
-/* Clickable screenshots: button without chrome or padding (Nix App Center addition). */
-button.screenshot-button { padding: 0; }
-
-/* Lightbox (Nix App Center addition): dark full screen layer, centered frameless image. */
-button.lightbox {
-	background-color: rgba(0, 0, 0, 0.85);
-	background-image: none;
-	border: none;
-	border-radius: 0;
+.card { border-radius: var(--radius-card); }
+.card.padded { padding: var(--space-m); }
+/* A card inside another, or in a list's row, is part of it. */
+.card .card, list.boxed-list .card { background: none; box-shadow: none; }
+.card.compact { padding: var(--space-xs) var(--space-s); }
+/* A quiet card in a sidebar, with a control in its corner. */
+.card.nested {
+	padding: var(--inset);
+	border-radius: var(--radius-sheet);
+	background-color: alpha(@window_fg_color, .06);
 	box-shadow: none;
-	padding: 0;
 }
-button.lightbox:hover { background-color: rgba(0, 0, 0, 0.85); }
+.card.nested > :not(.foot) { margin: 0 var(--inset); }
+.card.nested > :first-child { margin-top: var(--space-xs); }
+.card.nested > .foot > label { margin-left: var(--inset); }
 
-
-/* ══ Context bar (GsAppContextBar) ═════════════════════════════════════════ */
-
-/* ← style.css:371-421. The container also carries `.card` (rounded frame +
-   background) and holds TWO sub-boxes of 2 tiles. Tiles only have a LEFT
-   border = inner separators, the frame comes from the card. */
-.app-context-bar .context-tile {
-	border: 1px solid @card_shade_color;
-	background-color: transparent;
-	border-radius: 0;
-	padding: 24px 12px 21px 12px;
-	outline-offset: 5px;
-	border-top: none;
-	border-bottom: none;
-	border-right: none;
-}
-.app-context-bar .context-tile:hover {
-	background-image: image(alpha(currentColor, .03));
-}
-.app-context-bar .context-tile.keyboard-activating,
-.app-context-bar .context-tile:active {
-	background-image: image(alpha(currentColor, .08));
-}
-.app-context-bar .context-tile:focus:focus-visible {
-	outline-offset: -1px;
-}
-.app-context-bar box:first-child .context-tile:first-child {
-	border-top-left-radius: 12px;
-	border-bottom-left-radius: 12px;
-	border-left: none;
-}
-.app-context-bar box:last-child .context-tile:last-child {
-	border-top-right-radius: 12px;
-	border-bottom-right-radius: 12px;
-}
-
-
-/* ══ Lozenge (GsLozenge) ═══════════════════════════════════════════════════ */
-
-/* ← style.css:423-484. `.details-rating-N` aliases are those of the age tile. */
-.context-tile-lozenge {
-	font-size: 18px;
-	font-weight: bold;
-	border-radius: 99999px;
-	padding: 9px 11px;
-	min-width: 18px;   /* 40px minus left/right padding */
-	min-height: 22px;  /* 40px minus top/bottom padding */
-}
-
-.context-tile-lozenge.large {
-	font-size: 24px;
-	padding: 15px 18px;
-	min-width: 24px;
-	min-height: 30px;
-}
-
-/* GtkImage always renders a square: a wide image of the same height as the
-   others gets zero height and is vertically centered. */
-.context-tile-lozenge.wide-image image {
-	margin-top: -28px;
-	margin-bottom: -28px;
-}
-
-.context-tile-lozenge image { -gtk-icon-style: symbolic; }
-
-.context-tile-lozenge.grey {
-	color: alpha(@window_fg_color, .75);
-	background-color: alpha(@window_fg_color, .15);
-}
-
-.context-tile-lozenge.green,
-.context-tile-lozenge.details-rating-0 {
-	color: @green_5;
-	background-color: alpha(@green_3, .25);
-}
-
-.context-tile-lozenge.blue,
-.context-tile-lozenge.details-rating-5 {
-	color: @blue_4;
-	background-color: alpha(@blue_3, .25);
-}
-
-.context-tile-lozenge.yellow,
-.context-tile-lozenge.details-rating-12 {
-	color: #ae7b03;
-	background: alpha(@yellow_5, .25);
-}
-
-.context-tile-lozenge.orange,
-.context-tile-lozenge.details-rating-15 {
-	color: @orange_5;
-	background-color: alpha(@orange_4, .25);
-}
-
-.context-tile-lozenge.red,
-.context-tile-lozenge.details-rating-18 {
-	color: @red_4;
-	background-color: alpha(@red_2, .25);
-}
-
-
-/* ══ Infobars (.card .infobox) ═════════════════════════════════════════════ */
-
-/* ← style.css:195-208 */
 .card.info {
 	background-color: mix(@accent_bg_color, @window_bg_color, .7);
 	color: @window_fg_color;
 }
-
 .card.warning {
 	background-color: mix(@warning_bg_color, @window_bg_color, .7);
 	color: @window_fg_color;
 }
 
-.infobox {
-	border-spacing: 6px;
-	padding: 12px;
+.code { font-family: monospace; font-size: .9em; }
+label.code { padding: var(--space-s); }
+.card label.code { padding: 0; }
+/* The card behind draws the background and the corners. */
+scrolledwindow.card > textview, scrolledwindow.card > textview > text {
+	background: none;
 }
 
 
-/* ══ Version history (GsAppVersionHistoryRow) ═════════════════════════════ */
+/* ══ Badges (ui/badge.rs) ═════════════════════════════════════════════════ */
 
-/* GNOME border-spacing of `.history-row-header`. */
-box.history-row-header { border-spacing: 12px 6px; }
+.badge {
+	padding: 3px var(--space-xs);
+	border-radius: var(--radius-round);
+	background-color: var(--tint);
+	color: var(--tone);
+	font-size: .85em;
+	font-weight: 600;
+}
+label.badge { min-width: 12px; padding: 2px 9px; }
+.badge image.check { color: @success_color; }
+.badge image.fact { color: alpha(@window_fg_color, .75); }
 
-/* ← style.css (Adwaita): "In nixpkgs" badge of the version row. */
-.installed-badge {
-	font-size: smaller;
-	background-color: @accent_bg_color;
-	color: @accent_fg_color;
-	border-radius: 6px;
-	padding: 1px 6px;
+
+/* ══ Buttons (ui/button.rs) ═══════════════════════════════════════════════ */
+
+button.text-button,
+button.image-button,
+button.image-text-button,
+entry {
+	border-radius: var(--radius-round);
+}
+button.text-button { padding-left: var(--space-m); padding-right: var(--space-m); }
+button.pill { padding-left: var(--space-l); padding-right: var(--space-l); }
+entry:not(.search) { padding-left: 14px; padding-right: 14px; }
+/* The buttons of a menu follow its corners. */
+popover > contents button.text-button { border-radius: var(--radius-small); }
+.linked > button:not(:first-child) {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+}
+.linked > button:not(:last-child) {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
 }
 
-
-/* ══ Reviews (GsReviewHistogram, GsReviewRow) ═════════════════════════════ */
-
-/* ← style.css:231-235 */
-.review-row > * {
-	margin: 12px;
+/* One choice of a few, in a track. */
+.segments {
+	padding: var(--space-xxs);
+	border-radius: var(--radius-control);
+	background-color: alpha(@window_fg_color, .1);
+}
+.segments > button {
+	min-height: 22px;
+	padding: 4px var(--space-m);
+	border-radius: calc(var(--radius-control) - var(--space-xxs));
+	background: none;
+}
+.segments > button:hover { background-color: alpha(@window_fg_color, .07); }
+.segments > button:checked {
+	background-color: @card_bg_color;
+	box-shadow: 0 1px 3px 1px alpha(black, .07);
+}
+@media (prefers-color-scheme: dark) {
+	.segments > button:checked { background-color: alpha(white, .2); }
 }
 
+menubutton.suggested-action { border-radius: var(--radius-round); }
+
+/* Buttons joined in one: Try and its menu. */
+.action-group > menubutton,
+.action-group > menubutton.suggested-action > button.toggle,
+.action-group menubutton button,
+.action-group > button:not(:first-child) {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	box-shadow: inset 1px 0 alpha(@accent_fg_color, .25);
+}
+.action-group > button:not(:last-child) {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+/* One choice of a small set, in System Settings. */
+button.choice {
+	min-height: 44px;
+	border-radius: var(--radius-card);
+	font-weight: 600;
+}
+button.choice:checked {
+	background-color: alpha(@accent_bg_color, .18);
+	box-shadow: inset 0 0 0 2px @accent_bg_color;
+	color: @window_fg_color;
+}
+
+.task-indicator { padding: 2px var(--space-s); }
+/* Its icon under those of the pages above. */
+button.machine {
+	margin: 0 var(--inset) var(--inset);
+	padding: var(--space-xs) 14px;
+	border-radius: var(--radius-control);
+	font-weight: normal;
+}
+.navigation-sidebar > row {
+	margin: 0 var(--inset) 2px;
+	border-radius: var(--radius-control);
+}
+
+/* A question: its answers are capsules 44 px high. */
+dialog.alert sheet, dialog.alert .body-scrolled-window > viewport {
+	border-radius: calc(var(--radius-control) + 5px + var(--space-s));
+}
+dialog.alert .response-area { padding: var(--space-s); }
+dialog.alert .response-area > button { padding: 10px var(--space-m); }
+
+
+/* ══ Loading (ui/skeleton.rs) ═════════════════════════════════════════════ */
+
+/* A gradient sweeping in a loop while something loads. */
+@keyframes shimmer-sweep {
+	0%   { background-position: -150% 0; }
+	100% { background-position: 250% 0; }
+}
+.icon-shimmer, .skeleton {
+	border-radius: var(--radius-small);
+	background-color: alpha(@window_fg_color, .07);
+	background-image: linear-gradient(100deg,
+		alpha(@window_fg_color, 0) 30%,
+		alpha(@window_fg_color, .13) 50%,
+		alpha(@window_fg_color, 0) 70%);
+	background-size: 200% 100%;
+	background-repeat: no-repeat;
+	animation: shimmer-sweep 1.4s ease-in-out infinite;
+}
+.icon-shimmer, .skeleton.large { border-radius: var(--radius-card); }
+.skeleton.round { border-radius: var(--radius-round); }
+
+/* Appearance: every boxed list row and every grid item of the app fades and
+   rises in, one after the other. Set here, at the root, so no view has to
+   ask for it. GTK skips it when the system turns animations off. */
+/* No "to": each widget ends on its own opacity (dimmed rows stay dimmed). */
+@keyframes nix-app-center-appear {
+	from { opacity: 0; transform: translateY(8px); }
+}
+list.boxed-list > row,
+flowbox > flowboxchild,
+.appear { animation: nix-app-center-appear 200ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+list.boxed-list > row:nth-child(2), flowbox > flowboxchild:nth-child(2), .appear-1 { animation-delay: 15ms; }
+list.boxed-list > row:nth-child(3), flowbox > flowboxchild:nth-child(3), .appear-2 { animation-delay: 30ms; }
+list.boxed-list > row:nth-child(4), flowbox > flowboxchild:nth-child(4), .appear-3 { animation-delay: 45ms; }
+list.boxed-list > row:nth-child(5), flowbox > flowboxchild:nth-child(5), .appear-4 { animation-delay: 60ms; }
+list.boxed-list > row:nth-child(6), flowbox > flowboxchild:nth-child(6), .appear-5 { animation-delay: 75ms; }
+list.boxed-list > row:nth-child(7), flowbox > flowboxchild:nth-child(7), .appear-6 { animation-delay: 90ms; }
+list.boxed-list > row:nth-child(8), flowbox > flowboxchild:nth-child(8), .appear-7 { animation-delay: 105ms; }
+list.boxed-list > row:nth-child(9), flowbox > flowboxchild:nth-child(9), .appear-8 { animation-delay: 120ms; }
+list.boxed-list > row:nth-child(10), flowbox > flowboxchild:nth-child(10), .appear-9 { animation-delay: 135ms; }
+list.boxed-list > row:nth-child(11), flowbox > flowboxchild:nth-child(11), .appear-10 { animation-delay: 150ms; }
+list.boxed-list > row:nth-child(12), flowbox > flowboxchild:nth-child(12), .appear-11 { animation-delay: 165ms; }
+list.boxed-list > row:nth-child(n+13), flowbox > flowboxchild:nth-child(n+13) { animation-delay: 180ms; }
+.settled list.boxed-list > row,
+.settled flowbox > flowboxchild { animation: none; }
+
+
+/* ══ Ratings (ui/stars.rs) ════════════════════════════════════════════════ */
+
+.stars image.on { color: var(--star); }
+.stars image.off { color: alpha(@window_fg_color, .3); }
+
+.review-row > * { margin: var(--space-s); }
 .review-row button { font-size: smaller; }
 
-/* GsReviewBar: thin, rounded bar, tinted with the text color. */
-.review-histogram-bar > trough,
-.review-histogram-bar > trough > progress {
-	min-height: 6px;
-	border-radius: 3px;
+.ratings progressbar > trough,
+.ratings progressbar > trough > progress {
+	min-height: 8px;
+	border-radius: var(--radius-round);
 }
-.review-histogram-bar > trough {
-	background-color: alpha(@window_fg_color, 0.1);
-}
-.review-histogram-bar > trough > progress {
-	background-color: alpha(@window_fg_color, 0.4);
-	background-image: none;
-}
-.review-histogram image.star-on,
-.review-histogram image.star-off { color: alpha(@window_fg_color, 0.4); }
-
-/* Average: the .ui `scale 5.0` + `weight light`, expressed in CSS. */
-.review-average {
-	font-size: 5em;
-	font-weight: 300;
-}
-
-/* GsStarWidget: golden full stars, dimmed empty ones. */
-.app-stars image.star-on  { color: #e5a50a; }
-.app-stars image.star-off { color: alpha(@window_fg_color, 0.3); }
+.ratings progressbar > trough { background-color: alpha(@window_fg_color, .08); }
+.ratings progressbar > trough > progress { background: var(--star); }
+.ratings grid image { color: var(--star); }
+.review-average { font-size: 3.6em; font-weight: 800; line-height: 1; }
 
 
-/* ══ Category cards (home) ════════════════════════════════════════════════ */
+/* ══ Tiles and grids ══════════════════════════════════════════════════════ */
 
-/* ← style.css: .category-tile.category-*, geometry and gradients verbatim. */
+flowboxchild { padding: 0; }
+button.app-tile, button.shelf-card { padding: 0; }
+button.app-tile > *, button.shelf-card > * { padding: var(--space-m); }
+button.shelf-card > * { padding: var(--space-s); }
+label.app-tile-name { font-weight: bold; font-size: 1.1em; }
+
+
+/* ══ Explore: categories and featured apps ════════════════════════════════ */
+
 button.category-card {
-	border-radius: 12px;
-	padding: 20px 10px;
+	border-radius: var(--radius-card);
+	padding: var(--space-m) var(--space-s);
 	min-width: 140px;
 	border: none;
 	box-shadow: none;
@@ -286,7 +328,8 @@ button.category-work {
 		background: linear-gradient(180deg, #28AA6E 30%, #1E7E52 100%);
 	}
 	button.category-play {
-		background: linear-gradient(75deg, #E9CF90 0%, #C8499C 50%, #4B35BA 100%);
+		background: linear-gradient(75deg, #B08A3C 0%, #A8327F 50%, #4B35BA 100%);
+		color: white;
 	}
 	button.category-socialize {
 		background: linear-gradient(90deg, #CC307F 0%, #DD6C62 100%);
@@ -297,124 +340,13 @@ button.category-work {
 		background-image: linear-gradient(#C2C1BE 1px, transparent 1px),
 		                  linear-gradient(90deg, #C2C1BE 1px, transparent 1px);
 	}
-
-	/* ← style.css:584-610: lozenges in dark theme. */
-	.context-tile-lozenge.green,
-	.context-tile-lozenge.details-rating-0 {
-		color: @green_1;
-		background-color: alpha(@green_5, .25);
-	}
-	.context-tile-lozenge.blue,
-	.context-tile-lozenge.details-rating-5 {
-		color: @blue_1;
-		background-color: alpha(@blue_5, .25);
-	}
-	.context-tile-lozenge.yellow,
-	.context-tile-lozenge.details-rating-12 {
-		color: @yellow_2;
-		background-color: alpha(@yellow_5, .25);
-	}
-	.context-tile-lozenge.orange,
-	.context-tile-lozenge.details-rating-15 {
-		color: @orange_1;
-		background-color: alpha(@orange_5, .25);
-	}
-	.context-tile-lozenge.red,
-	.context-tile-lozenge.details-rating-18 {
-		color: @red_1;
-		background-color: alpha(@red_5, .25);
-	}
 }
-
-
-/* ══ Grids, tiles, rows ═══════════════════════════════════════════════════ */
-
-/* GNOME forces this padding to zero on FlowBox children. */
-flowboxchild { padding: 0px; }
-
-/* App tile: slightly larger name, lighter description. */
-label.app-tile-name { font-weight: bold; font-size: 1.1em; }
-label.app-tile-summary { opacity: 0.6; }
-
-
-/* ══ Loading (Nix App Center additions) ═════════════════════════════════════════════ */
-
-/* "Shimmer" placeholder while an icon loads: a gradient sweeping in a loop
-   to hide the fetch. */
-@keyframes icon-shimmer-sweep {
-	0%   { background-position: -150% 0; }
-	100% { background-position: 250% 0; }
-}
-.icon-shimmer, .skeleton {
-	background-color: alpha(@window_fg_color, 0.07);
-	background-image: linear-gradient(100deg,
-		alpha(@window_fg_color, 0.00) 30%,
-		alpha(@window_fg_color, 0.13) 50%,
-		alpha(@window_fg_color, 0.00) 70%);
-	background-size: 200% 100%;
-	background-repeat: no-repeat;
-	animation: icon-shimmer-sweep 1.4s ease-in-out infinite;
-}
-.icon-shimmer { border-radius: 14px; }
-.skeleton.round { border-radius: 9999px; }
-
-/* Appearance: every boxed list row and every grid item of the app fades and
-   rises in, one after the other. Set here, at the root, so no view has to
-   ask for it. GTK skips it when the system turns animations off. */
-/* No "to": each widget ends on its own opacity (dimmed rows stay dimmed). */
-@keyframes nix-app-center-appear {
-	from { opacity: 0; transform: translateY(8px); }
-}
-list.boxed-list > row,
-flowbox > flowboxchild,
-.appear { animation: nix-app-center-appear 320ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
-list.boxed-list > row:nth-child(2), flowbox > flowboxchild:nth-child(2), .appear-1 { animation-delay: 30ms; }
-list.boxed-list > row:nth-child(3), flowbox > flowboxchild:nth-child(3), .appear-2 { animation-delay: 60ms; }
-list.boxed-list > row:nth-child(4), flowbox > flowboxchild:nth-child(4), .appear-3 { animation-delay: 90ms; }
-list.boxed-list > row:nth-child(5), flowbox > flowboxchild:nth-child(5), .appear-4 { animation-delay: 120ms; }
-list.boxed-list > row:nth-child(6), flowbox > flowboxchild:nth-child(6), .appear-5 { animation-delay: 150ms; }
-list.boxed-list > row:nth-child(7), flowbox > flowboxchild:nth-child(7), .appear-6 { animation-delay: 180ms; }
-list.boxed-list > row:nth-child(8), flowbox > flowboxchild:nth-child(8), .appear-7 { animation-delay: 210ms; }
-list.boxed-list > row:nth-child(9), flowbox > flowboxchild:nth-child(9), .appear-8 { animation-delay: 240ms; }
-list.boxed-list > row:nth-child(10), flowbox > flowboxchild:nth-child(10), .appear-9 { animation-delay: 270ms; }
-list.boxed-list > row:nth-child(11), flowbox > flowboxchild:nth-child(11), .appear-10 { animation-delay: 300ms; }
-list.boxed-list > row:nth-child(12), flowbox > flowboxchild:nth-child(12), .appear-11 { animation-delay: 330ms; }
-list.boxed-list > row:nth-child(n+13), flowbox > flowboxchild:nth-child(n+13) { animation-delay: 360ms; }
-.settled list.boxed-list > row,
-.settled flowbox > flowboxchild { animation: none; }
-.skeleton { border-radius: 7px; }
-.skeleton.large { border-radius: 12px; }
-
-/* Fallback icon (package without AppStream): one flat color and one white
-   glyph per family of package. Most nixpkgs packages have no icon. */
-.fallback-tile { border-radius: 14px; }
-.fallback-tile.small { border-radius: 8px; }
-.fallback-glyph { color: #ffffff; }
-.kind-game        { background: #9141ac; }
-.kind-audio       { background: #e66100; }
-.kind-video       { background: #e01b24; }
-.kind-graphics    { background: #c061cb; }
-.kind-office      { background: #3584e4; }
-.kind-development { background: #5e5c64; }
-.kind-terminal    { background: #3d3846; }
-.kind-internet    { background: #2190a4; }
-.kind-security    { background: #26a269; }
-.kind-science     { background: #0e8074; }
-.kind-education   { background: #c88a00; }
-.kind-system      { background: #77767b; }
-.kind-font        { background: #865e3c; }
-.kind-theme       { background: #e5a50a; }
-.kind-library     { background: #613583; }
-.kind-generic     { background: #62a0ea; }
-
-
-/* ══ Featured carousel (home) ═════════════════════════════════════════════ */
 
 button.carousel-slide {
 	all: unset;
-	padding: 24px;
+	padding: var(--space-l);
 }
-button.carousel-slide label { color: white; }
+button.carousel-slide label, button.carousel-arrow { color: white; }
 button.carousel-slide-0 { background: linear-gradient(135deg, #1b6ac9, #613583); }
 button.carousel-slide-1 { background: linear-gradient(135deg, #c01c28, #e66100); }
 button.carousel-slide-2 { background: linear-gradient(135deg, #2ec27e, #1a5fb4); }
@@ -422,108 +354,108 @@ button.carousel-slide-3 { background: linear-gradient(135deg, #9141ac, #1c71d8);
 button.carousel-slide-4 { background: linear-gradient(135deg, #e5a50a, #c01c28); }
 button.carousel-slide-5 { background: linear-gradient(135deg, #613583, #1b6ac9); }
 
-@keyframes welcome-pop {
-  from { opacity: 0; transform: scale(0.6); }
+
+/* ══ Details page ═════════════════════════════════════════════════════════ */
+
+.nix-packaging-color { color: @accent_color; }
+
+.details-page { margin: var(--space-l) 0; }
+window.narrow .app-title { font-size: 16pt; }
+window.narrow .app-developer { font-size: small; }
+
+/* The strip of screenshots; the plate shows under a transparent one. */
+.screenshots { border-radius: var(--radius-card); }
+.screenshots button {
+	padding: 0;
+	border: 1px solid alpha(currentColor, .1);
+	border-radius: var(--radius-card);
 }
-@keyframes welcome-rise {
-  from { opacity: 0; transform: translateY(18px); }
+.screenshots button:not(.skeleton) { background-color: alpha(currentColor, .05); }
+.screenshots button.skeleton:disabled { filter: none; }
+
+/* The arrows over images; one that leads nowhere fades out. */
+button.slide-arrow {
+	min-width: 40px;
+	min-height: 40px;
+	margin: var(--space-s);
+	transition: opacity 200ms;
 }
-.welcome-icon { color: @accent_color; }
-.welcome-page:not(.welcome-active) > * { opacity: 0; }
-.welcome-active .welcome-icon { animation: welcome-pop 560ms cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards; }
-.welcome-active .welcome-title { animation: welcome-rise 440ms 120ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
-.welcome-active .welcome-body { animation: welcome-rise 440ms 220ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
-.welcome-active .welcome-extra { animation: welcome-rise 440ms 320ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+button.slide-arrow:disabled { opacity: 0; }
 
-.installed-pill {
-	background-color: alpha(@window_fg_color, .08);
-	border-radius: 9999px;
-	padding: 0 12px 0 0;
+/* Facts side by side in one card, with lines between them. */
+.app-context-bar .context-tile {
+	border: none;
+	border-left: 1px solid @card_shade_color;
+	border-radius: 0;
+	background-color: transparent;
+	padding: var(--space-l) var(--space-s);
 }
-
-.installed-check {
-	background-color: alpha(@window_fg_color, .16);
-	color: @success_color;
-	border-radius: 9999px;
-	padding: 4px;
+.app-context-bar .context-tile:hover { background-image: image(alpha(currentColor, .03)); }
+.app-context-bar .context-tile.keyboard-activating,
+.app-context-bar .context-tile:active { background-image: image(alpha(currentColor, .08)); }
+.app-context-bar .context-tile:focus:focus-visible { outline-offset: -1px; }
+.app-context-bar > .context-tile:first-child {
+	border-top-left-radius: var(--radius-card);
+	border-bottom-left-radius: var(--radius-card);
+	border-left: none;
 }
-
-.large > .installed-pill {
-	padding: 4px 14px 4px 4px;
-}
-
-.large .installed-check { padding: 5px; }
-
-.installed-kind { color: alpha(@window_fg_color, .8); }
-
-button.app-tile { padding: 0; }
-
-.installed-pill.corner {
-	background-color: alpha(@window_fg_color, .05);
-	padding: 3px 10px 3px 3px;
+.app-context-bar > .context-tile:last-child {
+	border-top-right-radius: var(--radius-card);
+	border-bottom-right-radius: var(--radius-card);
 }
 
-.beta-badge {
-	font-size: smaller;
+/* The round mark of a fact: an icon or a few characters, 40 px high. */
+.lozenge {
+	font-size: 18px;
 	font-weight: bold;
-	color: mix(@orange_4, @window_fg_color, .3);
-	background-color: alpha(@orange_3, .2);
-	border-radius: 6px;
-	padding: 2px 8px;
+	border-radius: var(--radius-round);
+	padding: 9px 11px;
+	min-width: 18px;
+	min-height: 22px;
+	background-color: var(--tint);
+	color: var(--tone);
 }
 
-.action-group > menubutton,
-.action-group > menubutton.suggested-action > button.toggle,
-.action-group menubutton button {
-	border-top-left-radius: 0;
-	border-bottom-left-radius: 0;
-	box-shadow: inset 1px 0 alpha(@accent_fg_color, .25);
-}
+/* The versions of an app. */
+.version-row { padding: var(--space-s); }
 
-.action-group > button:not(:first-child) {
-	border-top-left-radius: 0;
-	border-bottom-left-radius: 0;
-	box-shadow: inset 1px 0 alpha(@accent_fg_color, .25);
-}
 
-.action-group > button:not(:last-child) {
-	border-top-right-radius: 0;
-	border-bottom-right-radius: 0;
-}
+/* ══ History ══════════════════════════════════════════════════════════════ */
 
-/* System Settings: pending dot, lock chip, enum choices. */
+list.history-tree { background: none; }
+list.history-tree > row.history-row { border-radius: var(--radius-card); padding-top: 0; padding-bottom: 0; }
+list.history-tree > row.history-row:selected { background-color: alpha(currentColor, .07); }
+list.history-tree > row.history-row.ahead { opacity: .6; }
+.history-here {
+	border-radius: var(--radius-round);
+	border: 4px solid @success_color;
+	background-color: alpha(@success_color, .12);
+}
+.history-here-label { color: @success_color; font-weight: 800; font-size: smaller; }
+
+
+/* ══ System Settings ══════════════════════════════════════════════════════ */
+
+/* A section holding a change not applied yet. */
 .changed-dot {
 	min-width: 8px;
 	min-height: 8px;
-	border-radius: 4px;
+	border-radius: var(--radius-round);
 	background-color: @accent_bg_color;
 }
-.lock-chip {
-	padding: 3px 10px;
-	border-radius: 999px;
-	background-color: alpha(@window_fg_color, .08);
-	font-size: 0.85em;
+
+
+/* ══ Welcome ══════════════════════════════════════════════════════════════ */
+
+@keyframes welcome-pop {
+	from { opacity: 0; transform: scale(.6); }
 }
-.lock-chip image { -gtk-icon-size: 12px; }
-button.choice {
-	min-height: 44px;
-	border-radius: 12px;
-	font-weight: 600;
+@keyframes welcome-rise {
+	from { opacity: 0; transform: translateY(18px); }
 }
-button.choice:checked {
-	background-color: alpha(@accent_bg_color, .18);
-	box-shadow: inset 0 0 0 2px @accent_bg_color;
-	color: @window_fg_color;
-}
-.build-log { font-size: 0.85em; }
-.task-indicator { padding: 2px 10px; }
-.tools-grid { padding: 6px; }
-.chip {
-	padding: 2px 9px;
-	border-radius: 999px;
-	background-color: alpha(@window_fg_color, .08);
-	font-size: 0.8em;
-	font-weight: 600;
-}
-.update-hero { padding: 18px 20px; }
-.required-file { padding: 14px; }
+.welcome-icon { color: @accent_color; }
+.welcome-page:not(.welcome-active) > * { opacity: 0; }
+.welcome-active .welcome-icon { animation: welcome-pop 560ms cubic-bezier(.2, .9, .3, 1.25) backwards; }
+.welcome-active .welcome-title { animation: welcome-rise 440ms 120ms cubic-bezier(.2, .7, .3, 1) backwards; }
+.welcome-active .welcome-body { animation: welcome-rise 440ms 220ms cubic-bezier(.2, .7, .3, 1) backwards; }
+.welcome-active .welcome-extra { animation: welcome-rise 440ms 320ms cubic-bezier(.2, .7, .3, 1) backwards; }

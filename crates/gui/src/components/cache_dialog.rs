@@ -3,6 +3,7 @@
 //! them without NixOS.
 
 use crate::i18n::t;
+use crate::ui;
 use adw::prelude::*;
 use nix_app_center_core::Cache;
 
@@ -34,26 +35,14 @@ pub fn present(
             cache.keys.join(" ")
         )
     };
-    let label = gtk::Label::new(Some(&details));
-    // Selected at once when focused, so only to copy.
-    label.set_selectable(!system);
-    label.set_wrap(true);
-    label.set_wrap_mode(gtk::pango::WrapMode::Char);
+    let code = ui::code_block(&details);
+    code.set_selectable(!system);
+    code.set_wrap_mode(gtk::pango::WrapMode::Char);
     // A hyphen would read as part of the key.
     let attrs = gtk::pango::AttrList::new();
     attrs.insert(gtk::pango::AttrInt::new_insert_hyphens(false));
-    label.set_attributes(Some(&attrs));
-    label.set_xalign(0.0);
-    label.set_margin_top(12);
-    label.set_margin_bottom(12);
-    label.set_margin_start(12);
-    label.set_margin_end(12);
-    label.add_css_class("monospace");
-    label.add_css_class("caption");
-    let card = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    card.add_css_class("card");
-    card.append(&label);
-    dialog.set_extra_child(Some(&card));
+    code.set_attributes(Some(&attrs));
+    dialog.set_extra_child(Some(&code));
 
     if !system {
         dialog.add_response("close", &t("_Close"));

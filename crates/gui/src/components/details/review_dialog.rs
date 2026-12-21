@@ -5,6 +5,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use crate::i18n::t;
+use crate::ui::{self, icon, space, Kind, Size};
 
 pub fn present(
     parent: &impl IsA<gtk::Widget>,
@@ -13,17 +14,16 @@ pub fn present(
     done: impl Fn(Result<(), String>) + 'static,
 ) {
     let stars = Rc::new(Cell::new(0u8));
-    let star_box = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+    let star_box = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
     star_box.set_halign(gtk::Align::Center);
     let buttons: Rc<Vec<gtk::Button>> = Rc::new(
         (1..=5u8)
             .map(|_| {
                 let b = gtk::Button::new();
                 let img = gtk::Image::from_icon_name("non-starred-symbolic");
-                img.set_pixel_size(28);
+                img.set_pixel_size(icon::ROW);
                 b.set_child(Some(&img));
                 b.add_css_class("flat");
-                b.add_css_class("star");
                 star_box.append(&b);
                 b
             })
@@ -38,53 +38,38 @@ pub fn present(
     } else {
         real
     });
-    let fields = crate::util::boxed_list();
+    let fields = ui::boxed_list();
     fields.append(&summary);
     fields.append(&name);
 
     let text = gtk::TextView::new();
     text.set_wrap_mode(gtk::WrapMode::WordChar);
-    text.add_css_class("card");
-    text.set_top_margin(8);
-    text.set_bottom_margin(8);
-    text.set_left_margin(8);
-    text.set_right_margin(8);
+    text.set_top_margin(space::S);
+    text.set_bottom_margin(space::S);
+    text.set_left_margin(space::S);
+    text.set_right_margin(space::S);
     let text_scroll = gtk::ScrolledWindow::builder()
         .child(&text)
         .min_content_height(160)
         .vexpand(true)
+        .css_classes(["card"])
         .build();
-    let hint = gtk::Label::new(Some(&t(
+    let hint = ui::dim_label(&t(
         "Reviews are public and go to the Open Desktop Ratings Service, shared with GNOME Software.",
-    )));
-    hint.add_css_class("dim-label");
-    hint.set_wrap(true);
-    hint.set_xalign(0.0);
+    ));
 
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 12);
-    body.set_margin_top(12);
-    body.set_margin_bottom(18);
-    body.set_margin_start(18);
-    body.set_margin_end(18);
+    let body = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+    ui::pad_panel(&body);
     body.append(&star_box);
     body.append(&fields);
     body.append(&text_scroll);
     body.append(&hint);
 
-    let post = gtk::Button::with_mnemonic(&t("_Post"));
-    post.add_css_class("suggested-action");
+    let post = ui::row_button(&t("_Post"), Kind::Suggested);
     post.set_sensitive(false);
     let header = adw::HeaderBar::new();
     header.pack_end(&post);
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&header);
-    toolbar.set_content(Some(&body));
-    let dialog = adw::Dialog::builder()
-        .title(t("Write a Review"))
-        .content_width(520)
-        .content_height(560)
-        .child(&toolbar)
-        .build();
+    let dialog = ui::dialog_with(&t("Write a Review"), Size::Form, &header, &body);
 
     let refresh: Rc<dyn Fn()> = Rc::new({
         let (stars, summary, text, post) =

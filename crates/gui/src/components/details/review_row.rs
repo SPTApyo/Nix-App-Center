@@ -4,14 +4,15 @@ use adw::prelude::*;
 use nix_app_center_core::{Review, ReviewAction};
 
 use crate::i18n::t;
-use crate::util::{format_relative, stars_widget};
+use crate::ui::{self, icon, space};
+use crate::util::format_relative;
 
 /// The row of `review`.
 pub fn row(review: &Review) -> gtk::ListBoxRow {
-    let vb = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    let vb = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
 
-    let head = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-    head.append(&stars_widget(review.stars, 16));
+    let head = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
+    head.append(&ui::stars(review.stars, icon::SYMBOL));
 
     let summary = gtk::Label::new(Some(&review.summary));
     summary.set_xalign(0.0);
@@ -51,8 +52,8 @@ pub fn row(review: &Review) -> gtk::ListBoxRow {
     text.set_wrap(true);
     text.set_wrap_mode(gtk::pango::WrapMode::WordChar);
     text.set_max_width_chars(80);
-    text.set_margin_top(10);
-    text.set_margin_bottom(8);
+    text.set_margin_top(space::S);
+    text.set_margin_bottom(space::XS);
     vb.append(&text);
     vb.append(&feedback(review));
 
@@ -66,8 +67,8 @@ pub fn row(review: &Review) -> gtk::ListBoxRow {
 
 /// "Was this review useful?" with votes, Yes, No and Report.
 fn feedback(review: &Review) -> gtk::Box {
-    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    let question = gtk::Label::new(Some(&if review.karma_up > 0 {
+    let bar = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
+    let question = ui::dim_label(&if review.karma_up > 0 {
         crate::util::plural(
             "{} person found this useful. Was it useful to you?",
             "{} people found this useful. Was it useful to you?",
@@ -75,12 +76,9 @@ fn feedback(review: &Review) -> gtk::Box {
         )
     } else {
         t("Was this review useful to you?")
-    }));
-    question.add_css_class("dim-label");
+    });
     question.add_css_class("caption");
-    question.set_xalign(0.0);
     question.set_hexpand(true);
-    question.set_wrap(true);
     bar.append(&question);
     for (label, action) in [
         (t("Yes"), ReviewAction::Useful),

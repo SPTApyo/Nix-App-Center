@@ -4,17 +4,18 @@
 use adw::prelude::*;
 
 use crate::i18n::t;
+use crate::ui::{self, icon, space, Kind, Size};
 
 /// One page: an icon, a title, a text, and an optional extra widget.
-fn page(icon: &str, title: &str, body: &str, extra: Option<gtk::Widget>) -> gtk::Box {
-    let b = gtk::Box::new(gtk::Orientation::Vertical, 18);
+fn page(name: &str, title: &str, body: &str, extra: Option<gtk::Widget>) -> gtk::Box {
+    let b = gtk::Box::new(gtk::Orientation::Vertical, space::M);
     b.add_css_class("welcome-page");
     b.set_valign(gtk::Align::Center);
     b.set_hexpand(true);
-    b.set_margin_start(36);
-    b.set_margin_end(36);
-    let image = gtk::Image::from_icon_name(icon);
-    image.set_pixel_size(112);
+    b.set_margin_start(space::XL);
+    b.set_margin_end(space::XL);
+    let image = gtk::Image::from_icon_name(name);
+    image.set_pixel_size(icon::HERO);
     image.add_css_class("welcome-icon");
     let heading = gtk::Label::new(Some(title));
     heading.add_css_class("title-1");
@@ -37,7 +38,7 @@ fn page(icon: &str, title: &str, body: &str, extra: Option<gtk::Widget>) -> gtk:
 }
 
 /// What Nix App Center found, with a check by Nix and a way to correct it.
-fn config_extra(parent: &gtk::Widget) -> gtk::Widget {
+fn config_extra() -> gtk::Widget {
     let layout = nix_app_center_core::detect_layout();
     let detected = adw::ActionRow::builder()
         .title(t("Detected"))
@@ -48,18 +49,23 @@ fn config_extra(parent: &gtk::Widget) -> gtk::Widget {
         .build();
     let (check, verdict) = crate::views::preferences::nix_check_rows();
     let change = adw::ButtonRow::builder()
-        .title(t("Change in Preferences…"))
+        .title(t("Change in Settings…"))
         .build();
-    change.connect_activated({
-        let parent = parent.clone();
-        move |_| crate::views::preferences::present(&parent)
+    change.connect_activated(|row| {
+        let _ = row.activate_action("win.preferences", None);
+        if let Some(tour) = row
+            .ancestor(adw::Dialog::static_type())
+            .and_downcast::<adw::Dialog>()
+        {
+            tour.close();
+        }
     });
-    let list = crate::util::boxed_list();
+    let list = ui::boxed_list();
     if layout.kind == nix_app_center_core::LayoutKind::Unknown {
         let hint = adw::ActionRow::builder()
             .title(t("No Configuration Yet"))
             .subtitle(crate::util::esc(&t(
-                "Apps you install go to your user profile with nix profile. To keep them in a configuration instead, set up Home Manager, then open Preferences.",
+                "Apps you install go to your user profile with nix profile. To keep them in a configuration instead, set up Home Manager, then open Settings.",
             )))
             .build();
         let link = gtk::LinkButton::with_label(
@@ -84,7 +90,7 @@ fn config_extra(parent: &gtk::Widget) -> gtk::Widget {
 /// The two settings most people want to decide at once.
 fn settings_extra() -> gtk::Widget {
     let settings = nix_app_center_core::load_settings();
-    let list = crate::util::boxed_list();
+    let list = ui::boxed_list();
     if nix_app_center_core::detect_layout().system.is_some() {
         let everyone = adw::SwitchRow::builder()
             .title(t("Install for Everyone"))
@@ -127,7 +133,6 @@ fn mark_seen() {
 
 /// Shows the tour over `parent`.
 pub fn present(parent: &impl IsA<gtk::Widget>) {
-    let parent = parent.clone().upcast::<gtk::Widget>();
     let pages = [
         page(
             "io.github.sptapyo.NixAppCenter",
@@ -151,7 +156,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
             "computer-symbolic",
             &t("Your Configuration"),
             &t("This is where Nix App Center found your system. If it is wrong, correct it now: apps would otherwise be added to the wrong place."),
-            Some(config_extra(&parent)),
+            Some(config_extra()),
         ),
         page(
             "view-refresh-symbolic",
@@ -177,20 +182,15 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     let dots = adw::CarouselIndicatorDots::builder()
         .carousel(&carousel)
         .build();
-    let skip = gtk::Button::with_mnemonic(&t("_Skip"));
-    skip.add_css_class("flat");
+    let skip = ui::row_button(&t("_Skip"), Kind::Flat);
     skip.set_tooltip_text(Some(&t("Close the tour. It stays in the main menu.")));
-    let back = gtk::Button::with_mnemonic(&t("_Back"));
-    let next = gtk::Button::with_mnemonic(&t("_Next"));
-    next.add_css_class("suggested-action");
-    let actions = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let back = ui::row_button(&t("_Back"), Kind::Plain);
+    let next = ui::row_button(&t("_Next"), Kind::Suggested);
+    let actions = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
     actions.append(&back);
     actions.append(&next);
     let bottom = gtk::CenterBox::new();
-    bottom.set_margin_top(12);
-    bottom.set_margin_bottom(18);
-    bottom.set_margin_start(18);
-    bottom.set_margin_end(18);
+    bottom.add_css_class("sheet-foot");
     bottom.set_start_widget(Some(&skip));
     bottom.set_center_widget(Some(&dots));
     bottom.set_end_widget(Some(&actions));
@@ -198,15 +198,8 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     content.append(&carousel);
     content.append(&bottom);
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::builder().show_title(false).build());
-    toolbar.set_content(Some(&content));
-    let dialog = adw::Dialog::builder()
-        .title(t("Welcome"))
-        .content_width(720)
-        .content_height(620)
-        .child(&toolbar)
-        .build();
+    let header = adw::HeaderBar::builder().show_title(false).build();
+    let dialog = ui::dialog_with(&t("Welcome"), Size::Wide, &header, &content);
 
     let last = pages.len() as u32 - 1;
     let show = {
@@ -268,5 +261,5 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
         }
     });
     dialog.connect_closed(|_| mark_seen());
-    dialog.present(Some(&parent));
+    dialog.present(Some(parent));
 }

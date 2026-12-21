@@ -5,6 +5,7 @@ use adw::prelude::*;
 use nix_app_center_core::InstallMode;
 
 use crate::i18n::t;
+use crate::ui::{self, space, Kind, Size};
 use crate::util::esc;
 
 /// What the app can do on this machine; `None` hides a choice.
@@ -98,13 +99,12 @@ fn show(
     kind.add(&package_row);
     kind.add(&module_row);
 
-    let save = gtk::Button::with_mnemonic(&if adding {
+    let label = if adding {
         t("_Add to Configuration")
     } else {
         t("_Save")
-    });
-    save.add_css_class("suggested-action");
-    save.add_css_class("pill");
+    };
+    let save = ui::action(&label, Kind::Suggested);
     save.set_halign(gtk::Align::Center);
 
     let offer = std::rc::Rc::new(offer);
@@ -163,23 +163,18 @@ fn show(
     }
     refresh();
 
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 18);
-    body.set_margin_top(12);
-    body.set_margin_bottom(18);
-    body.set_margin_start(18);
-    body.set_margin_end(18);
+    let body = gtk::Box::new(gtk::Orientation::Vertical, space::M);
+    ui::pad_panel(&body);
     body.append(&place);
     body.append(&kind);
     body.append(&save);
 
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&body));
-    let dialog = adw::Dialog::builder()
-        .title(t("Installation Options"))
-        .content_width(480)
-        .child(&toolbar)
-        .build();
+    let dialog = ui::dialog_with(
+        &t("Installation Options"),
+        Size::Fit,
+        &adw::HeaderBar::new(),
+        &body,
+    );
     save.connect_clicked({
         let dialog = dialog.clone();
         move |_| {

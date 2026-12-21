@@ -5,6 +5,7 @@ use adw::prelude::*;
 use nix_app_center_core::VersionChoice;
 
 use crate::i18n::t;
+use crate::ui::{self, space, Size, Tone};
 use crate::util::esc;
 
 /// What the user picked.
@@ -25,24 +26,16 @@ pub fn present(
     installed: Option<String>,
     on_pick: impl Fn(Pick) + 'static,
 ) {
-    let dialog = adw::Dialog::builder()
-        .title(t("Choose a Version"))
-        .content_width(520)
-        .content_height(560)
-        .build();
     let on_pick = std::rc::Rc::new(on_pick);
 
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 12);
-    body.set_margin_top(12);
-    body.set_margin_bottom(18);
-    body.set_margin_start(18);
-    body.set_margin_end(18);
-    let note = crate::util::dim_label(&t(
+    let body = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+    let dialog = ui::dialog(&t("Choose a Version"), Size::Form, &body);
+    let note = ui::dim_label(&t(
         "An earlier version comes from an older nixpkgs and gets no security updates.",
     ));
     body.append(&note);
 
-    let list = crate::util::boxed_list();
+    let list = ui::boxed_list();
     let (label, pick) = if held_rev.is_some() {
         (t("_Resume Updates"), Pick::Follow)
     } else {
@@ -64,25 +57,16 @@ pub fn present(
     });
     list.append(&top);
     for choice in choices {
-        let source = if choice.cached {
-            t("Ready to download")
-        } else {
-            t("Builds on your computer")
-        };
         let row = adw::ActionRow::builder()
             .title(esc(&choice.version))
-            .subtitle(esc(&format!("{} · {source}", choice.date)))
+            .subtitle(esc(&crate::components::details::versions::origin(&choice)))
             .activatable(true)
             .build();
         if installed.as_deref() == Some(choice.version.as_str()) {
-            let badge = gtk::Label::new(Some(&crate::i18n::pgettext("version badge", "Installed")));
-            badge.add_css_class("installed-badge");
-            badge.set_valign(gtk::Align::Center);
-            row.add_suffix(&badge);
+            let text = crate::i18n::pgettext("version badge", "Installed");
+            row.add_suffix(&ui::badge(&text, Tone::Success));
         } else if held_rev.as_deref() == Some(choice.rev.as_str()) {
-            let current = gtk::Label::new(Some(&t("In use")));
-            current.add_css_class("dim-label");
-            row.add_suffix(&current);
+            row.add_suffix(&ui::badge(&t("In use"), Tone::Neutral));
         }
         row.connect_activated({
             let (dialog, on_pick) = (dialog.clone(), on_pick.clone());
@@ -95,14 +79,5 @@ pub fn present(
     }
     body.append(&list);
 
-    let scroller = gtk::ScrolledWindow::builder()
-        .child(&body)
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .vexpand(true)
-        .build();
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&scroller));
-    dialog.set_child(Some(&toolbar));
     dialog.present(Some(parent));
 }

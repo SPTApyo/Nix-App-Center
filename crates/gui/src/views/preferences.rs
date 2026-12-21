@@ -1,5 +1,5 @@
-//! Preferences: the detected configuration and its overrides, installing,
-//! updates, storage, search and advanced setups, one sidebar page each.
+//! The settings of Nix App Center: the detected configuration and its
+//! overrides, installing, updates, storage, search and advanced setups.
 //! Saved on change.
 
 use adw::prelude::*;
@@ -7,16 +7,15 @@ use nix_app_center_core::{Layout, LayoutKind};
 
 use crate::components::sidebar::{self, Section};
 use crate::i18n::t;
+use crate::ui;
 use crate::util::esc;
 
-pub fn present(parent: &impl IsA<gtk::Widget>) {
+/// Their group in the Settings page.
+pub const GROUP: &str = "app";
+
+/// One category per topic.
+pub fn sections() -> Vec<Section> {
     let settings = nix_app_center_core::load_settings();
-    let dialog = adw::Dialog::builder()
-        .title(t("Preferences"))
-        .content_width(1040)
-        .content_height(760)
-        .build();
-    let overlay = adw::ToastOverlay::new();
 
     let found = adw::PreferencesGroup::builder()
         .title(t("Detected"))
@@ -303,51 +302,34 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     storage.add(&cleanup);
     storage.set_visible(nix_app_center_core::detect_layout().is_usable());
 
-    let page = |title: &str, summary: &str, groups: &[&adw::PreferencesGroup]| {
-        let page = adw::PreferencesPage::new();
-        page.add(&sidebar::header(title, summary));
-        for g in groups {
-            page.add(*g);
-        }
-        page.upcast::<gtk::Widget>()
-    };
-    let section = |key: &str, title: String, icon: &'static str, page: gtk::Widget| Section {
-        key: key.into(),
+    let section = |key: &str, title: String, icon, summary: String, groups: &[_]| Section {
+        key: format!("{GROUP}/{key}"),
+        page: sidebar::page(&title, &summary, groups),
         title,
         icon,
-        page,
         suffix: None,
     };
     let mut sections = vec![
         section(
             "config",
             t("Configuration"),
-            "emblem-system-symbolic",
-            page(
-                &t("Configuration"),
-                &t("Where your configuration lives and how it is applied."),
-                &[&found, &config],
-            ),
+            "nix-snowflake-symbolic",
+            t("Where your configuration lives and how it is applied."),
+            &[found, config],
         ),
         section(
             "installing",
             t("Installing"),
             "system-software-install-symbolic",
-            page(
-                &t("Installing"),
-                &t("Where the apps you add go."),
-                &[&installing],
-            ),
+            t("Where the apps you add go."),
+            &[installing],
         ),
         section(
             "updates",
             t("Updates"),
-            "software-update-available-symbolic",
-            page(
-                &t("Updates"),
-                &t("How Nix App Center checks and applies updates."),
-                &[&updates],
-            ),
+            "software-updates-symbolic",
+            t("How Nix App Center checks and applies updates."),
+            &[updates],
         ),
     ];
     if storage.is_visible() {
@@ -355,44 +337,26 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
             "storage",
             t("Storage"),
             "drive-harddisk-symbolic",
-            page(
-                &t("Storage"),
-                &t("Keeping the Nix store small."),
-                &[&storage],
-            ),
+            t("Keeping the Nix store small."),
+            &[storage],
         ));
     }
     sections.push(section(
         "search",
-        t("Search"),
+        crate::i18n::pgettext("settings", "Search"),
         "system-search-symbolic",
-        page(
-            &t("Search"),
-            &t("What search looks through."),
-            &[&search, &sources],
-        ),
+        t("What search looks through."),
+        &[search, sources],
     ));
-    let caches = caches_group();
-    let mut advanced_groups = vec![&advanced];
-    if let Some(c) = &caches {
-        advanced_groups.push(c);
-    }
+    let groups: Vec<_> = std::iter::once(advanced).chain(caches_group()).collect();
     sections.push(section(
         "advanced",
         t("Advanced"),
         "applications-engineering-symbolic",
-        page(
-            &t("Advanced"),
-            &t("For unusual setups only, such as a configuration kept in another folder and built with your own script. Leave it empty if Apply already works."),
-            &advanced_groups,
-        ),
+        t("For unusual setups only, such as a configuration kept in another folder and built with your own script. Leave it empty if Apply already works."),
+        &groups,
     ));
-    overlay.set_child(Some(&sidebar::body(sections, None)));
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&overlay));
-    dialog.set_child(Some(&toolbar));
-    dialog.present(Some(parent));
+    sections
 }
 
 /// Offers the binary cache `flake` declares, once it is added.
@@ -441,12 +405,7 @@ fn caches_group() -> Option<adw::PreferencesGroup> {
         .build();
     for url in urls {
         let row = adw::ActionRow::builder().title(esc(&url)).build();
-        let remove = gtk::Button::builder()
-            .icon_name("user-trash-symbolic")
-            .tooltip_text(t("Stop Using It"))
-            .valign(gtk::Align::Center)
-            .build();
-        remove.add_css_class("flat");
+        let remove = ui::icon_button("user-trash-symbolic", &t("Stop Using It"));
         let (group2, row2) = (group.clone(), row.clone());
         remove.connect_clicked(move |_| {
             if nix_app_center_core::untrust_cache(&url).is_ok() {
@@ -508,7 +467,14 @@ pub(crate) fn describe(layout: &Layout) -> String {
         lines.push(t("Home Manager module for {}").replace("{}", u));
     }
     if !layout.apply.is_empty() {
-        lines.push(t("Applied with: {}").replace("{}", &layout.apply.join(" ")));
+        // "sudo" stands for the password prompt the app shows itself.
+        let command: Vec<&str> = layout
+            .apply
+            .iter()
+            .map(String::as_str)
+            .filter(|w| *w != "sudo")
+            .collect();
+        lines.push(t("Applied with: {}").replace("{}", &command.join(" ")));
     }
     lines.join("\n")
 }

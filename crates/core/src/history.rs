@@ -36,6 +36,53 @@ pub struct Point {
     /// The apps Nix App Center kept at this point; `None` when another
     /// tool made it.
     pub kept: Option<Vec<String>>,
+    /// The generation it was applied from: an older one after going back,
+    /// else the one before it.
+    pub parent: Option<u32>,
+    /// Its kernel, as `linux-6.12.4`, for a system generation.
+    pub kernel: Option<String>,
+    /// The apps with a menu entry it ships, whoever installed them.
+    pub apps: Vec<crate::ProfileApp>,
+}
+
+/// What changed between the apps of two generations.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct AppsDiff<'a> {
+    pub added: Vec<&'a crate::ProfileApp>,
+    pub removed: Vec<&'a crate::ProfileApp>,
+    /// Before and after, for the apps whose version changed.
+    pub updated: Vec<(&'a crate::ProfileApp, &'a crate::ProfileApp)>,
+}
+
+/// The apps added, removed and updated from `before` to `after`, by name.
+pub fn apps_diff<'a>(
+    before: &'a [crate::ProfileApp],
+    after: &'a [crate::ProfileApp],
+) -> AppsDiff<'a> {
+    use std::collections::BTreeMap;
+    // One entry per package, however many menu entries it has.
+    let by_name = |apps: &'a [crate::ProfileApp]| {
+        let mut map = BTreeMap::new();
+        for a in apps {
+            map.entry(a.pname.as_str()).or_insert(a);
+        }
+        map
+    };
+    let (old, new) = (by_name(before), by_name(after));
+    let mut diff = AppsDiff::default();
+    for (name, a) in &new {
+        match old.get(name) {
+            None => diff.added.push(*a),
+            Some(b) if b.version != a.version => diff.updated.push((*b, *a)),
+            Some(_) => {}
+        }
+    }
+    diff.removed = old
+        .iter()
+        .filter(|(name, _)| !new.contains_key(*name))
+        .map(|(_, a)| *a)
+        .collect();
+    diff
 }
 
 /// The generations of the configuration's scope, newest first.
@@ -111,10 +158,25 @@ fn points_of(scope: Scope, profile: &Path) -> Vec<Point> {
                     && booted.is_some()
                     && std::fs::canonicalize(&link).ok() == booted,
                 kept: snapshot_kept(scope, number),
+                parent: None,
+                kernel: std::fs::canonicalize(link.join("kernel"))
+                    .ok()
+                    .and_then(|k| kernel_name(&k)),
+                apps: match scope {
+                    Scope::System => crate::profiles::apps_in(
+                        &link.join("sw/share/applications"),
+                        crate::Scope::System,
+                    ),
+                    Scope::Home => crate::profiles::apps_in(
+                        &link.join("home-path/share/applications"),
+                        crate::Scope::User,
+                    ),
+                },
             }
         })
         .collect();
     out.sort_by_key(|p| std::cmp::Reverse(p.number));
+    link_parents(&mut out, |n| recorded_parent(scope, n));
     // Identical generations share the booted system: name the newest.
     let mut seen = false;
     for p in &mut out {
@@ -157,6 +219,37 @@ fn snapshot_dir(scope: Scope, number: u32) -> PathBuf {
         .join(format!("{}-{number}", scope.name()))
 }
 
+/// `linux-6.12.4` for `/nix/store/<hash>-linux-6.12.4/bzImage`.
+fn kernel_name(path: &Path) -> Option<String> {
+    let dir = path.parent()?.file_name()?.to_str()?;
+    let (_, name) = dir.split_once('-')?;
+    Some(name.to_string())
+}
+
+/// Sets each point's parent: the one recorded when it was applied, if
+/// still there, else the next older point. `points` is newest first.
+fn link_parents(points: &mut [Point], recorded: impl Fn(u32) -> Option<u32>) {
+    let numbers: Vec<u32> = points.iter().map(|p| p.number).collect();
+    for (i, p) in points.iter_mut().enumerate() {
+        p.parent = recorded(p.number)
+            .filter(|r| *r < p.number && numbers.contains(r))
+            .or_else(|| numbers.get(i + 1).copied());
+    }
+}
+
+fn recorded_parent(scope: Scope, number: u32) -> Option<u32> {
+    std::fs::read_to_string(snapshot_dir(scope, number).join("parent"))
+        .ok()?
+        .trim()
+        .parse()
+        .ok()
+}
+
+/// The generation running when Nix App Center last recorded one.
+fn last_current_path(scope: Scope) -> PathBuf {
+    data_dir().join(format!("history-{}-current", scope.name()))
+}
+
 fn snapshot_kept(scope: Scope, number: u32) -> Option<Vec<String>> {
     let text = std::fs::read(snapshot_dir(scope, number).join("kept.json")).ok()?;
     let m: crate::Manifest = serde_json::from_slice(&text).ok()?;
@@ -172,6 +265,16 @@ pub fn record() {
     let points = points(scope);
     if let Some(current) = points.iter().find(|p| p.current) {
         let dir = snapshot_dir(scope, current.number);
+        // A new generation comes from the one running before it.
+        let before: Option<u32> = std::fs::read_to_string(last_current_path(scope))
+            .ok()
+            .and_then(|t| t.trim().parse().ok());
+        if let Some(before) = before.filter(|b| *b != current.number) {
+            if !dir.join("parent").exists() && std::fs::create_dir_all(&dir).is_ok() {
+                let _ = std::fs::write(dir.join("parent"), before.to_string());
+            }
+        }
+        let _ = std::fs::write(last_current_path(scope), current.number.to_string());
         if std::fs::create_dir_all(&dir).is_ok() {
             if let Ok(json) = serde_json::to_vec_pretty(&crate::load_manifest()) {
                 let _ = crate::paths::write_atomic(&dir.join("kept.json"), &json);
@@ -282,8 +385,6 @@ pub fn restore(point: &Point) -> std::io::Result<bool> {
     Ok(true)
 }
 
-/// What changed in the apps Nix App Center kept from `older` to `newer`:
-/// (added, removed).
 /// What the next apply adds and removes, against the running generation;
 /// `None` when another tool made it, so nothing was recorded.
 pub fn pending_changes() -> Option<(Vec<String>, Vec<String>)> {
@@ -296,6 +397,8 @@ pub fn pending_changes() -> Option<(Vec<String>, Vec<String>)> {
     Some(kept_diff(&applied, &now))
 }
 
+/// What changed in the apps Nix App Center kept from `older` to `newer`:
+/// (added, removed).
 pub fn kept_diff(older: &[String], newer: &[String]) -> (Vec<String>, Vec<String>) {
     let added = newer
         .iter()
@@ -313,6 +416,64 @@ pub fn kept_diff(older: &[String], newer: &[String]) -> (Vec<String>, Vec<String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn apps_diff_names_added_removed_and_updated_apps() {
+        let app = |pname: &str, version: &str| crate::ProfileApp {
+            scope: crate::Scope::System,
+            desktop_file: PathBuf::from(format!("{pname}.desktop")),
+            store_path: PathBuf::new(),
+            pname: pname.into(),
+            version: version.into(),
+        };
+        let before = [app("gimp", "2.10"), app("vlc", "3.0"), app("vlc", "3.0")];
+        let after = [app("gimp", "3.0"), app("krita", "5.2")];
+        let diff = apps_diff(&before, &after);
+        let names = |apps: &[&crate::ProfileApp]| -> Vec<String> {
+            apps.iter().map(|a| a.pname.clone()).collect()
+        };
+        assert_eq!(names(&diff.added), ["krita"]);
+        assert_eq!(names(&diff.removed), ["vlc"]);
+        assert_eq!(diff.updated.len(), 1);
+        assert_eq!(
+            (
+                diff.updated[0].0.version.as_str(),
+                diff.updated[0].1.version.as_str()
+            ),
+            ("2.10", "3.0")
+        );
+    }
+
+    #[test]
+    fn a_generation_comes_from_the_one_applied_from() {
+        let point = |number| Point {
+            scope: Scope::System,
+            number,
+            date: 0,
+            version: None,
+            current: false,
+            booted: false,
+            kept: None,
+            parent: None,
+            kernel: None,
+            apps: Vec::new(),
+        };
+        // 413 was applied after going back to 410; 411 is gone.
+        let mut points = vec![point(414), point(413), point(412), point(410)];
+        link_parents(&mut points, |n| match n {
+            413 => Some(410),
+            412 => Some(411),
+            _ => None,
+        });
+        let parents: Vec<Option<u32>> = points.iter().map(|p| p.parent).collect();
+        assert_eq!(parents, [Some(413), Some(410), Some(410), None]);
+        assert_eq!(
+            kernel_name(Path::new(
+                "/nix/store/0123456789abcdefghijklmnopqrstuv-linux-6.12.4/bzImage"
+            )),
+            Some("linux-6.12.4".into())
+        );
+    }
 
     #[test]
     fn reads_generation_links() {
@@ -407,6 +568,9 @@ mod tests {
             current: false,
             booted: false,
             kept: None,
+            parent: None,
+            kernel: None,
+            apps: Vec::new(),
         };
         let dir = snapshot_dir(Scope::System, 5);
         std::fs::create_dir_all(&dir).unwrap();

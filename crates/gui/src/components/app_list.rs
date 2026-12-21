@@ -9,7 +9,8 @@ use relm4::prelude::*;
 
 use crate::components::package_row::PackageRow;
 use crate::i18n::t;
-use crate::util::{skeleton_list, AppItem};
+use crate::ui::{self, space, width};
+use crate::util::AppItem;
 
 /// Width of the filter column, mirrored on the right.
 const FILTERS_WIDTH: i32 = 240;
@@ -111,40 +112,33 @@ impl SimpleComponent for AppList {
         sender: ComponentSender<Self>,
     ) -> ComponentParts<Self> {
         let apps = FactoryVecDeque::builder()
-            .launch(gtk::ListBox::new())
+            .launch(ui::boxed_list())
             .forward(sender.input_sender(), AppListInput::Open);
         let others = FactoryVecDeque::builder()
-            .launch(gtk::ListBox::new())
+            .launch(ui::boxed_list())
             .forward(sender.input_sender(), AppListInput::Open);
-
-        let lists: [&gtk::ListBox; 2] = [apps.widget(), others.widget()];
-        for lb in lists {
-            lb.add_css_class("boxed-list");
-            lb.set_selection_mode(gtk::SelectionMode::None);
-            lb.set_valign(gtk::Align::Start);
-        }
 
         let heading_apps = section_heading(&t("Applications"));
         let heading_others = section_heading(&t("Other Packages"));
         let heading_locate = section_heading("");
         heading_locate.set_visible(false);
 
-        let locate_list = crate::util::boxed_list();
+        let locate_list = ui::boxed_list();
         locate_list.set_visible(false);
 
         let heading_types = section_heading("");
         heading_types.set_visible(false);
-        let types_list = crate::util::boxed_list();
+        let types_list = ui::boxed_list();
         types_list.set_visible(false);
 
         let heading_options = section_heading(&t("Options"));
         heading_options.set_visible(false);
-        let options_list = crate::util::boxed_list();
+        let options_list = ui::boxed_list();
         options_list.set_visible(false);
 
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(6)
+            .spacing(space::XS)
             .build();
         content.append(&heading_apps);
         content.append(apps.widget());
@@ -166,10 +160,10 @@ impl SimpleComponent for AppList {
             let sender = sender.clone();
             move |_| sender.input(AppListInput::Reset)
         });
-        let sidebar = gtk::Box::new(gtk::Orientation::Vertical, 18);
+        let sidebar = gtk::Box::new(gtk::Orientation::Vertical, space::M);
         let filter_column = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(18)
+            .spacing(space::M)
             .width_request(FILTERS_WIDTH)
             .valign(gtk::Align::Start)
             .build();
@@ -186,7 +180,7 @@ impl SimpleComponent for AppList {
         content.set_hexpand(true);
         let row = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
-            .spacing(24)
+            .spacing(space::L)
             .build();
         row.append(&filters);
         row.append(&content);
@@ -206,24 +200,13 @@ impl SimpleComponent for AppList {
             .build();
         let page = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(12)
+            .spacing(space::S)
             .build();
         page.append(&filters_button);
         page.append(&row);
 
-        let clamp = adw::Clamp::new();
-        let widest = 820 + 2 * (FILTERS_WIDTH + 24);
-        clamp.set_maximum_size(widest);
-        clamp.set_tightening_threshold(widest);
-        clamp.set_margin_top(16);
-        clamp.set_margin_bottom(16);
-        clamp.set_margin_start(12);
-        clamp.set_margin_end(12);
-        clamp.set_child(Some(&page));
-
-        let scroll = gtk::ScrolledWindow::builder().vexpand(true).build();
-        scroll.set_child(Some(&clamp));
-        crate::util::smooth_scroll(&scroll);
+        let scroll = gtk::ScrolledWindow::new();
+        ui::fill_page(&scroll, width::PAGE + 2 * (FILTERS_WIDTH + space::L), &page);
 
         let bin = adw::BreakpointBin::builder()
             .width_request(360)
@@ -251,38 +234,22 @@ impl SimpleComponent for AppList {
         }
 
         // Placeholder shaped like the real results.
-        let loading_heading = gtk::Box::builder()
-            .width_request(120)
-            .height_request(18)
-            .margin_top(6)
-            .margin_bottom(6)
-            .halign(gtk::Align::Start)
-            .build();
-        loading_heading.add_css_class("skeleton");
-        let loading_content = gtk::Box::builder()
-            .orientation(gtk::Orientation::Vertical)
-            .spacing(6)
-            .build();
-        loading_content.append(&loading_heading);
-        loading_content.append(&skeleton_list(7));
+        let loading_content = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+        loading_content.append(&ui::skeleton(120, 18));
+        loading_content.append(&ui::skeleton_list(7));
+        loading_content.set_valign(gtk::Align::Start);
+        // Hidden pages count in the window height.
+        let loading = gtk::ScrolledWindow::new();
+        ui::fill_page(&loading, width::PAGE, &loading_content);
 
-        let loading_clamp = adw::Clamp::new();
-        loading_clamp.set_maximum_size(820);
-        loading_clamp.set_margin_top(16);
-        loading_clamp.set_margin_start(12);
-        loading_clamp.set_margin_end(12);
-        loading_clamp.set_valign(gtk::Align::Start);
-        loading_clamp.set_child(Some(&loading_content));
-
-        let empty = adw::StatusPage::builder()
-            .icon_name("edit-find-symbolic")
-            .title(t("No Results"))
-            .description(t("Try different keywords"))
-            .vexpand(true)
-            .build();
+        let empty = ui::empty_page(
+            "edit-find-symbolic",
+            &t("No Results"),
+            &t("Try different keywords"),
+        );
 
         let stack = gtk::Stack::builder().vexpand(true).build();
-        stack.add_named(&loading_clamp, Some("loading"));
+        stack.add_named(&loading, Some("loading"));
         stack.add_named(&empty, Some("empty"));
         stack.add_named(&bin, Some("filled"));
         stack.set_visible_child_name("empty");
@@ -320,11 +287,14 @@ impl SimpleComponent for AppList {
                 self.stack.set_visible_child_name("loading");
             }
             AppListInput::SetMeta(meta) => {
+                // Rows already shown do not fade in again.
+                self.stack.add_css_class("settled");
                 self.meta = meta;
                 self.rebuild_sidebar(&sender);
                 self.apply();
             }
             AppListInput::Set(items) => {
+                self.stack.remove_css_class("settled");
                 self.items = items;
                 self.meta.clear();
                 // A new search keeps only the sort.
@@ -364,6 +334,7 @@ impl SimpleComponent for AppList {
                 }
             }
             AppListInput::Choose(choice) => {
+                self.stack.add_css_class("settled");
                 let f = &mut self.filters;
                 match choice {
                     Choice::ByName(v) => f.by_name = v,
@@ -375,6 +346,7 @@ impl SimpleComponent for AppList {
                 self.apply();
             }
             AppListInput::Reset => {
+                self.stack.add_css_class("settled");
                 self.filters = Filters::default();
                 self.rebuild_sidebar(&sender);
                 self.apply();
@@ -470,9 +442,7 @@ impl AppList {
 
     /// Refills the sidebar with the groups these results have, with counts.
     fn rebuild_sidebar(&mut self, sender: &ComponentSender<Self>) {
-        while let Some(child) = self.sidebar.first_child() {
-            self.sidebar.remove(&child);
-        }
+        ui::clear(&self.sidebar);
         let mut counts: HashMap<&str, usize> = HashMap::new();
         let mut sources: HashMap<&str, usize> = HashMap::new();
         let mut no_set = 0usize;
@@ -480,7 +450,7 @@ impl AppList {
         let runs = |it: &&AppItem| self.meta.get(&it.package.attr).is_none_or(|m| m.available);
         let items: Vec<&AppItem> = self.items.iter().filter(runs).collect();
         for it in &items {
-            if crate::util::installed(&it.package).is_some() {
+            if ui::installed(&it.package).is_some() {
                 installed += 1;
             }
             if let Some(src) = it.package.source.as_deref() {
@@ -618,7 +588,7 @@ impl AppList {
         let free = |it: &AppItem| self.meta.get(&it.package.attr).map(|m| m.free);
         let keep = |it: &AppItem| {
             let p = &it.package;
-            (!f.installed || crate::util::installed(p).is_some())
+            (!f.installed || ui::installed(p).is_some())
                 && match f.license {
                     License::All => true,
                     License::Free => free(it) == Some(true),
@@ -684,11 +654,11 @@ type Opt = (String, Option<usize>, bool, Choice);
 
 /// A titled list of radio rows sending their choice.
 fn radio_group(title: &str, opts: Vec<Opt>, sender: &ComponentSender<AppList>) -> gtk::Box {
-    let group = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    let group = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
     let heading = section_heading(title);
     heading.set_margin_top(0);
     group.append(&heading);
-    let list = crate::util::boxed_list();
+    let list = ui::boxed_list();
     let mut first: Option<gtk::CheckButton> = None;
     for (label, count, chosen, choice) in opts {
         let check = gtk::CheckButton::new();
@@ -726,11 +696,7 @@ fn clear(heading: &gtk::Label, list: &gtk::ListBox) {
 }
 
 fn section_heading(text: &str) -> gtk::Label {
-    let l = gtk::Label::builder()
-        .label(text)
-        .xalign(0.0)
-        .margin_top(6)
-        .build();
-    l.add_css_class("heading");
-    l
+    let label = ui::section_title(text);
+    label.set_margin_top(space::XS);
+    label
 }

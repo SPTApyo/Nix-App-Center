@@ -159,7 +159,7 @@ pub fn store_sizes(paths: &[PathBuf]) -> std::collections::HashMap<PathBuf, u64>
         .collect()
 }
 
-fn apps_in(dir: &Path, scope: Scope) -> Vec<ProfileApp> {
+pub(crate) fn apps_in(dir: &Path, scope: Scope) -> Vec<ProfileApp> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Vec::new();
     };

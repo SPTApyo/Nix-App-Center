@@ -41,7 +41,7 @@ every network call has a short timeout and falls back silently.
 ```mermaid
 flowchart LR
     Q[query] --> SNO[search.nixos.org<br/>index, else nix search<br/>of the config nixpkgs]
-    Q --> FL[nix search<br/>flake inputs and<br/>Preferences flakes]
+    Q --> FL[nix search<br/>flake inputs and<br/>Settings flakes]
     Q --> FH[Flathub search<br/>if AppStream not loaded]
     Q --> NSO[nixsoftware.org<br/>search]
     Q --> OD[ODRS ratings]
@@ -98,11 +98,23 @@ package's own from search.nixos.org.
 
 ### Going back
 
-Updates lists the generations of the system, or of standalone Home Manager
-when Nix App Center only writes a home, read straight from the profile links
-(/nix/var/nix/profiles/system-N-link). Each successful apply records, under
-the number of the generation it made, the manifest and the configuration's
-flake.lock ($XDG_DATA_HOME/nix-app-center/history). Going back switches the
+The History page lists the generations of the system, or of standalone Home
+Manager when Nix App Center only writes a home, read straight from the
+profile links (/nix/var/nix/profiles/system-N-link). Each successful apply
+records, under the number of the generation it made, the manifest and the
+configuration's flake.lock ($XDG_DATA_HOME/nix-app-center/history), and the
+generation it was applied from: after going back to an older one, the next
+apply branches from it, and the page draws that branch beside the line it
+left, lane by lane as a git graph does. A generation without that record
+follows the one before it. Each row shows what changed from its parent:
+apps added, removed and updated, the kernel and the NixOS version, read from
+the generation itself. The apps come from its desktop files
+(sw/share/applications, home-path/share/applications for Home Manager),
+whose store paths give name and version, so a generation another tool made
+shows them too; what Nix App Center kept without a desktop file, such as a
+command-line tool, comes from the recorded manifest. Picking a generation shows what switching to it changes;
+Switch goes through the same confirmation and progress dialog as Undo,
+while the "You are here" marker slides to it. Going back switches the
 generation (nix-env --switch-generation, then switch-to-configuration
 switch as root; a Home Manager generation's activate script), then puts back
 what was recorded: otherwise the next apply would bring the newer state
@@ -124,9 +136,9 @@ their own process group and get SIGINT. A step run as root, activating
 above all, cannot be signalled by the user and must not stop halfway: it
 ends, then nothing else runs.
 
-A task started while another runs waits its turn; the header bar counts
+A task started while another runs waits its turn; the progress bar counts
 those waiting. Each task's log is saved with its outcome (the newest
-twenty, in $XDG_DATA_HOME/nix-app-center/logs), and History in Updates
+twenty, in $XDG_DATA_HOME/nix-app-center/logs), and the History page
 opens them, so a failure can be read again later. Before an apply, less
 than 5 GB free on the store's disk shows a warning with a way to Storage:
 a fixed floor, since what a build needs is not known in advance. The
@@ -218,7 +230,7 @@ Manager as a flake or standalone, or unknown. The host is the
 nixosConfigurations entry named like the machine, whatever its case.
 A flake that declares its hosts in another file, as flake-parts setups do,
 gets the machine's name, the host nixos-rebuild assumes too.
-Preferences can override the folder and the host, and check the result with
+Settings can override the folder and the host, and check the result with
 Nix itself. NIX_APP_CENTER_CONFIG_DIR overrides the folder too; the tests use
 it so they never touch /etc/nixos.
 
@@ -263,7 +275,7 @@ Flake inputs that point to a local folder (git+file, path) are passed again
 with --override-input, so the build uses the files on disk, uncommitted
 changes included. That covers a small /etc/nixos flake importing the real
 configuration from the home folder. Setups the detection cannot guess can
-set their own apply command in Preferences.
+set their own apply command in Settings.
 
 Progress comes from --log-format internal-json (crates/core/src/progress.rs):
 copy and build activities carry done and expected counts, which give the
@@ -274,9 +286,10 @@ paths will be fetched" and "copying path" lines. The last error line of a
 failure becomes the message shown.
 
 Every change to the configuration leaves a marker in the data folder, and a
-successful apply removes it: while it is there, an Apply button shows in the
-header bar. A closed dialog keeps working and a desktop notification reports
-the end when the app is not in front.
+successful apply removes it: while it is there, a card at the foot of the
+sidebar names the apps added and removed and offers Apply, on every page. A
+closed dialog keeps working and a desktop notification reports the end when
+the app is not in front.
 
 Before switching, Nix App Center shows what changes. NixOS (flake or
 channels) and Home Manager build first, as the user, into a result outside
@@ -288,155 +301,53 @@ kernel or initrd different from /run/booted-system's asks for a restart, and
 a system change says it touches every user. Cancel leaves the running
 system as it is, and the build stays in the store until the next cleanup,
 so applying again does not rebuild. Closing the dialog while it asks counts
-as Cancel. Preferences turns the review off.
+as Cancel. Settings turns the review off.
 
 A channel update runs nix-channel --update as root first, then builds;
 Cancel then runs nix-channel --rollback, so the channel is back where it
 was. When the user build hits a file only root reads, the step runs as root
 as before, without the review, and the log says so. A custom apply command
 runs as it is and the dialog says it cannot be shown first. A build that
-fails with No space left on device points to the Storage tab.
+fails with No space left on device points to the Storage page.
 
-## What is installed
+## The window
 
-```mermaid
-flowchart LR
-    subgraph machine [read from the machine]
-        SYS["/run/current-system<br/>system profile"]
-        HM[Home Manager<br/>profile]
-        NP[nix profile /<br/>nix-env]
-        FC[fontconfig cache:<br/>fonts.packages]
-        FP[flatpak list]
-        AI[AppImage desktop<br/>files]
-        EN[enabled modules:<br/>files, then nix eval]
-    end
-    machine --> IDX[(installed index)]
-    IDX --> PILL[pill on tiles,<br/>rows and pages]
-    MAN[(kept.json:<br/>apps kept by<br/>Nix App Center)] --> PILL
-```
+The pages sit in a sidebar (an AdwOverlaySplitView), with the count of
+pending updates beside Updates. Only a click or Enter on a row changes the
+page: a resize can move a list's selection, and the sidebar puts it back on
+the page shown. App and category pages open in a navigation view beside the
+sidebar, which stays. What belongs to the whole app lives in the sidebar too,
+so app pages keep it: the search field at the top, the main menu in its
+header, and at its foot the task progress, the changes to apply, Settings and
+this machine. The content header only holds the page: back, title and the
+page's own actions. Search results show in Explore and follow the typing
+after a short delay; answers for an older query are dropped. Ctrl+F focuses
+the field, opening a folded sidebar. Under 760sp the sidebar folds.
 
-The index says where an app is (system, home, Flatpak, AppImage) and
-whether a module brings it; the manifest says whether Nix App Center owns
-it. Details follow in What is installed.
+The foot shows the host name, the NixOS version and the generation, and opens
+History. What waits to be applied comes from the recorded generation, as in
+the apply dialog. Both are read again every two seconds, and redrawn only when
+they changed.
 
-## How a Nix machine keeps its software
+An app's page lists its versions in one card: the newer one of
+nixos-unstable, the current one with its notes, then three earlier ones from
+the Devbox index, each saying whether it downloads or builds. Use holds the
+app there, as Choose a Version does. The buttons only show where Nix App
+Center writes the app. What Nix App Center Writes shows the list item
+config_gen writes for the app, its kept entry or the one keeping it would add,
+so the line shown is the line written; apps with their own blocks and apps
+another configuration installs have none.
 
-Nix App Center has to handle every common setup. What matters is where
-packages are declared, where they end up once applied, and where the nixpkgs
-revision is pinned.
+## Settings
 
-| Setup | Declared in | Ends up in | nixpkgs pinned by | Apply | Update nixpkgs |
-| --- | --- | --- | --- | --- | --- |
-| NixOS, flake | environment.systemPackages | /run/current-system/sw | flake.lock of the system flake | nixos-rebuild switch --flake dir#host | nix flake update nixpkgs --flake dir, then apply |
-| NixOS, channels | environment.systemPackages | /run/current-system/sw | root channel nixos | nixos-rebuild switch | nixos-rebuild switch --upgrade |
-| NixOS user packages | users.users.NAME.packages | /etc/profiles/per-user/NAME | same as the system | same as the system | same as the system |
-| Home Manager as a NixOS module | home-manager.users.NAME home.packages | /etc/profiles/per-user/NAME or ~/.nix-profile | the system nixpkgs or its own | same as the system | same as the system |
-| Home Manager standalone, flake | home.packages | ~/.nix-profile | ~/.config/home-manager/flake.lock | home-manager switch --flake dir | nix flake update nixpkgs --flake dir, then apply |
-| Home Manager standalone, channels | home.packages | ~/.nix-profile | user channels | home-manager switch | nix-channel --update, then apply |
-| nix profile, nix-env | imperative | ~/.nix-profile | per package | none | nix profile upgrade |
-| nix run, nix shell (Try) | nothing | store only, no GC root | the configuration's nixpkgs | none | none |
-
-Facts that hold without evaluating anything:
-
-- A profile is a store path whose references are the packages in it, through
-  buildEnv layers (user-environment, home-manager-path, system-path). The
-  store path name of a package gives its pname and version.
-- nixos-version --json gives the nixpkgs revision the system was built from.
-- A flake.lock holds every transitive input. The node whose locked rev
-  matches that revision tells the branch it follows and whether it is a
-  direct input of the root flake (updatable there) or comes through another
-  flake (updated in that flake).
-- A store path no GC root reaches is dead. nix store delete removes dead
-  paths only, so deleting a tried app never breaks the system. With
-  keep-outputs and keep-derivations set, the deriver .drv goes with its
-  outputs.
-
-## Reading the configuration
-
-The layout is detected by scanning text, never by parsing Nix
-(crates/core/src/config_layout.rs): NixOS flake, NixOS with channels, Home
-Manager as a flake or standalone, or unknown. The host is the
-nixosConfigurations entry named like the machine, whatever its case.
-A flake that declares its hosts in another file, as flake-parts setups do,
-gets the machine's name, the host nixos-rebuild assumes too.
-Preferences can override the folder and the host, and check the result with
-Nix itself. NIX_APP_CENTER_CONFIG_DIR overrides the folder too; the tests use
-it so they never touch /etc/nixos.
-
-Nix App Center writes nix-app-center-home.nix and nix-app-center-system.nix from
-its manifest, kept.json. On NixOS both are imported from the imports list of
-configuration.nix; a flake without configuration.nix gets them in the
-modules list of flake.nix, never in its own imports list, which holds
-flake-parts modules. When Home Manager is a NixOS module, the home file
-wraps its content in home-manager.users.NAME; without Home Manager it fills
-users.users.NAME.packages. In a git repository the files are added with
-git add --intent-to-add, or a flake would not see them.
-
-Files the user cannot write go through one pkexec call, so the password is
-asked once per change: the content travels inside the script, each file goes
-through mktemp in its own folder, and root runs with the system PATH only.
-The Nix files are written before the manifest, so a refused password leaves
-everything as it was.
-
-A plain kept app is one entry of the aggregated package list. An app with
-its own Nix (advanced editor, module, option) gets its own module region,
-between nix-app-center:begin and nix-app-center:end markers. Each region is a
-separate module, so two blocks defining the same option merge instead of
-clashing. The advanced editor checks syntax on every keystroke
-(nix-instantiate --parse, about 50 ms) and offers a dry build on demand.
-
-## Applying
-
-An apply is a list of steps run in order, stopping at the first failure; an
-update is two: refresh the lock or channel, then apply. A step starting with
-sudo runs through pkexec, so the password prompt is graphical; pkexec gets a
-SHELL listed in /etc/shells, or it refuses.
-
-A NixOS flake switch is split in two. nixos-rebuild build runs as the user in
-a fresh private folder, then root only activates the result (nix-env sets
-the system profile, switch-to-configuration switches to it). Root can read
-neither a git repository it does not own nor the user's credentials, so
-building as root fails on a configuration kept in a private repository. The
-result is checked to be a plain store path before root runs anything from
-it.
-
-Flake inputs that point to a local folder (git+file, path) are passed again
-with --override-input, so the build uses the files on disk, uncommitted
-changes included. That covers a small /etc/nixos flake importing the real
-configuration from the home folder. Setups the detection cannot guess can
-set their own apply command in Preferences.
-
-Progress comes from --log-format internal-json (crates/core/src/progress.rs):
-copy and build activities carry done and expected counts, which give the
-percentage, and the time left extrapolates once five percent is done.
-Evaluation and activation report no counts, so the bar pulses there. Plain
-text logs (a custom command, Home Manager) are counted from their "these N
-paths will be fetched" and "copying path" lines. The last error line of a
-failure becomes the message shown.
-
-Every change to the configuration leaves a marker in the data folder, and a
-successful apply removes it: while it is there, an Apply button shows in the
-header bar. A closed dialog keeps working and a desktop notification reports
-the end when the app is not in front.
-
-Before switching, Nix App Center shows what changes. A NixOS flake and Home
-Manager (flake or not) build first, as the user, into a result outside the
-configuration; nix store diff-closures then compares it with
-/run/current-system or the current Home Manager generation. The dialog
-lists updated, added and removed packages, apps the user has or keeps
-first, with the size difference; rebuilt packages are only counted. A
-kernel or initrd different from /run/booted-system's asks for a restart, and
-a system change says it touches every user. Cancel leaves the running
-system as it is, and the build stays in the store until the next
-cleanup, so applying again does not rebuild. Closing the dialog while it asks counts as Cancel. NixOS on
-channels and a custom apply command run as before, without the review:
-building a channel system as the user could miss files only root reads, and
-an update moves the channel before anything is built. Preferences turns the
-review off.
+Settings is a page like the others (crates/gui/src/views/settings.rs) and
+holds every setting there is, in two groups: those of the app, kept in its
+settings.json, and those of this computer, described below. Its own list of
+categories sits beside the content and shrinks to icons under 640sp.
 
 ## System settings
 
-The main menu opens System Settings: the options the NixOS configuration
+The This Computer group shows the options the NixOS configuration
 declares itself, whatever their name (my.*, custom.*…), read with one eval
 each time the page opens, so a new option shows without a change to Nix App
 Center. An option is the user's when every file declaring it belongs to the
@@ -446,7 +357,7 @@ a flake, outside /nix, since nixpkgs and channels live there. A module of
 another flake imported as an attribute set counts as the file importing it:
 the module system gives no other location. Booleans, enums, strings, numbers
 and lists of strings can be edited; other types are shown read-only. The
-sidebar has one entry per group of the namespace most options share (my.boot,
+list of categories has one entry per group of the namespace most options share (my.boot,
 my.desktop…), and one per other namespace (programs…); each row
 is titled by the first paragraph of the option's description, and enums of up
 to six values show as buttons. Changes wait in a bar at the bottom until
@@ -529,6 +440,20 @@ argument names but not their defaults. They only show for an app kept as a
 plain package: a module installs its own build. Changing one builds the app
 locally, since the binary cache only holds the default build.
 
+Some apps take extensions, and nixpkgs builds them in: VS Code and its forks,
+GIMP, OBS Studio, Inkscape, Kodi, mpv, RetroArch, Ghidra and DeaDBeeF. The
+table in crates/core/src/extensions.rs says, for each, which package set holds
+them and which expression builds the app with a list of them. The page lists
+that set as the app's revision has it, read with one eval, and the choice is
+stored on the kept app. The generated line raises the priority of the result
+(lib.hiPrio), so choosing extensions also works for an app the user's own
+files install: both are in the profile and the one with extensions wins.
+Extensions that are proprietary, or need something that is, ask first like a
+proprietary app. VS Code reads its extensions from one folder only, so the
+ones added from inside it stop showing, and the dialog says so. An app kept
+through a module sets its extensions with the module's own options, so its
+page has no such section.
+
 Holding a version takes the app from another nixpkgs revision. The hold
 records that revision, the hash of its tarball and the day it started; the
 generated file imports each held revision once:
@@ -559,7 +484,7 @@ offers it as a hold at the unstable revision.
 A proprietary app, or one nixpkgs marks insecure, is kept only once the user
 allows it: Add to Configuration, a hold, build options and the Nix editor all
 ask first, and the answer is stored on the kept app (allow_unfree,
-allow_insecure). Allow All Proprietary Apps in Preferences stops the
+allow_insecure). Allow All Proprietary Apps in Settings stops the
 question for proprietary apps, never for insecure ones. No question either
 when the configuration's own nixpkgs already accepts the app: its page
 evaluates meta.available of the app in the pkgs of the scope it would go to
@@ -614,7 +539,8 @@ details page waits for it, bounded, because it holds what the REST API lacks
 The version section follows nixpkgs, not Flathub. Flathub's release list
 starts at the release equal to the nixpkgs version, so releases Nix cannot
 install are left out; without such a release, the history comes from the
-Devbox index. Add-ons have no nixpkgs attribute: opening one searches
+Devbox index. The add-ons of Flathub show for apps without extensions in
+nixpkgs. They have no nixpkgs attribute: opening one searches
 nixpkgs for its name, preferring the parent's package set (gimpPlugins for
 gimp).
 
@@ -622,22 +548,22 @@ gimp).
 
 Search runs nix search on the configuration's nixpkgs revision, plus, side by
 side, the GitHub, GitLab and sourcehut inputs of its flake.lock (nixpkgs and
-plumbing aside) and the flakes added in Preferences. Packages from an input
+plumbing aside) and the flakes added in Settings. Packages from an input
 are written as inputs.NAME.packages.SYSTEM.ATTR, so the configuration must
-pass inputs through specialArgs; flakes added in Preferences are written as
+pass inputs through specialArgs; flakes added in Settings are written as
 builtins.getFlake with a locked revision instead, which needs no change to
 the flake. Names coming from other flakes are written only when they are
 plain identifiers, since they end up in Nix run as root.
 
 A flake can declare a binary cache in its nixConfig. Nix ignores it unless
 the user is trusted, so an app from such a flake builds locally. Adding the
-flake in Preferences offers its cache, and so does the page of an app the
+flake in Settings offers its cache, and so does the page of an app the
 official cache has no build of: a dialog names the flake, the server and its
 keys, and only on consent writes
 nix.settings.substituters and trusted-public-keys in their own region of
 the system file. NixOS merges these lists, so cache.nixos.org stays. The
 server must be plain https and the keys plain base64, since both end up in
-Nix. Preferences lists the caches written this way, each removable. Without
+Nix. Settings lists the caches written this way, each removable. Without
 NixOS the dialog only shows the nix.conf lines for an administrator.
 
 Results then get their license and platform from one evaluation for the
@@ -683,12 +609,12 @@ once the switch is done or written back, unless the folder belongs to root.
 A new release often removes options the configuration still sets: the
 failed dialog then lists each failed NixOS check, with the option, the file
 setting it and nixpkgs' hint. On channels the nixos channel moves before
-nixos-rebuild switch --upgrade; going back is the History list then.
+nixos-rebuild switch --upgrade; going back is the History page then.
 system.stateVersion is never touched, and the dialog says why.
 
 ## Storage
 
-The Storage tab reads every store path once (nix path-info --all --json) and
+The Storage page reads every store path once (nix path-info --all --json) and
 the GC roots, then walks the reference graph in memory. Each path counts in
 the first category that reaches it, so the chart adds up to the store: the
 current system, user environments, running programs, old generations,
@@ -701,7 +627,7 @@ nix-collect-garbage --delete-old as root: root only reaches its own profiles
 and the system's, not the user's Home Manager and profile generations the
 figure counts, and the store is walked once.
 
-Why Is It Here?, in the Installed tab, asks nix-store --query --roots for its paths and groups the
+Why Is It Here?, in the Installed page, asks nix-store --query --roots for its paths and groups the
 roots: generations by number, the running system, the user profile, running
 programs. nix why-depends then shows the chain from /run/current-system.
 
@@ -726,6 +652,6 @@ read only, since two definitions would conflict.
 - Translations use gettext, driven by the system locale like GNOME Software.
   Core strings shown in the UI are marked with n_() and translated where
   they are displayed.
-- cargo run -p nix-app-center-gui --features dev-gallery adds a Gallery tab of
-  labeled scenarios opening the real views; it is absent from release
-  builds.
+- cargo run -p nix-app-center-gui --features dev-gallery adds a Gallery page: the
+  parts of the design system, then labeled scenarios opening the real views.
+  It is absent from release builds.

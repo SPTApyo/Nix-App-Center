@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Share of the store, by priority.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub enum Category {
     System,
     User,
@@ -30,14 +30,14 @@ impl Category {
     ];
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum GenProfile {
     System,
     HomeManager,
     User,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Generation {
     pub profile: GenProfile,
     pub number: u32,
@@ -53,7 +53,7 @@ pub struct Generation {
     pub exclusive: u64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum AppOrigin {
     System,
     User,
@@ -61,7 +61,7 @@ pub enum AppOrigin {
     Tried,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AppSize {
     pub origin: AppOrigin,
     pub name: String,
@@ -74,7 +74,7 @@ pub struct AppSize {
     pub paths: Vec<String>,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct StorageReport {
     pub disk_size: u64,
     pub disk_free: u64,
@@ -625,7 +625,7 @@ pub fn storage_report() -> std::io::Result<StorageReport> {
     drop(v);
     let (categories, generations) = analyse(&g, &machine());
     let (disk_size, disk_free) = disk();
-    Ok(StorageReport {
+    let report = StorageReport {
         disk_size,
         disk_free,
         store_size: g.size.iter().sum(),
@@ -633,7 +633,30 @@ pub fn storage_report() -> std::io::Result<StorageReport> {
         categories,
         generations,
         apps: apps(&g),
-    })
+    };
+    write_report(&report_cache(), &report);
+    Ok(report)
+}
+
+/// The last measured report, to show while a new one is measured.
+pub fn last_storage_report() -> Option<StorageReport> {
+    read_report(&report_cache())
+}
+
+fn report_cache() -> PathBuf {
+    crate::cache::cache_dir().join("storage-report.json")
+}
+
+fn read_report(path: &Path) -> Option<StorageReport> {
+    serde_json::from_slice(&std::fs::read(path).ok()?).ok()
+}
+
+/// Best effort: a lost report only costs the next first view.
+fn write_report(path: &Path, report: &StorageReport) {
+    if let (Some(dir), Ok(json)) = (path.parent(), serde_json::to_vec(report)) {
+        let _ = std::fs::create_dir_all(dir);
+        let _ = std::fs::write(path, json);
+    }
 }
 
 /// How the automatic clean-up is set.
@@ -736,6 +759,27 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn a_kept_report_reads_back() {
+        let path = std::env::temp_dir().join(format!(
+            "nix-app-center-storage-{}.json",
+            std::process::id()
+        ));
+        let report = StorageReport {
+            disk_size: 10,
+            store_paths: 2,
+            categories: vec![(Category::Garbage, 5)],
+            ..Default::default()
+        };
+        write_report(&path, &report);
+        let back = read_report(&path).expect("kept report");
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(
+            (back.disk_size, back.store_paths, back.categories),
+            (10, 2, vec![(Category::Garbage, 5)])
+        );
+    }
 
     /// Store: system (sys→libc), user env (env→app→libc), an old generation
     /// (old→oldlib), a dev shell (shell), a tried app (tried) and garbage.

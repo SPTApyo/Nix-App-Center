@@ -8,6 +8,7 @@ use nix_app_center_core::{AppUpdate, Latest, Source, UpdateMethod};
 use relm4::prelude::*;
 
 use crate::i18n::t;
+use crate::ui::{self, icon, space, width, Kind};
 use crate::util::{self, esc};
 
 const RECHECK_AFTER: Duration = Duration::from_secs(600);
@@ -46,7 +47,12 @@ impl Check {
 #[derive(Debug)]
 pub enum UpdatesOutput {
     /// Updates pending after a check; `notify` for background checks.
-    Pending { count: usize, notify: bool },
+    Pending {
+        count: usize,
+        notify: bool,
+        /// The user's apps the check found newer.
+        apps: Vec<AppUpdate>,
+    },
 }
 
 pub struct UpdatesModel {
@@ -74,10 +80,6 @@ pub enum UpdatesMsg {
     Release(String),
     /// Updates these flake inputs, then applies.
     UpdateInputs(Vec<nix_app_center_core::FlakeInput>),
-    /// Goes back to an earlier generation.
-    GoBack(nix_app_center_core::HistoryPoint),
-    /// Went back, with the message to show.
-    WentBack(String),
     /// Asks to move the configuration to this NixOS release.
     SwitchRelease(String),
     ReleasePlanned(Option<Box<nix_app_center_core::ReleasePlan>>),
@@ -97,19 +99,7 @@ impl SimpleComponent for UpdatesModel {
 
     view! {
         #[root]
-        gtk::ScrolledWindow {
-            set_hscrollbar_policy: gtk::PolicyType::Never,
-            set_vexpand: true,
-            #[name(clamp)]
-            adw::Clamp {
-                set_maximum_size: 860,
-                set_tightening_threshold: 576,
-                set_margin_top: 24,
-                set_margin_bottom: 24,
-                set_margin_start: 12,
-                set_margin_end: 12,
-            }
-        }
+        gtk::ScrolledWindow {}
     }
 
     fn init(
@@ -119,7 +109,7 @@ impl SimpleComponent for UpdatesModel {
     ) -> ComponentParts<Self> {
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(18)
+            .spacing(space::M)
             .vexpand(true)
             .build();
         let model = UpdatesModel {
@@ -132,7 +122,7 @@ impl SimpleComponent for UpdatesModel {
             content: content.clone(),
         };
         let widgets = view_output!();
-        widgets.clamp.set_child(Some(&content));
+        ui::fill_page(&root, width::PAGE, &content);
         model.rebuild(&sender);
         ComponentParts { model, widgets }
     }
@@ -175,6 +165,7 @@ impl SimpleComponent for UpdatesModel {
                 let _ = sender.output(UpdatesOutput::Pending {
                     count: c.pending(),
                     notify,
+                    apps: c.apps.clone(),
                 });
                 self.check = Some(*c);
                 self.rebuild(&sender);
@@ -294,17 +285,6 @@ impl SimpleComponent for UpdatesModel {
                 });
                 sender.input(UpdatesMsg::Refresh);
             }
-            UpdatesMsg::GoBack(point) => {
-                let s = sender.input_sender().clone();
-                crate::components::go_back::confirm(&self.content, point, move |message| {
-                    let _ = s.send(UpdatesMsg::WentBack(message));
-                });
-            }
-            UpdatesMsg::WentBack(message) => {
-                self.status = Some(message);
-                self.checked_at = None;
-                sender.input(UpdatesMsg::Refresh);
-            }
             UpdatesMsg::Updated(res) => {
                 self.updating = false;
                 let ok = res.is_ok();
@@ -319,33 +299,59 @@ impl SimpleComponent for UpdatesModel {
     }
 }
 
+/// The other inputs of the configuration's flakes, with their head.
+type InputHeads = Vec<(nix_app_center_core::FlakeInput, Option<Latest>)>;
+
 /// Reads the pin, the branch head and the app changes. Blocking.
 fn check() -> Check {
     let source = nix_app_center_core::current_source();
-    let latest = source
-        .branch
-        .as_deref()
-        .and_then(nix_app_center_core::latest);
-    let apps = match &latest {
-        Some(l) if source.rev.as_deref() != Some(l.rev.as_str()) => {
-            nix_app_center_core::app_updates(
-                &l.rev,
-                source.rev.as_deref(),
-                &nix_app_center_core::updatable_apps(&source),
-            )
+    // Each part waits on the network or Nix: run them side by side.
+    std::thread::scope(|scope| {
+        let new_release = scope.spawn(|| {
+            source
+                .branch
+                .as_deref()
+                .and_then(nix_app_center_core::newer_release)
+        });
+        let inputs = scope.spawn(|| {
+            let inputs = nix_app_center_core::flake_inputs(&source);
+            let mismatch = nix_app_center_core::release_mismatch(&source, &inputs);
+            (input_heads(inputs), mismatch)
+        });
+        let latest = source
+            .branch
+            .as_deref()
+            .and_then(nix_app_center_core::latest);
+        let apps = match &latest {
+            Some(l) if source.rev.as_deref() != Some(l.rev.as_str()) => {
+                nix_app_center_core::app_updates(
+                    &l.rev,
+                    source.rev.as_deref(),
+                    &nix_app_center_core::updatable_apps(&source),
+                )
+            }
+            _ => Vec::new(),
+        };
+        let command =
+            nix_app_center_core::update_command(&source, &nix_app_center_core::detect_layout());
+        let new_release = new_release.join().ok().flatten();
+        let (inputs, mismatch) = inputs.join().unwrap_or_default();
+        Check {
+            source: source.clone(),
+            latest,
+            apps,
+            command,
+            new_release,
+            inputs,
+            mismatch,
         }
-        _ => Vec::new(),
-    };
-    let command =
-        nix_app_center_core::update_command(&source, &nix_app_center_core::detect_layout());
-    let new_release = source
-        .branch
-        .as_deref()
-        .and_then(nix_app_center_core::newer_release);
-    let inputs = nix_app_center_core::flake_inputs(&source);
-    let mismatch = nix_app_center_core::release_mismatch(&source, &inputs);
+    })
+}
+
+/// The head of each input.
+fn input_heads(inputs: Vec<nix_app_center_core::FlakeInput>) -> InputHeads {
     // A few fetches at a time: each one may download its source.
-    let inputs = inputs
+    inputs
         .chunks(4)
         .flat_map(|chunk| {
             let handles: Vec<_> = chunk
@@ -363,16 +369,7 @@ fn check() -> Check {
                 .filter_map(|h| h.join().ok())
                 .collect::<Vec<_>>()
         })
-        .collect();
-    Check {
-        source,
-        latest,
-        apps,
-        command,
-        new_release,
-        inputs,
-        mismatch,
-    }
+        .collect()
 }
 
 /// Held apps, with their installed copy when found.
@@ -409,41 +406,34 @@ fn revision_line(rev: Option<&str>, ts: Option<u64>) -> String {
 
 impl UpdatesModel {
     fn rebuild(&self, sender: &ComponentSender<Self>) {
-        while let Some(child) = self.content.first_child() {
-            self.content.remove(&child);
-        }
+        ui::clear(&self.content);
         self.rebuild_updates(sender);
         if let Some(c) = self.check.as_ref().filter(|_| !self.checking) {
             if let Some(section) = inputs_section(c, self.updating, sender) {
                 self.content.append(&section);
             }
         }
-        if !self.checking {
-            if let Some(history) = history_section(sender) {
-                self.content.append(&history);
-            }
-        }
     }
 
     fn rebuild_updates(&self, sender: &ComponentSender<Self>) {
         if let Some(status) = &self.status {
-            self.content.append(&util::dim_label(status));
+            self.content.append(&ui::dim_label(status));
         }
         let Some(c) = self.check.as_ref().filter(|_| !self.checking) else {
             self.content
-                .append(&util::dim_label(&t("Checking for updates…")));
-            self.content.append(&util::skeleton_list(3));
+                .append(&ui::dim_label(&t("Checking for updates…")));
+            self.content.append(&ui::skeleton_list(3));
             return;
         };
 
-        if let Some(release) = &c.new_release {
-            self.content.append(&release_banner(release, sender));
-        }
         match &c.latest {
             Some(latest) if !c.up_to_date(latest) => {
                 self.content.append(&self.header(c, latest, sender));
             }
             _ => self.content.append(&self.source_list(c, sender)),
+        }
+        if let Some(release) = &c.new_release {
+            self.content.append(&release_card(release, sender));
         }
         let held = held_apps();
         if !held.is_empty() {
@@ -456,7 +446,7 @@ impl UpdatesModel {
             } else {
                 t("Nix App Center could not reach nixpkgs to check for updates.")
             };
-            self.content.append(&util::dim_label(&text));
+            self.content.append(&ui::dim_label(&text));
             return;
         };
         if c.up_to_date(latest) {
@@ -465,10 +455,10 @@ impl UpdatesModel {
         }
 
         if let Some(note) = method_note(&c.source.method).filter(|_| c.command.is_none()) {
-            self.content.append(&util::dim_label(&note));
+            self.content.append(&ui::dim_label(&note));
         }
         if !c.apps.is_empty() {
-            let list = util::boxed_list();
+            let list = ui::boxed_list();
             for u in &c.apps {
                 let change = format!("{} → {}", u.app.version, u.new_version);
                 let row = util::desktop_row(&u.app.desktop_file, &change).unwrap_or_else(|| {
@@ -480,7 +470,7 @@ impl UpdatesModel {
                 list.append(&row);
             }
             self.content.append(&list);
-            self.content.append(&util::dim_label(&t(
+            self.content.append(&ui::dim_label(&t(
                 "Apps update together: they all come from the same nixpkgs revision. To keep one app as it is, hold its version from its page.",
             )));
         }
@@ -495,76 +485,58 @@ impl UpdatesModel {
             .subtitle(esc(&if c.source.method == UpdateMethod::Profile {
                 t("Apps in your user profile, updated with nix profile")
             } else {
-                t("Installed: {}").replace(
-                    "{}",
-                    &revision_line(c.source.rev.as_deref(), c.source.last_modified),
-                )
+                match c.source.last_modified {
+                    Some(ts) => t("Packages built {}")
+                        .replace("{}", &util::format_relative(ts as i64).to_lowercase()),
+                    None => t("Revision unknown"),
+                }
             }))
+            .tooltip_text(t("Installed: {}").replace(
+                "{}",
+                &revision_line(c.source.rev.as_deref(), c.source.last_modified),
+            ))
             .build();
         row.add_prefix(&gtk::Image::from_icon_name("nix-snowflake-symbolic"));
-        let again = gtk::Button::from_icon_name("view-refresh-symbolic");
-        again.set_tooltip_text(Some(&t("Check Again")));
-        again.add_css_class("flat");
-        again.set_valign(gtk::Align::Center);
-        again.connect_clicked({
-            let s = sender.input_sender().clone();
-            move |_| {
-                let _ = s.send(UpdatesMsg::Refresh);
-            }
-        });
-        row.add_suffix(&again);
-        let list = util::boxed_list();
+        row.add_suffix(&check_again(sender));
+        let list = ui::boxed_list();
         list.append(&row);
         list
     }
 
     fn header(&self, c: &Check, latest: &Latest, sender: &ComponentSender<Self>) -> gtk::Box {
         let n = c.apps.len() as i64;
-        let title = gtk::Label::new(Some(&if n > 0 {
+        let title = if n > 0 {
             util::plural("{} app update", "{} app updates", n)
         } else {
-            t("New nixpkgs revision")
-        }));
-        title.add_css_class("title-3");
-        title.set_xalign(0.0);
-        let sub = util::dim_label(&t("Available: {}").replace(
-            "{}",
-            &revision_line(Some(&latest.rev), Some(latest.last_modified)),
-        ));
-        let installed = util::dim_label(&t("Installed: {}").replace(
-            "{}",
-            &revision_line(c.source.rev.as_deref(), c.source.last_modified),
-        ));
-        let titles = gtk::Box::new(gtk::Orientation::Vertical, 2);
-        titles.set_hexpand(true);
-        titles.set_valign(gtk::Align::Center);
-        titles.append(&title);
-        titles.append(&sub);
-        titles.append(&installed);
-
-        let hb = gtk::Box::new(gtk::Orientation::Horizontal, 16);
-        hb.add_css_class("card");
-        hb.add_css_class("update-hero");
-        let icon = gtk::Image::from_icon_name("nix-snowflake-symbolic");
-        icon.set_pixel_size(32);
-        icon.set_valign(gtk::Align::Center);
-        hb.append(&icon);
-        hb.append(&titles);
-        let again = gtk::Button::from_icon_name("view-refresh-symbolic");
-        again.set_tooltip_text(Some(&t("Check Again")));
-        again.add_css_class("flat");
-        again.set_valign(gtk::Align::Center);
-        again.connect_clicked({
-            let s = sender.input_sender().clone();
-            move |_| {
-                let _ = s.send(UpdatesMsg::Refresh);
-            }
-        });
-        hb.append(&again);
+            t("Newer packages are ready")
+        };
+        let when = |ts: Option<u64>| {
+            ts.map_or_else(
+                || t("an unknown date"),
+                |ts| util::format_relative(ts as i64).to_lowercase(),
+            )
+        };
+        let sub = ui::dim_label(
+            &t("Packages built {new}; yours were built {old}.")
+                .replace("{new}", &when(Some(latest.last_modified)))
+                .replace("{old}", &when(c.source.last_modified)),
+        );
+        // The revisions, for whoever wants them.
+        sub.set_tooltip_text(Some(&format!(
+            "{}\n{}",
+            t("Available: {}").replace(
+                "{}",
+                &revision_line(Some(&latest.rev), Some(latest.last_modified)),
+            ),
+            t("Installed: {}").replace(
+                "{}",
+                &revision_line(c.source.rev.as_deref(), c.source.last_modified),
+            ),
+        )));
+        let hb = banner_card(&title, &sub);
+        hb.append(&check_again(sender));
         if c.command.is_some() {
-            let btn = gtk::Button::with_mnemonic(&t("_Update"));
-            btn.add_css_class("suggested-action");
-            btn.set_valign(gtk::Align::Center);
+            let btn = ui::action(&t("_Update"), Kind::Suggested);
             btn.set_sensitive(!self.updating);
             btn.set_tooltip_text(
                 c.command
@@ -591,7 +563,21 @@ impl UpdatesModel {
     }
 }
 
-/// The held apps, each with a Release button.
+/// The card opening the page: the snowflake, a title and an explanation.
+fn banner_card(title: &str, text: &gtk::Label) -> gtk::Box {
+    let titles = gtk::Box::new(gtk::Orientation::Vertical, space::XXS);
+    titles.set_hexpand(true);
+    titles.set_valign(gtk::Align::Center);
+    titles.append(&ui::section_title(title));
+    titles.append(text);
+    let snowflake = gtk::Image::from_icon_name("nix-snowflake-symbolic");
+    snowflake.set_pixel_size(icon::ROW);
+    let card = ui::card(gtk::Orientation::Horizontal, space::M);
+    card.append(&snowflake);
+    card.append(&titles);
+    card
+}
+
 /// The other inputs of the configuration's flakes: which moved, and the
 /// buttons updating them.
 fn inputs_section(
@@ -602,13 +588,6 @@ fn inputs_section(
     if c.inputs.is_empty() {
         return None;
     }
-    let section = gtk::Box::new(gtk::Orientation::Vertical, 6);
-    let header = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    let heading = gtk::Label::new(Some(&t("Other Sources")));
-    heading.add_css_class("heading");
-    heading.set_xalign(0.0);
-    heading.set_hexpand(true);
-    header.append(&heading);
     let newer: Vec<nix_app_center_core::FlakeInput> = c
         .inputs
         .iter()
@@ -618,34 +597,34 @@ fn inputs_section(
         })
         .map(|(i, _)| i.clone())
         .collect();
-    if newer.len() > 1 {
-        let all = gtk::Button::with_mnemonic(&t("Update _All"));
+    let all = (newer.len() > 1).then(|| {
+        let all = ui::row_button(&t("Update _All"), Kind::Plain);
         all.set_sensitive(!updating);
         let s = sender.input_sender().clone();
         let newer = newer.clone();
         all.connect_clicked(move |_| {
             let _ = s.send(UpdatesMsg::UpdateInputs(newer.clone()));
         });
-        header.append(&all);
-    }
-    section.append(&header);
-    section.append(&util::dim_label(&if newer.is_empty() {
+        all
+    });
+    let about = if newer.is_empty() {
         t("The flakes your configuration uses besides nixpkgs: modules, themes, apps from other sources.")
     } else {
         t("{n} of the {total} flakes of your configuration have a newer version.")
             .replace("{n}", &newer.len().to_string())
             .replace("{total}", &c.inputs.len().to_string())
-    }));
+    };
+    let content = gtk::Box::new(gtk::Orientation::Vertical, space::S);
     if let Some((hm, nixpkgs)) = &c.mismatch {
-        let warning = util::dim_label(
+        let warning = ui::dim_label(
             &t("Home Manager follows {hm} while nixpkgs follows {nixpkgs}: Home Manager may warn or break. Change its branch in your flake.nix.")
                 .replace("{hm}", hm)
                 .replace("{nixpkgs}", nixpkgs),
         );
         warning.add_css_class("warning");
-        section.append(&warning);
+        content.append(&warning);
     }
-    let list = util::boxed_list();
+    let list = ui::boxed_list();
     let current = adw::ExpanderRow::new();
     let mut current_names: Vec<&str> = Vec::new();
     for (input, latest) in &c.inputs {
@@ -667,8 +646,7 @@ fn inputs_section(
             .subtitle(esc(&format!("{} · {subtitle}", input.reference)))
             .build();
         if newer.contains(input) {
-            let update = gtk::Button::with_mnemonic(&t("_Update"));
-            update.set_valign(gtk::Align::Center);
+            let update = ui::row_button(&t("_Update"), Kind::Plain);
             update.set_sensitive(!updating);
             let s = sender.input_sender().clone();
             let input = input.clone();
@@ -698,97 +676,16 @@ fn inputs_section(
         current.add_prefix(&gtk::Image::from_icon_name("object-select-symbolic"));
         list.append(&current);
     }
-    section.append(&list);
-    Some(section)
+    content.append(&list);
+    Some(ui::section(
+        &t("Other Sources"),
+        Some(&about),
+        all.as_ref(),
+        &content,
+    ))
 }
 
-/// How many earlier versions the history lists.
-const HISTORY_ROWS: usize = 12;
-
-/// Earlier generations to go back to, with what changed in each.
-fn history_section(sender: &ComponentSender<UpdatesModel>) -> Option<gtk::Box> {
-    let points = nix_app_center_core::history();
-    if points.len() < 2 {
-        return None;
-    }
-    let list = util::boxed_list();
-    for (i, p) in points.iter().take(HISTORY_ROWS).enumerate() {
-        let older = points.get(i + 1);
-        let row = adw::ActionRow::builder()
-            .title(esc(&crate::components::go_back::when(p)))
-            .subtitle(esc(&history_line(p, older)))
-            .build();
-        if p.current {
-            let tag = util::dim_label(&t("Current"));
-            row.add_suffix(&tag);
-        } else {
-            if p.booted {
-                row.add_suffix(&util::dim_label(&t("Started at boot")));
-            }
-            let back = gtk::Button::with_mnemonic(&t("Go _Back"));
-            back.set_valign(gtk::Align::Center);
-            let s = sender.input_sender().clone();
-            let point = p.clone();
-            back.connect_clicked(move |_| {
-                let _ = s.send(UpdatesMsg::GoBack(point.clone()));
-            });
-            crate::components::apply_dialog::guard(&back);
-            row.add_suffix(&back);
-        }
-        list.append(&row);
-    }
-    let section = gtk::Box::new(gtk::Orientation::Vertical, 6);
-    let heading = gtk::Label::new(Some(&t("History")));
-    heading.add_css_class("heading");
-    heading.set_xalign(0.0);
-    heading.set_hexpand(true);
-    let head = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    head.append(&heading);
-    if !nix_app_center_core::task_logs().is_empty() {
-        let logs = gtk::Button::with_mnemonic(&t("_Logs"));
-        logs.add_css_class("flat");
-        logs.set_tooltip_text(Some(&t(
-            "The logs of the last applies, updates and other tasks",
-        )));
-        logs.connect_clicked(crate::components::apply_dialog::present_logs);
-        head.append(&logs);
-    }
-    section.append(&head);
-    section.append(&util::dim_label(&t(
-        "Each apply keeps the version before it. Go back to one if something broke; cleaning old generations in Storage removes them from here.",
-    )));
-    section.append(&list);
-    Some(section)
-}
-
-/// "Added steam · Removed vlc", what Nix App Center changed in `p`.
-fn history_line(
-    p: &nix_app_center_core::HistoryPoint,
-    older: Option<&nix_app_center_core::HistoryPoint>,
-) -> String {
-    let mut parts = Vec::new();
-    match (&p.kept, older.and_then(|o| o.kept.as_ref())) {
-        (Some(now), Some(before)) => {
-            let (added, removed) = nix_app_center_core::kept_diff(before, now);
-            if !added.is_empty() {
-                parts.push(t("Added {}").replace("{}", &added.join(", ")));
-            }
-            if !removed.is_empty() {
-                parts.push(t("Removed {}").replace("{}", &removed.join(", ")));
-            }
-            if parts.is_empty() {
-                parts.push(t("Same apps, updated or reconfigured"));
-            }
-        }
-        (Some(_), None) => parts.push(t("Applied with Nix App Center")),
-        (None, _) => parts.push(t("Applied outside Nix App Center")),
-    }
-    if let Some(v) = &p.version {
-        parts.push(format!("NixOS {v}"));
-    }
-    parts.join(" · ")
-}
-
+/// The held apps, each with a Release button.
 fn held_list(
     held: &[(
         nix_app_center_core::KeptEntry,
@@ -796,7 +693,7 @@ fn held_list(
     )],
     sender: &ComponentSender<UpdatesModel>,
 ) -> gtk::Box {
-    let list = util::boxed_list();
+    let list = ui::boxed_list();
     for (entry, app) in held {
         let since = entry.pin.as_ref().map_or(0, |p| p.since);
         let mut subtitle = t("Held {age}, gets no security updates")
@@ -813,8 +710,7 @@ fn held_list(
                     .subtitle(esc(&subtitle))
                     .build()
             });
-        let release = gtk::Button::with_mnemonic(&t("_Release"));
-        release.set_valign(gtk::Align::Center);
+        let release = ui::row_button(&t("_Release"), Kind::Plain);
         release.set_tooltip_text(Some(&t("Let the app follow your configuration again.")));
         crate::components::apply_dialog::guard(&release);
         release.connect_clicked({
@@ -827,7 +723,7 @@ fn held_list(
         row.add_suffix(&release);
         list.append(&row);
     }
-    util::section(&t("Held Apps"), None, &list)
+    ui::section(&t("Held Apps"), None, None, &list)
 }
 
 /// Why Nix App Center cannot update by itself.
@@ -842,17 +738,33 @@ fn method_note(method: &UpdateMethod) -> Option<String> {
     }
 }
 
-/// Banner for a newer NixOS release, which the user moves to on purpose.
-fn release_banner(release: &str, sender: &ComponentSender<UpdatesModel>) -> adw::Banner {
-    let banner = adw::Banner::new(&t("NixOS {0} is available.").replace("{0}", release));
-    banner.set_button_label(Some(&t("_Switch to NixOS {0}…").replace("{0}", release)));
-    banner.set_revealed(true);
+/// A labelled button checking for updates again.
+fn check_again(sender: &ComponentSender<UpdatesModel>) -> gtk::Button {
+    let again = ui::icon_label("view-refresh-symbolic", &t("Check _Again"));
+    let s = sender.input_sender().clone();
+    again.connect_clicked(move |_| {
+        let _ = s.send(UpdatesMsg::Refresh);
+    });
+    again
+}
+
+/// A newer NixOS release, which the user moves to on purpose.
+fn release_card(release: &str, sender: &ComponentSender<UpdatesModel>) -> gtk::Box {
+    let sub = ui::dim_label(&t(
+        "Your configuration stays on its release until you switch. The next step shows what changes.",
+    ));
+    let card = banner_card(&t("NixOS {0} is available.").replace("{0}", release), &sub);
+    let switch = ui::action(
+        &t("_Switch to NixOS {0}…").replace("{0}", release),
+        Kind::Plain,
+    );
     let s = sender.input_sender().clone();
     let release = release.to_string();
-    banner.connect_button_clicked(move |_| {
+    switch.connect_clicked(move |_| {
         let _ = s.send(UpdatesMsg::SwitchRelease(release.clone()));
     });
-    banner
+    card.append(&switch);
+    card
 }
 
 /// Shows what moving to the next release changes; `on_switch` gets the
@@ -871,21 +783,9 @@ pub(crate) fn release_dialog(
         Some(&t("Switch to NixOS {}?").replace("{}", &plan.release)),
         Some(&body),
     );
-    let extra = gtk::Box::new(gtk::Orientation::Vertical, 10);
-    let diff = gtk::Label::new(Some(plan.diff.trim_end()));
-    diff.add_css_class("monospace");
-    diff.add_css_class("caption");
-    diff.set_xalign(0.0);
-    diff.set_margin_top(8);
-    diff.set_margin_bottom(8);
-    diff.set_margin_start(10);
-    diff.set_margin_end(10);
-    diff.set_wrap(true);
-    let card = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    card.add_css_class("card");
-    card.append(&diff);
-    extra.append(&card);
-    extra.append(&util::dim_label(&t(
+    let extra = gtk::Box::new(gtk::Orientation::Vertical, space::S);
+    extra.append(&ui::code_block(plan.diff.trim_end()));
+    extra.append(&ui::dim_label(&t(
         "system.stateVersion stays as it is: it is not the release you run, never change it to upgrade. Read the release notes first: some options change or go away.",
     )));
     let notes = gtk::LinkButton::with_label(
@@ -907,26 +807,18 @@ pub(crate) fn release_dialog(
     });
     dialog.present(Some(parent));
 }
+
 /// "Everything is up to date" view.
 fn up_to_date_view() -> gtk::Box {
-    const SVG: &[u8] = include_bytes!("../../data/assets/up-to-date.svg");
-    let pic = gtk::Picture::new();
-    if let Ok(tex) = gtk::gdk::Texture::from_bytes(&gtk::glib::Bytes::from_static(SVG)) {
-        pic.set_paintable(Some(&tex));
-    }
-    pic.set_size_request(256, 192);
-    pic.add_css_class("icon-dropshadow");
+    let art = gtk::Image::from_icon_name("nix-app-center-up-to-date");
+    art.set_pixel_size(icon::ART);
+    art.add_css_class("icon-dropshadow");
     let title = gtk::Label::new(Some(&t("Everything is up to date")));
     title.add_css_class("title-1");
-
-    let b = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .halign(gtk::Align::Center)
-        .valign(gtk::Align::Center)
-        .vexpand(true)
-        .spacing(18)
-        .build();
-    b.append(&pic);
-    b.append(&title);
-    b
+    let view = gtk::Box::new(gtk::Orientation::Vertical, space::M);
+    view.set_valign(gtk::Align::Center);
+    view.set_vexpand(true);
+    view.append(&art);
+    view.append(&title);
+    view
 }

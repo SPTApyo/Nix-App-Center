@@ -9,6 +9,7 @@ use nix_app_center_core::{Package, ProfileApp};
 use relm4::prelude::*;
 
 use crate::i18n::t;
+use crate::ui::{self, icon, space, width, AppIcon, Kind, Tone};
 use crate::util::{self, esc};
 
 /// A kept or tried package and what its row needs.
@@ -129,19 +130,8 @@ impl SimpleComponent for InstalledModel {
             set_orientation: gtk::Orientation::Vertical,
             #[local_ref]
             banner -> adw::Banner {},
-            gtk::ScrolledWindow {
-                set_hscrollbar_policy: gtk::PolicyType::Never,
-                set_vexpand: true,
-                #[name(clamp)]
-                adw::Clamp {
-                    set_maximum_size: 860,
-                    set_tightening_threshold: 576,
-                    set_margin_top: 24,
-                    set_margin_bottom: 24,
-                    set_margin_start: 12,
-                    set_margin_end: 12,
-                }
-            }
+            #[name(scroller)]
+            gtk::ScrolledWindow {}
         }
     }
 
@@ -160,13 +150,14 @@ impl SimpleComponent for InstalledModel {
         });
         let content = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(24)
+            .spacing(space::L)
             .build();
 
         let search = gtk::SearchEntry::builder()
             .placeholder_text(t("Filter installed apps"))
             .hexpand(true)
             .build();
+        search.connect_stop_search(|e| e.set_text(""));
         search.connect_search_changed({
             let s = sender.input_sender().clone();
             move |e| {
@@ -174,7 +165,7 @@ impl SimpleComponent for InstalledModel {
             }
         });
         let switcher = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        switcher.add_css_class("linked");
+        switcher.add_css_class("segments");
         let mut tabs: Vec<(Page, gtk::ToggleButton)> = Vec::new();
         for page in [Page::Apps, Page::Tools, Page::Tried] {
             let button = gtk::ToggleButton::new();
@@ -191,10 +182,10 @@ impl SimpleComponent for InstalledModel {
             switcher.append(&button);
             tabs.push((page, button));
         }
-        let controls = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        let controls = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
         controls.append(&switcher);
         controls.append(&search);
-        let column = gtk::Box::new(gtk::Orientation::Vertical, 24);
+        let column = gtk::Box::new(gtk::Orientation::Vertical, space::L);
         column.append(&controls);
         column.append(&content);
 
@@ -211,10 +202,7 @@ impl SimpleComponent for InstalledModel {
             content: content.clone(),
         };
         let widgets = view_output!();
-        widgets.clamp.set_child(Some(&column));
-        if let Some(scroller) = widgets.clamp.parent().and_downcast::<gtk::ScrolledWindow>() {
-            util::smooth_scroll(&scroller);
-        }
+        ui::fill_page(&widgets.scroller, width::PAGE, &column);
 
         model.rebuild(&sender);
         sender.input(InstalledMsg::Reload);
@@ -387,18 +375,12 @@ impl SimpleComponent for InstalledModel {
 impl InstalledModel {
     /// Fills `content` from the current state.
     fn rebuild(&self, sender: &ComponentSender<Self>) {
-        while let Some(child) = self.content.first_child() {
-            self.content.remove(&child);
-        }
+        ui::clear(&self.content);
         if let Some(status) = &self.status {
-            let lbl = gtk::Label::new(Some(status));
-            lbl.add_css_class("dim-label");
-            lbl.set_wrap(true);
-            lbl.set_xalign(0.0);
-            self.content.append(&lbl);
+            self.content.append(&ui::dim_label(status));
         }
         let Some(data) = &self.data else {
-            self.content.append(&util::skeleton_list(4));
+            self.content.append(&ui::skeleton_list(4));
             return;
         };
 
@@ -415,6 +397,9 @@ impl InstalledModel {
                 Page::Tried => (t("Tried"), data.tried.len()),
             };
             button.set_label(&format!("{label}  {count}"));
+            if let Some(text) = button.child().and_downcast::<gtk::Label>() {
+                text.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            }
         }
         let query = self.query.to_lowercase();
         let wanted = |text: &str| query.is_empty() || text.to_lowercase().contains(&query);
@@ -429,7 +414,7 @@ impl InstalledModel {
                     &t("Applications"),
                     Some(&t("Every app on this computer, whoever installed it.")),
                     rows,
-                    &t("No app matches."),
+                    empty_state(true, "", ""),
                     None,
                 ));
             }
@@ -439,18 +424,20 @@ impl InstalledModel {
                     .filter(|i| wanted(&i.package.attr))
                     .collect();
                 let body: gtk::Widget = if tools.is_empty() {
-                    util::dim_label(&t(
-                        "No command-line tools kept yet. Open a package and choose “Add to Configuration”.",
-                    ))
-                    .upcast()
+                    empty_state(
+                        !query.is_empty(),
+                        "utilities-terminal-symbolic",
+                        &t("No command-line tools kept yet. Open a package and choose “Add to Configuration”."),
+                    )
                 } else {
                     self.tools_grid(&tools, data, sender).upcast()
                 };
-                self.content.append(&util::section(
+                self.content.append(&ui::section(
                     &t("Command-Line Tools"),
                     Some(&t(
                         "Packages without an app window. Open one to see its page or remove it.",
                     )),
+                    None,
                     &body,
                 ));
             }
@@ -484,7 +471,7 @@ impl InstalledModel {
                 continue;
             };
             if kept.is_some() {
-                add_tags(&row, &[t("Nix App Center")]);
+                add_tags(&row, &[(t("Nix App Center"), Tone::Neutral)]);
             }
             let stem = a
                 .desktop_file
@@ -492,7 +479,7 @@ impl InstalledModel {
                 .map(|s| s.to_string_lossy().into_owned());
             let status =
                 nix_app_center_core::find_installed(&data.index, &a.pname, "", stem.as_deref());
-            row.add_suffix(&util::installed_pill(status, 16));
+            row.add_suffix(&ui::installed_pill(status, false));
             row.add_suffix(&open_button(a.desktop_file.clone()));
             let mut actions: Vec<Action> = Vec::new();
             if let Some(i) = kept {
@@ -534,7 +521,13 @@ impl InstalledModel {
         {
             let subtitle = item.summary.as_deref().unwrap_or(&item.package.version);
             let row = self.item_row(item, subtitle, sender);
-            add_tags(&row, &[t("Nix App Center"), t("Not Applied Yet")]);
+            add_tags(
+                &row,
+                &[
+                    (t("Nix App Center"), Tone::Neutral),
+                    (t("Not Applied Yet"), Tone::Warning),
+                ],
+            );
             row.add_suffix(&menu(
                 vec![
                     (
@@ -612,7 +605,11 @@ impl InstalledModel {
                 "Removing a tried app deletes it from the store and keeps what other apps need.",
             )),
             rows,
-            &t("Nothing tried yet. Run a package from search and it will show up here."),
+            empty_state(
+                !self.query.is_empty(),
+                "media-playback-start-symbolic",
+                &t("Nothing tried yet. Run a package from search and it will show up here."),
+            ),
             gc,
         ));
     }
@@ -624,18 +621,14 @@ impl InstalledModel {
         data: &Data,
         sender: &ComponentSender<Self>,
     ) -> gtk::FlowBox {
-        let flow = gtk::FlowBox::builder()
-            .selection_mode(gtk::SelectionMode::None)
-            .homogeneous(true)
-            .min_children_per_line(2)
-            .max_children_per_line(3)
-            .column_spacing(4)
-            .row_spacing(4)
-            .build();
+        let flow = ui::mini_grid();
+        flow.set_homogeneous(true);
+        flow.set_min_children_per_line(2);
+        flow.set_max_children_per_line(3);
         flow.add_css_class("card");
-        flow.add_css_class("tools-grid");
+        flow.add_css_class("compact");
         for item in tools {
-            let line = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+            let line = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
             line.append(&gtk::Image::from_icon_name("utilities-terminal-symbolic"));
             let label = gtk::Label::new(Some(&item.package.attr));
             label.add_css_class("monospace");
@@ -687,8 +680,7 @@ impl InstalledModel {
         msg: InstalledMsg,
         sender: &ComponentSender<Self>,
     ) -> gtk::Button {
-        let b = gtk::Button::with_mnemonic(label);
-        b.set_valign(gtk::Align::Center);
+        let b = ui::row_button(label, Kind::Plain);
         b.set_sensitive(!busy);
         let s = sender.input_sender().clone();
         let msg = std::cell::Cell::new(Some(msg));
@@ -722,20 +714,18 @@ fn is_app(item: &Item) -> bool {
 }
 
 /// Small tags under a row's title, such as where the app comes from.
-fn add_tags(row: &adw::ActionRow, tags: &[String]) {
-    let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+fn add_tags(row: &adw::ActionRow, tags: &[(String, Tone)]) {
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, space::XS);
     line.set_valign(gtk::Align::Center);
-    for tag in tags {
-        let label = gtk::Label::new(Some(tag));
-        label.add_css_class("chip");
-        line.append(&label);
+    for (text, tone) in tags {
+        line.append(&ui::badge(text, *tone));
     }
     row.add_suffix(&line);
 }
 
 /// The "more" button, holding `actions`.
 fn menu(actions: Vec<Action>, sender: &ComponentSender<InstalledModel>) -> gtk::MenuButton {
-    let list = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    let list = gtk::Box::new(gtk::Orientation::Vertical, space::XXS);
     let popover = gtk::Popover::builder().child(&list).build();
     for (label, destructive, msg) in actions {
         let button = gtk::Button::with_mnemonic(&label);
@@ -779,8 +769,7 @@ fn freed_text(name: &str, bytes: u64) -> String {
 
 /// Starts the app of a desktop file.
 fn open_button(file: PathBuf) -> gtk::Button {
-    let open = gtk::Button::with_mnemonic(&t("_Open"));
-    open.set_valign(gtk::Align::Center);
+    let open = ui::row_button(&t("_Open"), Kind::Plain);
     open.connect_clicked(move |_| {
         use gtk::gio::prelude::AppInfoExt;
         let context = gtk::gdk::Display::default().map(|d| d.app_launch_context());
@@ -801,14 +790,10 @@ fn display_name(p: &Package) -> String {
 
 /// Flathub icon, else the package's own, else a family badge.
 fn item_icon(item: &Item) -> gtk::Widget {
-    if let Some(tex) = item
-        .icon
-        .as_deref()
-        .and_then(|b| util::texture_from_bytes_sized(b, 64))
-    {
-        let img = gtk::Image::from_paintable(Some(&tex));
-        img.set_pixel_size(32);
-        return img.upcast();
+    if let Some(bytes) = &item.icon {
+        let icon = AppIcon::new(&item.package, icon::ROW);
+        icon.show(bytes.clone());
+        return icon.widget().clone().upcast();
     }
     let local = item.desktop_file.as_deref().and_then(|f| {
         use gtk::gio::prelude::AppInfoExt;
@@ -820,8 +805,11 @@ fn item_icon(item: &Item) -> gtk::Widget {
         gtk::gio::DesktopAppInfo::from_filename(f)?.icon()
     });
     match local {
-        Some(icon) => util::row_icon(Some(&icon)).upcast(),
-        None => util::fallback_badge(&item.package, 32),
+        Some(icon) => ui::theme_icon(Some(&icon), icon::ROW),
+        None => AppIcon::new(&item.package, icon::ROW)
+            .widget()
+            .clone()
+            .upcast(),
     }
 }
 
@@ -830,23 +818,35 @@ fn section(
     title: &str,
     subtitle: Option<&str>,
     rows: Vec<gtk::Widget>,
-    empty: &str,
-    header_suffix: Option<gtk::Button>,
+    empty: gtk::Widget,
+    action: Option<gtk::Button>,
 ) -> gtk::Box {
-    let sec = if rows.is_empty() {
-        util::section(title, subtitle, &util::dim_label(empty))
+    if let Some(button) = &action {
+        button.add_css_class("flat");
+    }
+    if rows.is_empty() {
+        ui::section(title, subtitle, action.as_ref(), &empty)
     } else {
-        let list = util::boxed_list();
+        let list = ui::boxed_list();
         for r in rows {
             list.append(&r);
         }
-        util::section(title, subtitle, &list)
-    };
-    if let (Some(b), Some(head)) = (header_suffix, sec.first_child().and_downcast::<gtk::Box>()) {
-        b.add_css_class("flat");
-        head.append(&b);
+        ui::section(title, subtitle, action.as_ref(), &list)
     }
-    sec
+}
+
+/// What an empty list shows: a filter with no match, or how to fill it.
+fn empty_state(filtering: bool, icon: &str, text: &str) -> gtk::Widget {
+    if filtering {
+        return ui::dim_label(&t("No app matches.")).upcast();
+    }
+    let search = ui::action(&t("_Search Packages"), Kind::Suggested);
+    search.set_halign(gtk::Align::Center);
+    search.set_action_name(Some("win.search"));
+    let page = ui::empty_page(icon, "", text);
+    page.set_child(Some(&search));
+    page.add_css_class("compact");
+    page.upcast()
 }
 
 /// The manifest, history and profiles, with icons. Blocking.

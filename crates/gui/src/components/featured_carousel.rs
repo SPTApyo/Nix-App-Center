@@ -6,14 +6,14 @@ use crate::i18n::t;
 use nix_app_center_core::Package;
 use relm4::prelude::*;
 
-use crate::util::{texture_from_bytes, AppItem};
+use crate::ui::{icon, space};
+use crate::util::AppItem;
 
 pub struct FeaturedCarousel {
     carousel: adw::Carousel,
     /// Brand colors of the current slides.
     brand_css: gtk::CssProvider,
     slides: Vec<gtk::Widget>,
-    images: Vec<gtk::Image>,
 }
 
 #[derive(Debug)]
@@ -22,7 +22,6 @@ pub enum FeaturedInput {
     Open(Package),
     Prev,
     Next,
-    IconLoaded(usize, Vec<u8>),
 }
 
 #[relm4::component(pub)]
@@ -34,8 +33,8 @@ impl SimpleComponent for FeaturedCarousel {
     view! {
         gtk::Box {
             set_orientation: gtk::Orientation::Vertical,
-            set_spacing: 12,
-            set_height_request: 318,
+            set_spacing: space::S,
+            set_height_request: 220,
 
             gtk::Overlay {
                 set_vexpand: true,
@@ -51,7 +50,8 @@ impl SimpleComponent for FeaturedCarousel {
                     set_tooltip_text: Some(&t("Previous")),
                     set_halign: gtk::Align::Start,
                     set_valign: gtk::Align::Center,
-                    set_margin_start: 9,
+                    set_margin_start: space::S,
+                    add_css_class: "carousel-arrow",
                     add_css_class: "circular",
                     add_css_class: "flat",
                     connect_clicked => FeaturedInput::Prev,
@@ -61,7 +61,8 @@ impl SimpleComponent for FeaturedCarousel {
                     set_tooltip_text: Some(&t("Next")),
                     set_halign: gtk::Align::End,
                     set_valign: gtk::Align::Center,
-                    set_margin_end: 9,
+                    set_margin_end: space::S,
+                    add_css_class: "carousel-arrow",
                     add_css_class: "circular",
                     add_css_class: "flat",
                     connect_clicked => FeaturedInput::Next,
@@ -95,7 +96,6 @@ impl SimpleComponent for FeaturedCarousel {
             carousel: carousel.clone(),
             brand_css,
             slides: Vec::new(),
-            images: Vec::new(),
         };
         let widgets = view_output!();
 
@@ -108,12 +108,11 @@ impl SimpleComponent for FeaturedCarousel {
                 for w in self.slides.drain(..) {
                     self.carousel.remove(&w);
                 }
-                self.images.clear();
 
                 let dark = adw::StyleManager::default().is_dark();
                 let mut css = String::new();
                 for (idx, item) in items.into_iter().take(6).enumerate() {
-                    let (slide, img) = build_slide(&item, idx, &sender);
+                    let slide = build_slide(&item, idx, &sender);
                     // The app's brand color when declared.
                     let brand =
                         nix_app_center_core::brand_colors(&item.package).and_then(|(light, d)| {
@@ -134,16 +133,6 @@ impl SimpleComponent for FeaturedCarousel {
                     }
                     self.carousel.append(&slide);
                     self.slides.push(slide.upcast());
-                    self.images.push(img);
-
-                    if let Some(url) = item.icon_url {
-                        let s = sender.input_sender().clone();
-                        std::thread::spawn(move || {
-                            if let Some(bytes) = nix_app_center_core::cached_fetch_bytes(&url) {
-                                let _ = s.send(FeaturedInput::IconLoaded(idx, bytes));
-                            }
-                        });
-                    }
                 }
                 self.brand_css.load_from_data(&css);
             }
@@ -152,11 +141,6 @@ impl SimpleComponent for FeaturedCarousel {
             }
             FeaturedInput::Prev => self.scroll(-1),
             FeaturedInput::Next => self.scroll(1),
-            FeaturedInput::IconLoaded(idx, bytes) => {
-                if let (Some(img), Some(tex)) = (self.images.get(idx), texture_from_bytes(&bytes)) {
-                    img.set_paintable(Some(&tex));
-                }
-            }
         }
     }
 }
@@ -190,10 +174,7 @@ fn build_slide(
     item: &AppItem,
     idx: usize,
     sender: &ComponentSender<FeaturedCarousel>,
-) -> (gtk::Button, gtk::Image) {
-    let img = gtk::Image::builder().pixel_size(96).build();
-    img.set_icon_name(Some("application-x-executable-symbolic"));
-
+) -> gtk::Button {
     let name = gtk::Label::builder()
         .label(&item.package.name)
         .xalign(0.0)
@@ -212,7 +193,7 @@ fn build_slide(
     let text = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .valign(gtk::Align::Center)
-        .spacing(6)
+        .spacing(space::XS)
         .build();
     text.append(&name);
     text.append(&summary);
@@ -221,9 +202,9 @@ fn build_slide(
         .orientation(gtk::Orientation::Horizontal)
         .halign(gtk::Align::Center)
         .valign(gtk::Align::Center)
-        .spacing(28)
+        .spacing(space::L)
         .build();
-    inner.append(&img);
+    inner.append(item.icon(icon::BANNER).widget());
     inner.append(&text);
 
     let btn = gtk::Button::builder()
@@ -240,5 +221,5 @@ fn build_slide(
         s.input(FeaturedInput::Open(pkg.clone()));
     });
 
-    (btn, img)
+    btn
 }

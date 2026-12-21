@@ -4,21 +4,15 @@ use adw::prelude::*;
 use nix_app_center_core::NixOption;
 
 use crate::i18n::t;
+use crate::ui::{self, space, Kind, Size};
 use crate::util::esc;
 
 pub fn present(parent: &impl IsA<gtk::Widget>, option: &NixOption) {
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 12);
-    body.set_margin_top(12);
-    body.set_margin_bottom(18);
-    body.set_margin_start(18);
-    body.set_margin_end(18);
+    let body = gtk::Box::new(gtk::Orientation::Vertical, space::S);
 
-    let name = gtk::Label::new(Some(&option.name));
-    name.add_css_class("title-4");
+    let name = ui::section_title(&option.name);
     name.add_css_class("monospace");
-    name.set_wrap(true);
     name.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-    name.set_xalign(0.0);
     name.set_selectable(true);
     body.append(&name);
 
@@ -28,7 +22,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>, option: &NixOption) {
     description.set_selectable(true);
     body.append(&description);
 
-    let facts = crate::util::boxed_list();
+    let facts = ui::boxed_list();
     for (title, value) in [
         (t("Type"), Some(option.type_.clone())),
         (t("Default"), option.default.clone()),
@@ -52,15 +46,8 @@ pub fn present(parent: &impl IsA<gtk::Widget>, option: &NixOption) {
     } else {
         format!("{} = {};", option.name, proposed_value(option))
     };
-    let code = gtk::Label::new(Some(&snippet));
-    code.add_css_class("monospace");
-    code.add_css_class("card");
-    code.set_selectable(true);
-    code.set_wrap(true);
-    code.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-    code.set_xalign(0.0);
-    code.set_margin_top(6);
-    let copy = gtk::Button::with_mnemonic(&t("_Copy"));
+    let code = ui::code_block(&snippet);
+    let copy = ui::row_button(&t("_Copy"), Kind::Plain);
     copy.set_halign(gtk::Align::End);
     copy.connect_clicked(move |_| crate::util::copy_to_clipboard(&snippet));
     body.append(&code);
@@ -84,24 +71,21 @@ pub fn present(parent: &impl IsA<gtk::Widget>, option: &NixOption) {
             .text(current.clone().unwrap_or_else(|| proposed_value(option)))
             .build();
         value.add_css_class("monospace");
-        let list = crate::util::boxed_list();
+        let list = ui::boxed_list();
         list.append(&value);
-        let set = gtk::Button::with_mnemonic(&if current.is_some() {
+        let label = if current.is_some() {
             t("_Change in My Configuration")
         } else {
             t("_Set in My Configuration")
-        });
-        set.add_css_class("suggested-action");
-        set.add_css_class("pill");
-        let unset = gtk::Button::with_mnemonic(&t("_Stop Setting"));
-        unset.add_css_class("pill");
+        };
+        let set = ui::action(&label, Kind::Suggested);
+        let unset = ui::action(&t("_Stop Setting"), Kind::Plain);
         unset.set_visible(current.is_some());
-        let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        let buttons = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
         buttons.set_halign(gtk::Align::Center);
         buttons.append(&unset);
         buttons.append(&set);
-        let status = crate::util::dim_label("");
-        status.set_wrap(true);
+        let status = ui::dim_label("");
         let (name, home) = (option.name.clone(), option.home);
         set.connect_clicked({
             let (value, status, unset) = (value.clone(), status.clone(), unset.clone());
@@ -135,25 +119,12 @@ pub fn present(parent: &impl IsA<gtk::Widget>, option: &NixOption) {
         body.append(&status);
     }
 
-    let scroller = gtk::ScrolledWindow::builder()
-        .child(&body)
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .vexpand(true)
-        .build();
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&scroller));
-    adw::Dialog::builder()
-        .title(if option.home {
-            t("Home Manager Option")
-        } else {
-            t("NixOS Option")
-        })
-        .content_width(560)
-        .content_height(560)
-        .child(&toolbar)
-        .build()
-        .present(Some(parent));
+    let title = if option.home {
+        t("Home Manager Option")
+    } else {
+        t("NixOS Option")
+    };
+    ui::dialog(&title, Size::Form, &body).present(Some(parent));
 }
 
 /// What setting the option most likely means: the opposite of a boolean's
@@ -190,15 +161,11 @@ fn flake_module_actions(option: &NixOption) -> gtk::Box {
             .iter()
             .any(|e| e.option && e.package.attr == key)
     };
-    let import = gtk::Button::with_mnemonic(&t("_Import in My Configuration"));
-    import.add_css_class("suggested-action");
-    import.add_css_class("pill");
-    let remove = gtk::Button::with_mnemonic(&t("_Stop Importing"));
-    remove.add_css_class("pill");
+    let import = ui::action(&t("_Import in My Configuration"), Kind::Suggested);
+    let remove = ui::action(&t("_Stop Importing"), Kind::Plain);
     import.set_visible(!imported());
     remove.set_visible(imported());
-    let status = crate::util::dim_label("");
-    status.set_wrap(true);
+    let status = ui::dim_label("");
     import.connect_clicked({
         let (remove, status, source, module) = (
             remove.clone(),
@@ -232,11 +199,11 @@ fn flake_module_actions(option: &NixOption) -> gtk::Box {
             });
         }
     });
-    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
     buttons.set_halign(gtk::Align::Center);
     buttons.append(&remove);
     buttons.append(&import);
-    let column = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let column = gtk::Box::new(gtk::Orientation::Vertical, space::XS);
     column.append(&buttons);
     column.append(&status);
     column

@@ -1,5 +1,5 @@
-//! Home page: featured carousel, category cards, Editor's Choice, and
-//! New & Updated.
+//! Home page: search, apps to try and the user's channel on top, then the
+//! featured carousel, category cards, Editor's Choice, and New & Updated.
 
 use adw::prelude::*;
 use nix_app_center_core::Package;
@@ -8,7 +8,8 @@ use relm4::prelude::*;
 
 use crate::components::{AppTile, FeaturedCarousel, FeaturedInput};
 use crate::i18n::{n_, t};
-use crate::util::{skeleton_grid, AppItem};
+use crate::ui::{self, icon, space, width};
+use crate::util::AppItem;
 
 struct CategoryInfo {
     label: &'static str,
@@ -61,6 +62,7 @@ const CATEGORIES: &[CategoryInfo] = &[
 type Items = Vec<(Package, Option<String>)>;
 
 pub struct HomeModel {
+    top: crate::components::home_top::HomeTop,
     carousel: Controller<FeaturedCarousel>,
     editor: FactoryVecDeque<AppTile>,
     recent: FactoryVecDeque<AppTile>,
@@ -75,6 +77,8 @@ pub enum HomeMsg {
     Open(Package),
     PopularLoaded(Items),
     RecentLoaded(Items),
+    /// What the last update check found for the user's apps.
+    Channel(Vec<nix_app_center_core::AppUpdate>),
 }
 
 #[derive(Debug)]
@@ -96,20 +100,23 @@ impl SimpleComponent for HomeModel {
             set_hexpand: true,
             set_hscrollbar_policy: gtk::PolicyType::Never,
 
-            adw::Clamp {
-                set_hexpand: true,
-                set_maximum_size: 1000,
-                set_tightening_threshold: 600,
+            ui::column(width::TILES) -> adw::Clamp {
 
                 gtk::Box {
                     set_orientation: gtk::Orientation::Vertical,
                     set_hexpand: true,
-                    set_margin_top: 24,
-                    set_margin_bottom: 36,
-                    set_margin_start: 12,
-                    set_margin_end: 12,
+                    set_margin_top: space::L,
+                    set_margin_bottom: space::XL,
                     set_valign: gtk::Align::Start,
-                    set_spacing: 6,
+                    set_spacing: space::S,
+
+                    #[local_ref]
+                    top_widget -> gtk::Box {},
+
+                    #[name(cat_grid)]
+                    ui::tile_grid(3) -> gtk::FlowBox {
+                        set_margin_bottom: space::S,
+                    },
 
                     #[local_ref]
                     carousel_skeleton -> gtk::Box {
@@ -122,23 +129,10 @@ impl SimpleComponent for HomeModel {
                         set_visible: model.editor_loaded,
                     },
 
-                    #[name(cat_grid)]
-                    gtk::Grid {
-                        set_margin_top: 21,
-                        set_margin_bottom: 6,
-                        set_row_spacing: 14,
-                        set_column_spacing: 14,
-                        set_column_homogeneous: true,
-                    },
-
-                    gtk::Label {
+                    ui::section_title(&t("Popular Apps")) -> gtk::Label {
                         #[watch]
                         set_visible: !model.editor_loaded || model.has_editor,
-                        set_label: &t("Editor's Choice"),
-                        set_xalign: 0.0,
-                        set_margin_top: 21,
-                        set_margin_bottom: 6,
-                        add_css_class: "heading",
+                        set_margin_top: space::M,
                     },
                     #[local_ref]
                     editor_skeleton -> gtk::FlowBox {
@@ -149,24 +143,12 @@ impl SimpleComponent for HomeModel {
                     editor_flow -> gtk::FlowBox {
                         #[watch]
                         set_visible: model.editor_loaded && model.has_editor,
-                        set_homogeneous: true,
-                        set_column_spacing: 14,
-                        set_row_spacing: 14,
-                        set_min_children_per_line: 1,
-                        set_max_children_per_line: 3,
-                        set_hexpand: true,
-                        set_valign: gtk::Align::Start,
-                        set_selection_mode: gtk::SelectionMode::None,
                     },
 
-                    gtk::Label {
+                    ui::section_title(&t("New & Updated")) -> gtk::Label {
                         #[watch]
                         set_visible: !model.recent_loaded || model.has_recent,
-                        set_label: &t("New & Updated"),
-                        set_xalign: 0.0,
-                        set_margin_top: 21,
-                        set_margin_bottom: 6,
-                        add_css_class: "heading",
+                        set_margin_top: space::M,
                     },
                     #[local_ref]
                     recent_skeleton -> gtk::FlowBox {
@@ -177,14 +159,6 @@ impl SimpleComponent for HomeModel {
                     recent_flow -> gtk::FlowBox {
                         #[watch]
                         set_visible: model.recent_loaded && model.has_recent,
-                        set_homogeneous: true,
-                        set_column_spacing: 14,
-                        set_row_spacing: 14,
-                        set_min_children_per_line: 1,
-                        set_max_children_per_line: 3,
-                        set_hexpand: true,
-                        set_valign: gtk::Align::Start,
-                        set_selection_mode: gtk::SelectionMode::None,
                     },
                 }
             }
@@ -200,13 +174,20 @@ impl SimpleComponent for HomeModel {
             .launch(())
             .forward(sender.input_sender(), HomeMsg::Open);
         let editor = FactoryVecDeque::builder()
-            .launch(gtk::FlowBox::new())
+            .launch(ui::tile_grid(3))
             .forward(sender.input_sender(), HomeMsg::Open);
         let recent = FactoryVecDeque::builder()
-            .launch(gtk::FlowBox::new())
+            .launch(ui::tile_grid(3))
             .forward(sender.input_sender(), HomeMsg::Open);
 
+        let top = crate::components::home_top::build({
+            let s = sender.output_sender().clone();
+            std::rc::Rc::new(move |p| {
+                let _ = s.send(HomeOutput::Open(p));
+            })
+        });
         let model = HomeModel {
+            top,
             carousel,
             editor,
             recent,
@@ -215,6 +196,7 @@ impl SimpleComponent for HomeModel {
             editor_loaded: false,
             recent_loaded: false,
         };
+        let top_widget = &model.top.widget;
         let carousel_widget = model.carousel.widget();
         let editor_flow: &gtk::FlowBox = model.editor.widget();
         let recent_flow: &gtk::FlowBox = model.recent.widget();
@@ -222,7 +204,7 @@ impl SimpleComponent for HomeModel {
         // Placeholder shaped like the carousel.
         let carousel_skeleton = gtk::Box::builder()
             .orientation(gtk::Orientation::Vertical)
-            .spacing(12)
+            .spacing(space::S)
             .height_request(318)
             .build();
         let carousel_card = gtk::Box::builder().vexpand(true).build();
@@ -236,17 +218,16 @@ impl SimpleComponent for HomeModel {
         carousel_dots.add_css_class("skeleton");
         carousel_skeleton.append(&carousel_card);
         carousel_skeleton.append(&carousel_dots);
-        let editor_skeleton = skeleton_grid(6);
-        let recent_skeleton = skeleton_grid(6);
+        let editor_skeleton = ui::skeleton_grid(6);
+        let recent_skeleton = ui::skeleton_grid(6);
 
         let widgets = view_output!();
         crate::util::smooth_scroll(&widgets.scroller);
 
-        for (i, cat) in CATEGORIES.iter().enumerate() {
-            let btn = build_category_button(cat, &sender);
+        for cat in CATEGORIES {
             widgets
                 .cat_grid
-                .attach(&btn, (i % 3) as i32, (i / 3) as i32, 1, 1);
+                .append(&build_category_button(cat, &sender));
         }
 
         let s1 = sender.input_sender().clone();
@@ -258,7 +239,7 @@ impl SimpleComponent for HomeModel {
         let s2 = sender.input_sender().clone();
         std::thread::spawn(move || {
             let _ = s2.send(HomeMsg::RecentLoaded(
-                nix_app_center_core::recently_updated_packages(20),
+                nix_app_center_core::recently_updated_packages(60),
             ));
         });
 
@@ -270,8 +251,12 @@ impl SimpleComponent for HomeModel {
             HomeMsg::Open(pkg) => {
                 let _ = sender.output(HomeOutput::Open(pkg));
             }
+            HomeMsg::Channel(apps) => self.top.set_channel(&apps),
             HomeMsg::PopularLoaded(items) => {
-                // Six for the carousel, twelve for Editor's Choice.
+                // The shelf takes what the carousel and Popular Apps skip.
+                self.top.suggest(items.get(18..).unwrap_or_default());
+                self.top.suggest(items.get(6..).unwrap_or_default());
+                // Six for the carousel, twelve for Popular Apps.
                 let carousel_items: Vec<AppItem> = items
                     .iter()
                     .take(6)
@@ -303,7 +288,7 @@ impl SimpleComponent for HomeModel {
 fn build_category_button(cat: &CategoryInfo, sender: &ComponentSender<HomeModel>) -> gtk::Button {
     let img = gtk::Image::builder()
         .icon_name(cat.icon_name)
-        .pixel_size(32)
+        .pixel_size(icon::ROW)
         .build();
     img.add_css_class("icon-dropshadow");
     let lbl = gtk::Label::builder()
@@ -315,7 +300,7 @@ fn build_category_button(cat: &CategoryInfo, sender: &ComponentSender<HomeModel>
         .orientation(gtk::Orientation::Horizontal)
         .halign(gtk::Align::Center)
         .valign(gtk::Align::Center)
-        .spacing(10)
+        .spacing(space::S)
         .build();
     bx.append(&img);
     bx.append(&lbl);

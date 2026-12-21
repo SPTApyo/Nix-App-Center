@@ -13,6 +13,7 @@ mod config_gen;
 mod config_layout;
 mod detail;
 mod enabled;
+mod extensions;
 mod flathub;
 mod foreign;
 mod history;
@@ -62,22 +63,25 @@ pub use changes::{parse as parse_changes, Change, ChangeSet, Kind as ChangeKind}
 pub use config_attach::{
     commit as attach_commit, detach, is_attached, plan as attach_plan, AttachPlan,
 };
-pub use config_gen::default_home_block;
 pub use config_gen::{
     apply_argv, apply_config, run_reviewed, run_streaming, stop_running, ApplyOutcome,
 };
+pub use config_gen::{default_home_block, written_line};
 pub use config_layout::{
     detect as detect_layout, suggested_flakes, verify as verify_layout, Layout, LayoutKind,
     ScopeTarget, Verified,
 };
 pub use detail::{closure_size, detail, PackageDetail};
 pub use enabled::{config_allows, declared_in, enabled_modules};
+pub use extensions::{
+    extension_name, extensions, extensions_exclusive, takes_extensions, Extension,
+};
 pub use flathub::{flathub_installs, Addon, DevApp, Release};
 pub use foreign::{appimage_files, installer_name, remove_foreign};
 pub use history::{
-    go_back_steps, history, kept_diff, needs_restart, pending_changes, record as record_history,
-    restore as restore_history, running_specialisation, Point as HistoryPoint,
-    Scope as HistoryScope,
+    apps_diff, go_back_steps, history, kept_diff, needs_restart, pending_changes,
+    record as record_history, restore as restore_history, running_specialisation, AppsDiff,
+    Point as HistoryPoint, Scope as HistoryScope,
 };
 pub use http::exists as url_exists;
 pub use installed::{find as find_installed, installed_index, Installed, Origin};
@@ -85,9 +89,9 @@ pub use launch::{run, run_command, run_failure, shell, shell_command, ShellOutco
 pub use locate::{download_locate_db, locate_binary, locate_ready};
 pub use manifest::{
     allow, applied, applied_since, apply_pending, import_flake_module, keep, keep_allowing,
-    load_manifest, pin_at, pin_current, set_blocks, set_flags, set_mode, set_option, set_options,
-    set_pin, trust_cache, unkeep, unset_option, unset_options, Allowance, InstallMode, KeptEntry,
-    Manifest, Pin,
+    load_manifest, pin_at, pin_current, set_blocks, set_extensions, set_flags, set_mode,
+    set_option, set_options, set_pin, trust_cache, unkeep, unset_option, unset_options, Allowance,
+    InstallMode, KeptEntry, Manifest, Pin,
 };
 pub use nix_check::{dry_build, parse_block, DryRun};
 pub use nixsoftware::similar_apps;
@@ -103,9 +107,7 @@ pub use progress::{failed_assertions, refusal, FailedAssertion, Phase, Refusal, 
 pub use ratings::{rating_for, Rating};
 pub use required_file::{add_required_file, required_file, RequiredFile};
 pub use resolve::{report_mapping, resolve_app_id};
-pub use reviews::{
-    act_on_review, featured_review, reviews_for, submit_review, Review, ReviewAction,
-};
+pub use reviews::{act_on_review, reviews_for, submit_review, Review, ReviewAction};
 pub use search::{results_meta, search, search_apps, ResultMeta, SearchResult};
 /// A setting's value, as JSON.
 pub use serde_json::Value as SettingValue;
@@ -115,9 +117,9 @@ pub use session_cache::{
 };
 pub use settings::{load_settings, save_settings, Settings};
 pub use storage::{
-    auto_cleanup, auto_optimise_on, clear_cache, home_usage, optimise_command, set_auto_cleanup,
-    storage_report, store_free_space, AppOrigin, AppSize, AutoCleanup, Category, GenProfile,
-    Generation, HomeDir, HomeKind, StorageReport,
+    auto_cleanup, auto_optimise_on, clear_cache, home_usage, last_storage_report, optimise_command,
+    set_auto_cleanup, storage_report, store_free_space, AppOrigin, AppSize, AutoCleanup, Category,
+    GenProfile, Generation, HomeDir, HomeKind, StorageReport,
 };
 pub use system_settings::{
     load_settings as load_system_settings, update_inputs_steps,

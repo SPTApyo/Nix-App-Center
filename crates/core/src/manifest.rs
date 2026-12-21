@@ -38,6 +38,9 @@ pub struct KeptEntry {
     /// Build options switched from their defaults.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub flags: Vec<(String, bool)>,
+    /// Extensions the app is built with, from its package set.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extensions: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pin: Option<Pin>,
     /// An option setting, not a package: `package.attr` is the option.
@@ -460,6 +463,11 @@ pub fn set_flags(pkg: &Package, flags: Vec<(String, bool)>) -> std::io::Result<(
     edit_entry(pkg, |e| e.flags = flags)
 }
 
+/// Keeps `pkg` with exactly these `extensions`.
+pub fn set_extensions(pkg: &Package, extensions: Vec<String>) -> std::io::Result<()> {
+    edit_entry(pkg, |e| e.extensions = extensions)
+}
+
 /// Keeps `pkg` held at `pin`, or releases it with `None`.
 pub fn set_pin(pkg: &Package, pin: Option<Pin>) -> std::io::Result<()> {
     edit_entry(pkg, |e| e.pin = pin)
@@ -751,6 +759,20 @@ mod tests {
         assert!(system.contains("networking.firewall.allowedTCPPorts = [ 8080 ];"));
 
         assert!(load_manifest().entry("quickshare").unwrap().is_promoted());
+        cleanup();
+    }
+
+    #[test]
+    fn the_written_line_matches_what_keeping_writes() {
+        let _g = crate::env_lock();
+        let base = sandbox("written");
+        let pkg = Package::from_attr("hello");
+        let (file, line) = crate::written_line(&pkg).unwrap();
+        assert_eq!(file, "nix-app-center-home.nix");
+        assert!(line.ends_with("= with pkgs; [ hello ];"), "{line}");
+        keep(&pkg).unwrap();
+        let home = std::fs::read_to_string(base.join(file)).unwrap();
+        assert!(home.contains("  hello\n"), "{home}");
         cleanup();
     }
 
