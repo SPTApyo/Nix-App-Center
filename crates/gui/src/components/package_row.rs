@@ -131,7 +131,7 @@ impl FactoryComponent for PackageRow {
                 },
             },
 
-            crate::util::live_pill(&self.package, 16) -> gtk::Box {
+            crate::util::live_pill(&self.package) -> gtk::Box {
                 add_css_class: "large",
             },
         }

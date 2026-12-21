@@ -493,7 +493,7 @@ impl InstalledModel {
                 .map(|s| s.to_string_lossy().into_owned());
             let status =
                 nix_app_center_core::find_installed(&data.index, &a.pname, "", stem.as_deref());
-            row.add_suffix(&util::installed_pill(status, 16, false));
+            row.add_suffix(&util::installed_pill(status, false));
             row.add_suffix(&open_button(a.desktop_file.clone()));
             let mut actions: Vec<Action> = Vec::new();
             if let Some(i) = kept {

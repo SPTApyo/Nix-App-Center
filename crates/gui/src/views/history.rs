@@ -193,7 +193,7 @@ fn short_version(version: &str) -> String {
 pub(crate) fn card_widget(card: &Card) -> gtk::Box {
     let b = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     b.add_css_class("history-card");
-    let image = match &card.icon {
+    let image = match card.icon.as_ref().filter(|i| crate::util::has_icon(i)) {
         Some(icon) => gtk::Image::from_gicon(icon),
         None => gtk::Image::from_icon_name(card.icon_name),
     };

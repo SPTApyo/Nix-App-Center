@@ -133,7 +133,7 @@ impl FactoryComponent for AppTile {
                     },
                 },
 
-                add_overlay = &crate::util::live_pill(&self.package, 14) -> gtk::Box {
+                add_overlay = &crate::util::live_pill(&self.package) -> gtk::Box {
                     set_halign: gtk::Align::End,
                     set_valign: gtk::Align::Start,
                     set_margin_top: 6,

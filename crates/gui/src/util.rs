@@ -271,11 +271,7 @@ pub fn desktop_row(desktop_file: &std::path::Path, subtitle: &str) -> Option<adw
 /// 32 px row icon; a generic tile when the icon theme lacks `icon`.
 pub fn row_icon(icon: Option<&gtk::gio::Icon>) -> gtk::Widget {
     use gtk::prelude::*;
-    let theme = gtk::gdk::Display::default().map(|d| gtk::IconTheme::for_display(&d));
-    let found = icon.filter(|i| {
-        !i.is::<gtk::gio::ThemedIcon>() || theme.as_ref().is_some_and(|t| t.has_gicon(*i))
-    });
-    match found {
+    match icon.filter(|i| has_icon(i)) {
         Some(i) => {
             let img = gtk::Image::from_gicon(i);
             img.set_pixel_size(32);
@@ -283,6 +279,14 @@ pub fn row_icon(icon: Option<&gtk::gio::Icon>) -> gtk::Widget {
         }
         None => fallback_tile("package-x-generic-symbolic", "kind-generic", 32),
     }
+}
+
+/// Whether `icon` can be drawn: a named icon may be missing from the theme.
+pub fn has_icon(icon: &gtk::gio::Icon) -> bool {
+    use gtk::prelude::*;
+    !icon.is::<gtk::gio::ThemedIcon>()
+        || gtk::gdk::Display::default()
+            .is_some_and(|d| gtk::IconTheme::for_display(&d).has_gicon(icon))
 }
 
 /// Five stars, filled up to the rounded `stars`.
@@ -555,16 +559,16 @@ thread_local! {
 
 thread_local! {
     /// Live pills and what they show, refreshed after an apply.
-    static PILLS: std::cell::RefCell<Vec<(gtk::glib::WeakRef<gtk::Box>, Package, i32)>> =
+    static PILLS: std::cell::RefCell<Vec<(gtk::glib::WeakRef<gtk::Box>, Package)>> =
         const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// The installed pill of `pkg`, kept up to date by `refresh_installed`.
-pub fn live_pill(pkg: &Package, icon_size: i32) -> gtk::Box {
+pub fn live_pill(pkg: &Package) -> gtk::Box {
     let slot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     slot.set_valign(gtk::Align::Center);
-    slot.append(&installed_pill(installed(pkg).as_ref(), icon_size, true));
-    PILLS.with_borrow_mut(|p| p.push((slot.downgrade(), pkg.clone(), icon_size)));
+    slot.append(&installed_pill(installed(pkg).as_ref(), true));
+    PILLS.with_borrow_mut(|p| p.push((slot.downgrade(), pkg.clone())));
     slot
 }
 
@@ -572,14 +576,14 @@ pub fn live_pill(pkg: &Package, icon_size: i32) -> gtk::Box {
 pub fn refresh_installed() {
     INSTALLED.with_borrow_mut(|c| *c = None);
     PILLS.with_borrow_mut(|pills| {
-        pills.retain(|(slot, pkg, size)| {
+        pills.retain(|(slot, pkg)| {
             let Some(slot) = slot.upgrade() else {
                 return false;
             };
             while let Some(c) = slot.first_child() {
                 slot.remove(&c);
             }
-            slot.append(&installed_pill(installed(pkg).as_ref(), *size, true));
+            slot.append(&installed_pill(installed(pkg).as_ref(), true));
             true
         });
     });
@@ -608,11 +612,7 @@ pub fn installed(pkg: &Package) -> Option<nix_app_center_core::Installed> {
 /// The installed pill: a green check when `check`, where the app is
 /// installed, then whether as a module or a package. Hidden when the app is
 /// not installed.
-pub fn installed_pill(
-    item: Option<&nix_app_center_core::Installed>,
-    icon_size: i32,
-    check: bool,
-) -> gtk::Box {
+pub fn installed_pill(item: Option<&nix_app_center_core::Installed>, check: bool) -> gtk::Box {
     use nix_app_center_core::Origin;
     let pill = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     pill.add_css_class("installed-pill");
@@ -647,7 +647,8 @@ pub fn installed_pill(
     }
     for (icon, class) in icons {
         let image = gtk::Image::from_icon_name(icon);
-        image.set_pixel_size(icon_size);
+        // The icons are drawn on this grid.
+        image.set_pixel_size(16);
         image.add_css_class(class);
         pill.append(&image);
     }
