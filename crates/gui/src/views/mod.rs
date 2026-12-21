@@ -6,6 +6,7 @@ pub mod history;
 pub mod home;
 pub mod installed;
 pub mod preferences;
+pub mod settings;
 pub mod storage;
 pub mod system_settings;
 pub mod updates;

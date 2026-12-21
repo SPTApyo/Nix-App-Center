@@ -38,7 +38,7 @@ fn page(name: &str, title: &str, body: &str, extra: Option<gtk::Widget>) -> gtk:
 }
 
 /// What Nix App Center found, with a check by Nix and a way to correct it.
-fn config_extra(parent: &gtk::Widget) -> gtk::Widget {
+fn config_extra() -> gtk::Widget {
     let layout = nix_app_center_core::detect_layout();
     let detected = adw::ActionRow::builder()
         .title(t("Detected"))
@@ -49,18 +49,23 @@ fn config_extra(parent: &gtk::Widget) -> gtk::Widget {
         .build();
     let (check, verdict) = crate::views::preferences::nix_check_rows();
     let change = adw::ButtonRow::builder()
-        .title(t("Change in Preferences…"))
+        .title(t("Change in Settings…"))
         .build();
-    change.connect_activated({
-        let parent = parent.clone();
-        move |_| crate::views::preferences::present(&parent)
+    change.connect_activated(|row| {
+        let _ = row.activate_action("win.preferences", None);
+        if let Some(tour) = row
+            .ancestor(adw::Dialog::static_type())
+            .and_downcast::<adw::Dialog>()
+        {
+            tour.close();
+        }
     });
     let list = ui::boxed_list();
     if layout.kind == nix_app_center_core::LayoutKind::Unknown {
         let hint = adw::ActionRow::builder()
             .title(t("No Configuration Yet"))
             .subtitle(crate::util::esc(&t(
-                "Apps you install go to your user profile with nix profile. To keep them in a configuration instead, set up Home Manager, then open Preferences.",
+                "Apps you install go to your user profile with nix profile. To keep them in a configuration instead, set up Home Manager, then open Settings.",
             )))
             .build();
         let link = gtk::LinkButton::with_label(
@@ -128,7 +133,6 @@ fn mark_seen() {
 
 /// Shows the tour over `parent`.
 pub fn present(parent: &impl IsA<gtk::Widget>) {
-    let parent = parent.clone().upcast::<gtk::Widget>();
     let pages = [
         page(
             "io.github.sptapyo.NixAppCenter",
@@ -152,7 +156,7 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
             "computer-symbolic",
             &t("Your Configuration"),
             &t("This is where Nix App Center found your system. If it is wrong, correct it now: apps would otherwise be added to the wrong place."),
-            Some(config_extra(&parent)),
+            Some(config_extra()),
         ),
         page(
             "view-refresh-symbolic",
@@ -257,5 +261,5 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
         }
     });
     dialog.connect_closed(|_| mark_seen());
-    dialog.present(Some(&parent));
+    dialog.present(Some(parent));
 }

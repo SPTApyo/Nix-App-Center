@@ -156,7 +156,6 @@ fn components() -> gtk::Box {
         .iter()
         .map(|tone| ui::badge("Badge", *tone).upcast())
         .collect();
-    badges.push(ui::icon_badge("changes-prevent-symbolic", "file.nix", Tone::Neutral).upcast());
     badges.push(ui::stars(3.5, icon::SYMBOL).upcast());
     page.append(&ui::heading("Badges and Stars"));
     page.append(&flow(badges));

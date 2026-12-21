@@ -46,14 +46,6 @@ pub fn badge(text: &str, tone: Tone) -> gtk::Label {
     label
 }
 
-/// A capsule with an icon, then `text`.
-pub fn icon_badge(name: &str, text: &str, tone: Tone) -> gtk::Box {
-    let capsule = capsule(tone);
-    capsule.append(&gtk::Image::from_icon_name(name));
-    capsule.append(&gtk::Label::new(Some(text)));
-    capsule
-}
-
 /// The installed pill: a green check when `check`, where the app is installed, then whether
 /// as a module or a package. Hidden when the app is not installed.
 pub fn installed_pill(item: Option<&nix_app_center_core::Installed>, check: bool) -> gtk::Box {

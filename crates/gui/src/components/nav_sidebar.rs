@@ -1,105 +1,107 @@
 //! The window's left sidebar: one row per page of the view stack, a count
-//! beside Updates, and System Settings at the bottom.
+//! beside Updates, then at the foot what waits to be applied, Settings and
+//! this machine.
 
 use adw::prelude::*;
 
-use crate::i18n::t;
 use crate::ui::{self, space, Tone};
 
 /// The sidebar, and the label counting pending updates.
 pub struct Sidebar {
     pub widget: gtk::Box,
-    pub list: gtk::ListBox,
     pub updates_count: gtk::Label,
 }
 
-/// A sidebar for the pages of `stack`, given as (name, title, icon).
-pub fn build(stack: &adw::ViewStack, pages: &[(&str, String, &str)]) -> Sidebar {
-    let list = gtk::ListBox::new();
-    list.add_css_class("navigation-sidebar");
+/// A page of the view stack: its name, title and icon.
+pub type Page = (&'static str, String, &'static str);
+
+/// A sidebar for the pages of `stack`; `last` stays at the foot.
+pub fn build(stack: &adw::ViewStack, pages: &[Page], last: Page) -> Sidebar {
     let updates_count = ui::badge("", Tone::Accent);
     updates_count.add_css_class("numeric");
     updates_count.set_visible(false);
-    for (name, title, icon) in pages {
-        let row_box = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
-        row_box.set_margin_top(space::XS);
-        row_box.set_margin_bottom(space::XS);
-        row_box.set_margin_start(space::XS);
-        row_box.set_margin_end(space::XS);
-        row_box.append(&gtk::Image::from_icon_name(icon));
-        let label = gtk::Label::new(Some(title));
-        label.set_xalign(0.0);
-        label.set_hexpand(true);
-        row_box.append(&label);
-        if *name == "updates" {
-            row_box.append(&updates_count);
-        }
-        let row = gtk::ListBoxRow::builder().child(&row_box).build();
-        row.set_widget_name(name);
-        list.append(&row);
-    }
-    // Follow the stack when something else changes the page.
+    let top = list(pages, &updates_count);
+    let foot = list(&[last], &updates_count);
+    // Only a click or Enter changes the page: a resize may move the
+    // selection, which then goes back to the shown page.
     let follow = {
-        let list = list.clone();
+        let lists = [top.clone(), foot.clone()];
         move |stack: &adw::ViewStack| {
-            let Some(name) = stack.visible_child_name() else {
-                return;
-            };
-            let mut i = 0;
-            while let Some(row) = list.row_at_index(i) {
-                if row.widget_name() == name.as_str() && !row.is_selected() {
-                    list.select_row(Some(&row));
+            let name = stack.visible_child_name().unwrap_or_default();
+            for list in &lists {
+                let mut rows = (0..).map_while(|i| list.row_at_index(i));
+                let shown = rows.find(|row| row.widget_name() == name);
+                if shown != list.selected_row() {
+                    list.select_row(shown.as_ref());
                 }
-                i += 1;
             }
         }
     };
-    // Only a click or Enter changes the page: a resize may move the
-    // selection, which then goes back to the shown page.
-    list.connect_row_activated({
-        let stack = stack.clone();
-        move |_, row| stack.set_visible_child_name(&row.widget_name())
-    });
-    list.connect_row_selected({
-        let (stack, follow) = (stack.clone(), follow.clone());
-        move |_, _| {
+    for list in [&top, &foot] {
+        list.connect_row_selected({
             let (stack, follow) = (stack.clone(), follow.clone());
-            gtk::glib::idle_add_local_once(move || follow(&stack));
-        }
-    });
+            move |_, _| {
+                let (stack, follow) = (stack.clone(), follow.clone());
+                gtk::glib::idle_add_local_once(move || follow(&stack));
+            }
+        });
+    }
     follow(stack);
     stack.connect_visible_child_notify(follow);
 
-    // A row like the pages above, though it opens a dialog.
-    let settings = gtk::ListBox::new();
-    settings.add_css_class("navigation-sidebar");
-    settings.set_selection_mode(gtk::SelectionMode::None);
-    let settings_box = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
-    settings_box.set_margin_top(space::XS);
-    settings_box.set_margin_bottom(space::XS);
-    settings_box.set_margin_start(space::XS);
-    settings_box.set_margin_end(space::XS);
-    settings_box.append(&gtk::Image::from_icon_name("emblem-system-symbolic"));
-    let settings_label = gtk::Label::new(Some(&t("System Settings")));
-    settings_label.set_xalign(0.0);
-    settings_box.append(&settings_label);
-    settings.append(&gtk::ListBoxRow::builder().child(&settings_box).build());
-    settings.connect_row_activated(|list, _| {
-        let _ = list.activate_action("win.system-settings", None);
-    });
-    settings.set_margin_bottom(space::XS);
-
-    let widget = gtk::Box::new(gtk::Orientation::Vertical, 0);
     let scroller = gtk::ScrolledWindow::builder()
-        .child(&list)
+        .child(&top)
         .hscrollbar_policy(gtk::PolicyType::Never)
         .vexpand(true)
         .build();
+    let status = crate::components::machine_status::build();
+    let task = crate::components::apply_dialog::indicator();
+    let widget = gtk::Box::new(gtk::Orientation::Vertical, 0);
     widget.append(&scroller);
-    widget.append(&settings);
+    for part in [
+        task.upcast_ref::<gtk::Widget>(),
+        status.pending.upcast_ref(),
+    ] {
+        part.set_margin_start(space::S);
+        part.set_margin_end(space::S);
+        widget.append(part);
+    }
+    widget.append(&foot);
+    status.machine.set_margin_start(space::XS);
+    status.machine.set_margin_end(space::XS);
+    status.machine.set_margin_bottom(space::XS);
+    widget.append(&status.machine);
     Sidebar {
         widget,
-        list,
         updates_count,
     }
+}
+
+/// Rows opening `pages`, even from an app's page.
+fn list(pages: &[Page], updates_count: &gtk::Label) -> gtk::ListBox {
+    let list = gtk::ListBox::new();
+    list.add_css_class("navigation-sidebar");
+    for (name, title, icon) in pages {
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, space::S);
+        line.set_margin_top(space::XS);
+        line.set_margin_bottom(space::XS);
+        line.set_margin_start(space::XS);
+        line.set_margin_end(space::XS);
+        line.append(&gtk::Image::from_icon_name(icon));
+        let label = gtk::Label::new(Some(title));
+        label.set_xalign(0.0);
+        label.set_hexpand(true);
+        line.append(&label);
+        if *name == "updates" {
+            line.append(updates_count);
+        }
+        let row = gtk::ListBoxRow::builder().child(&line).build();
+        row.set_widget_name(name);
+        list.append(&row);
+    }
+    list.connect_row_activated(|list, row| {
+        let name = row.widget_name().to_variant();
+        let _ = list.activate_action("app.show-tab", Some(&name));
+    });
+    list
 }

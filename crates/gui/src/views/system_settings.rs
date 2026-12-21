@@ -1,6 +1,6 @@
-//! System Settings: the `my.*` options of the configuration, read from Nix
-//! each time, written to Nix App Center's own settings file, then applied.
-//! One sidebar entry per option group; what another file sets is listed
+//! The settings of this computer: the `my.*` options of the configuration,
+//! read from Nix, written to Nix App Center's own settings file, then
+//! applied. One category per option group; what another file sets is listed
 //! apart, since changing it here would only fail the rebuild.
 
 use adw::prelude::*;
@@ -9,23 +9,26 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use crate::components::sidebar::{self, Section};
+use crate::components::sidebar::{self, Pages, Section};
 use crate::i18n::t;
-use crate::ui::{self, space, Kind, Size, Tone};
+use crate::ui::{self, space, Kind};
 use crate::util::esc;
 
 type Values = Rc<RefCell<BTreeMap<String, SettingValue>>>;
 type Setter = Rc<dyn Fn(Option<SettingValue>)>;
 /// A row, and how to show a value in it.
 type Editor = (adw::ActionRow, Box<dyn Fn(&SettingValue)>);
-type RowSlot = Rc<RefCell<Option<adw::ActionRow>>>;
 
 /// Enums with this many choices or fewer show as buttons.
 const CHOICE_BUTTONS: usize = 6;
 
-/// What the dialog shares between loads.
+/// Their group in the Settings page.
+const GROUP: &str = "system";
+
+/// What the settings share between loads.
 #[derive(Clone)]
 struct Page {
+    pages: Pages,
     overlay: adw::ToastOverlay,
     bar: gtk::ActionBar,
     bar_title: gtk::Label,
@@ -76,7 +79,9 @@ impl Page {
     }
 }
 
-pub fn present(parent: &impl IsA<gtk::Widget>) {
+/// Adds the settings to `pages` once they show, over the bar of pending
+/// changes. `overlay` holds the toasts.
+pub fn attach(pages: &Pages, overlay: &adw::ToastOverlay) -> adw::ToolbarView {
     let bar_title = ui::heading("");
     let bar_detail = ui::dim_label("");
     bar_detail.set_wrap(false);
@@ -96,7 +101,8 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
     bar.pack_end(&discard);
     bar.set_revealed(false);
     let page = Page {
-        overlay: adw::ToastOverlay::new(),
+        pages: pages.clone(),
+        overlay: overlay.clone(),
         bar: bar.clone(),
         bar_title,
         bar_detail,
@@ -117,25 +123,43 @@ pub fn present(parent: &impl IsA<gtk::Widget>) {
         }
     });
     let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&page.overlay));
+    toolbar.set_content(Some(&pages.widget));
     toolbar.add_bottom_bar(&bar);
-    let (width, height) = Size::Window.pixels();
-    let dialog = adw::Dialog::builder()
-        .title(t("System Settings"))
-        .content_width(width)
-        .content_height(height)
-        .child(&toolbar)
-        .build();
-    load(&page);
-    dialog.present(Some(parent));
+    let read = std::cell::Cell::new(false);
+    pages.widget.connect_map(move |_| {
+        let system = nix_app_center_core::detect_layout().system.is_some();
+        if system && !read.replace(true) {
+            wait(&page);
+            load(&page);
+        }
+    });
+    toolbar
+}
+
+/// The only category while the settings are not there.
+fn alone(page: &Page, title: String, icon: &'static str, content: adw::StatusPage) {
+    page.dots.borrow_mut().clear();
+    page.pages.replace(
+        GROUP,
+        vec![Section {
+            key: format!("{GROUP}/state"),
+            title,
+            icon,
+            page: content.upcast(),
+            suffix: None,
+        }],
+    );
+}
+
+fn wait(page: &Page) {
+    let title = t("Reading Your Configuration…");
+    let content = ui::loading_page(&page.overlay, &title);
+    alone(page, t("Loading…"), "content-loading-symbolic", content);
 }
 
 /// Reads the settings from Nix and shows them.
 fn load(page: &Page) {
     page.bar.set_revealed(false);
-    let spinner = ui::loading_page(&page.overlay, &t("Reading Your Configuration…"));
-    page.overlay.set_child(Some(&spinner));
     let page = page.clone();
     gtk::glib::spawn_future_local(async move {
         let res = gtk::gio::spawn_blocking(nix_app_center_core::load_system_settings)
@@ -154,10 +178,13 @@ fn show_error(page: &Page, error: &str) {
     let retry = ui::action(&t("_Try Again"), Kind::Plain);
     retry.connect_clicked({
         let page = page.clone();
-        move |_| load(&page)
+        move |_| {
+            wait(&page);
+            load(&page);
+        }
     });
     buttons.append(&retry);
-    let prefs = ui::action(&t("Open _Preferences"), Kind::Plain);
+    let prefs = ui::action(&t("Open _Configuration"), Kind::Plain);
     prefs.set_tooltip_text(Some(&t(
         "Point Nix App Center to the folder of your configuration",
     )));
@@ -188,10 +215,10 @@ fn show_error(page: &Page, error: &str) {
     let status = ui::empty_page(
         "dialog-error-symbolic",
         &t("Could Not Read the Settings"),
-        &t("Nix could not evaluate your configuration. The message below says where. Fix that file, or point Nix App Center to the right folder in Preferences."),
+        &t("Nix could not evaluate your configuration. The message below says where. Fix that file, or point Nix App Center to the right folder in Configuration."),
     );
     status.set_child(Some(&body));
-    page.overlay.set_child(Some(&status));
+    alone(page, t("Not Readable"), "dialog-warning-symbolic", status);
 }
 
 /// The namespace most settings share, such as `my`.
@@ -303,35 +330,39 @@ fn title_and_body(setting: &Setting) -> (String, String) {
     (humanize(ident), unwrap_lines(&help))
 }
 
-/// Paragraphs kept, the line breaks inside them joined.
+/// Paragraphs and list items kept, the line breaks inside them joined.
 fn unwrap_lines(text: &str) -> String {
-    text.trim()
-        .split("\n\n")
-        .map(|p| p.split_whitespace().collect::<Vec<_>>().join(" "))
-        .collect::<Vec<_>>()
-        .join("\n")
+    let mut lines: Vec<String> = Vec::new();
+    let mut open = false;
+    for line in text.trim().lines().map(str::trim) {
+        let item = line.strip_prefix("- ").or(line.strip_prefix("* "));
+        match (item, lines.last_mut()) {
+            (Some(item), _) => lines.push(format!("• {item}")),
+            (None, _) if line.is_empty() => {}
+            (None, Some(last)) if open => {
+                last.push(' ');
+                last.push_str(line);
+            }
+            (None, _) => lines.push(line.to_string()),
+        }
+        open = !line.is_empty();
+    }
+    lines.join("\n")
 }
 
-/// Markup under a title: help, state, notes, then the option's name.
-fn subtitle(setting: &Setting, body: &str, changed: bool) -> String {
-    let mut lines: Vec<String> = Vec::new();
-    if !body.is_empty() {
-        lines.push(esc(body));
+/// Names the option, for who edits the files too.
+fn name_option(widget: &impl IsA<gtk::Widget>, setting: &Setting) {
+    widget.set_tooltip_text(Some(&setting.name));
+}
+
+/// What resetting `setting` gives back.
+fn reset_hint(setting: &Setting) -> String {
+    if setting.overridden().is_empty() {
+        let default = setting.default.as_deref().unwrap_or("–");
+        t("Reset to Default ({})").replace("{}", default)
+    } else {
+        t("Use What {} Sets").replace("{}", &setting.overridden().join(", "))
     }
-    if changed {
-        let note = if setting.overridden().is_empty() {
-            let default = setting.default.as_deref().unwrap_or("–");
-            t("Set here · default: {}").replace("{}", default)
-        } else {
-            t("Set here · replaces {}").replace("{}", &setting.overridden().join(", "))
-        };
-        lines.push(format!("<b>{}</b>", esc(&note)));
-    }
-    lines.push(format!(
-        "<span font_family=\"monospace\" size=\"small\">{}</span>",
-        esc(&setting.name)
-    ));
-    lines.join("\n")
 }
 
 fn show(page: &Page, settings: &[Setting]) {
@@ -351,7 +382,7 @@ fn show(page: &Page, settings: &[Setting]) {
                 "Your configuration declares no options of its own. Declare one in your files (options.<name> = lib.mkOption …) and it shows here.",
             ),
         );
-        page.overlay.set_child(Some(&empty));
+        alone(page, t("No Settings"), "preferences-system-symbolic", empty);
         page.refresh();
         return;
     }
@@ -376,10 +407,10 @@ fn show(page: &Page, settings: &[Setting]) {
             .borrow_mut()
             .push((key.clone(), dot.clone().upcast()));
         entries.push(Section {
-            key: key.clone(),
+            key: format!("{GROUP}/{key}"),
             title: section_title(key),
             icon: section_icon(key),
-            page: section_page(page, key, list).upcast(),
+            page: section_page(page, key, list),
             suffix: Some(dot.upcast()),
         });
     }
@@ -390,20 +421,19 @@ fn show(page: &Page, settings: &[Setting]) {
         }
         _ => None,
     };
-    let footer = source.map(|source| {
-        sidebar::footer(
+    if let Some(source) = source {
+        page.pages.set_note(
             &t("Read from {source}. Changes go to nix-app-center-settings.nix.")
                 .replace("{source}", &source),
-        )
-    });
-    let body = sidebar::body(entries, footer);
-    page.overlay.set_child(Some(&body));
+        );
+    }
+    page.pages.replace(GROUP, entries);
     page.refresh();
 }
 
-/// One sidebar entry's page: what can be changed, then what another file sets.
-fn section_page(page: &Page, key: &str, settings: &[&Setting]) -> adw::PreferencesPage {
-    let prefs = adw::PreferencesPage::new();
+/// A category's page: what can be changed, then what another file sets.
+fn section_page(page: &Page, key: &str, settings: &[&Setting]) -> gtk::Widget {
+    let mut groups = Vec::new();
     let elsewhere: Vec<&Setting> = settings
         .iter()
         .copied()
@@ -418,7 +448,6 @@ fn section_page(page: &Page, key: &str, settings: &[&Setting]) -> adw::Preferenc
             elsewhere.len() as i64,
         ));
     }
-    prefs.add(&sidebar::header(&section_title(key), &summary));
 
     let mut main: Option<adw::PreferencesGroup> = None;
     for setting in settings.iter().filter(|s| s.overridden().is_empty()) {
@@ -426,40 +455,44 @@ fn section_page(page: &Page, key: &str, settings: &[&Setting]) -> adw::Preferenc
             && setting.values.len() <= CHOICE_BUTTONS
             && setting.editable()
         {
-            prefs.add(&choice_group(page, setting));
+            groups.push(choice_group(page, setting));
             main = None;
             continue;
         }
         let group = main.get_or_insert_with(|| {
             let g = adw::PreferencesGroup::new();
-            prefs.add(&g);
+            groups.push(g.clone());
             g
         });
         group.add(&row(page, setting));
     }
-    if !elsewhere.is_empty() {
-        let mut files: Vec<&str> = elsewhere
-            .iter()
-            .flat_map(|s| s.overridden().iter().map(String::as_str))
-            .collect();
-        files.sort_unstable();
-        files.dedup();
+    // One group per file, so each row needs only its value.
+    let mut files: BTreeMap<String, Vec<&Setting>> = BTreeMap::new();
+    for setting in elsewhere {
+        files
+            .entry(setting.overridden().join(", "))
+            .or_default()
+            .push(setting);
+    }
+    for (i, (file, settings)) in files.into_iter().enumerate() {
         let group = adw::PreferencesGroup::builder()
-            .title(esc(&t("Set in {}").replace("{}", &files.join(", "))))
-            .description(esc(&t(
-                "Your own files set these. A value changed here replaces theirs, and your files stay as they are. Locked ones are forced there: edit them in the file.",
-            )))
+            .title(esc(&t("Set in {}").replace("{}", &file)))
             .build();
-        for setting in elsewhere {
+        if i == 0 {
+            group.set_description(Some(&esc(&t(
+                "Your own files set these. A value changed here replaces theirs, and your files stay as they are. Locked ones are forced there: edit them in the file.",
+            ))));
+        }
+        for setting in settings {
             if setting.editable() {
                 group.add(&row(page, setting));
             } else {
                 group.add(&locked_row(setting));
             }
         }
-        prefs.add(&group);
+        groups.push(group);
     }
-    prefs
+    sidebar::page(&section_title(key), &summary, &groups)
 }
 
 /// A value as a person reads it.
@@ -484,21 +517,14 @@ fn locked_row(setting: &Setting) -> gtk::Widget {
     let (title, body) = title_and_body(setting);
     let row = adw::ActionRow::builder()
         .title(esc(&title))
-        .subtitle(subtitle(setting, &body, false))
+        .subtitle(esc(&body))
         .build();
-    row.add_suffix(&file_chip(&setting.elsewhere, true));
+    name_option(&row, setting);
     row.add_suffix(&value_label(setting));
+    let lock = gtk::Image::from_icon_name("changes-prevent-symbolic");
+    lock.set_tooltip_text(Some(&t("Forced in your files")));
+    row.add_suffix(&lock);
     row.upcast()
-}
-
-/// The files setting a value too; a lock when they force it.
-fn file_chip(files: &[String], locked: bool) -> gtk::Box {
-    let icon = if locked {
-        "changes-prevent-symbolic"
-    } else {
-        "document-edit-symbolic"
-    };
-    ui::icon_badge(icon, &files.join(", "), Tone::Neutral)
 }
 
 fn value_label(setting: &Setting) -> gtk::Label {
@@ -519,12 +545,11 @@ fn value_label(setting: &Setting) -> gtk::Label {
 }
 
 /// The reset button and the setter shared by every editor.
-fn setter(page: &Page, setting: &Setting, row: RowSlot) -> (gtk::Button, Setter) {
-    let reset = ui::icon_button("edit-undo-symbolic", &t("Reset to Default"));
+fn setter(page: &Page, setting: &Setting) -> (gtk::Button, Setter) {
+    let reset = ui::icon_button("edit-undo-symbolic", &reset_hint(setting));
     reset.set_visible(setting.own.is_some());
     let set: Setter = {
         let (page, reset, setting) = (page.clone(), reset.clone(), setting.clone());
-        let body = title_and_body(&setting).1;
         Rc::new(move |v: Option<SettingValue>| {
             let changed = {
                 let mut values = page.values.borrow_mut();
@@ -535,9 +560,6 @@ fn setter(page: &Page, setting: &Setting, row: RowSlot) -> (gtk::Button, Setter)
                 values.contains_key(&setting.name)
             };
             reset.set_visible(changed);
-            if let Some(row) = row.borrow().as_ref() {
-                row.set_subtitle(&subtitle(&setting, &body, changed));
-            }
             page.refresh();
         })
     };
@@ -551,15 +573,15 @@ fn row(page: &Page, setting: &Setting) -> gtk::Widget {
         let (title, body) = title_and_body(setting);
         let row = adw::ActionRow::builder()
             .title(esc(&title))
-            .subtitle(subtitle(setting, &body, false))
+            .subtitle(esc(&body))
             .build();
+        name_option(&row, setting);
         row.add_suffix(&value_label(setting));
         return row.upcast();
     }
-    let slot: RowSlot = Rc::default();
-    let (reset, set) = setter(page, setting, slot.clone());
+    let (reset, set) = setter(page, setting);
     let (row, show_value) = editor(setting, &value, &set);
-    *slot.borrow_mut() = Some(row.clone());
+    name_option(&row, setting);
     // Reset gives the other file's value back, when known.
     let default = if setting.overridden().is_empty() {
         default_value(setting)
@@ -568,9 +590,6 @@ fn row(page: &Page, setting: &Setting) -> gtk::Widget {
     } else {
         None
     };
-    if !setting.overridden().is_empty() {
-        row.add_suffix(&file_chip(setting.overridden(), false));
-    }
     reset.connect_clicked(move |_| {
         if let Some(d) = &default {
             show_value(d);
@@ -586,9 +605,10 @@ fn choice_group(page: &Page, setting: &Setting) -> adw::PreferencesGroup {
     let (title, body) = title_and_body(setting);
     let group = adw::PreferencesGroup::builder()
         .title(esc(&title))
-        .description(subtitle(setting, &body, setting.own.is_some()))
+        .description(esc(&body))
         .build();
-    let (reset, set) = setter(page, setting, Rc::default());
+    name_option(&group, setting);
+    let (reset, set) = setter(page, setting);
     group.set_header_suffix(Some(&reset));
     let flow = ui::tile_grid(CHOICE_BUTTONS as u32);
     flow.set_min_children_per_line(2);
@@ -652,7 +672,7 @@ fn default_value(setting: &Setting) -> Option<SettingValue> {
 fn editor(setting: &Setting, value: &SettingValue, set: &Setter) -> Editor {
     let (title, body) = title_and_body(setting);
     let title = esc(&title);
-    let sub = subtitle(setting, &body, setting.own.is_some());
+    let sub = esc(&body);
     match setting.kind {
         SettingKind::Bool => {
             let row = adw::SwitchRow::builder()
@@ -766,6 +786,8 @@ fn list_editor(title: String, sub: String, value: &SettingValue, set: &Setter) -
     let row = adw::ActionRow::builder().title(title).subtitle(sub).build();
     let items: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(strings(value)));
     let summary = ui::dim_label("");
+    summary.set_wrap(false);
+    summary.set_ellipsize(gtk::pango::EllipsizeMode::End);
     summary.set_max_width_chars(30);
     let edit = gtk::MenuButton::builder()
         .icon_name("document-edit-symbolic")
@@ -974,5 +996,15 @@ mod tests {
         let long = "A".repeat(90);
         let s = setting("my.user.uid", &long);
         assert_eq!(title_and_body(&s), ("UID".to_string(), long));
+    }
+
+    #[test]
+    fn help_keeps_its_paragraphs_and_lists() {
+        assert_eq!(
+            unwrap_lines(
+                "One\nparagraph.\n\n- niri: tiling\n  and more\n- gnome: windows\n\nThe end."
+            ),
+            "One paragraph.\n• niri: tiling and more\n• gnome: windows\nThe end."
+        );
     }
 }

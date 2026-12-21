@@ -15,7 +15,7 @@ mod text;
 pub mod tokens;
 
 pub use app_icon::{theme_icon, AppIcon};
-pub use badge::{badge, icon_badge, installed, installed_pill, live_pill, refresh_installed, Tone};
+pub use badge::{badge, installed, installed_pill, live_pill, refresh_installed, Tone};
 pub use button::{action, icon_button, icon_label, row_button, Kind};
 pub use card::{card, code_block, code_view, mini_card, notice, Notice};
 pub use dialog::{dialog, dialog_with, Size};

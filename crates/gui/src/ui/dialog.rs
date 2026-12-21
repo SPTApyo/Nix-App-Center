@@ -11,18 +11,15 @@ pub enum Size {
     Form,
     /// Code, a log or an editor.
     Wide,
-    /// Pages with their own sidebar.
-    Window,
 }
 
 impl Size {
     /// Width and height; -1 is as much as the content needs.
-    pub fn pixels(self) -> (i32, i32) {
+    fn pixels(self) -> (i32, i32) {
         match self {
             Size::Fit => (480, -1),
             Size::Form => (560, 560),
             Size::Wide => (820, 640),
-            Size::Window => (1040, 760),
         }
     }
 }

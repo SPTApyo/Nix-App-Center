@@ -7,7 +7,7 @@ use relm4::prelude::*;
 
 use crate::components::{AppList, AppListInput};
 use crate::i18n::t;
-use crate::ui::{self, space, Kind};
+use crate::ui::space;
 use crate::util::AppItem;
 use crate::views::home::{HomeMsg, HomeOutput};
 use crate::views::installed::InstalledMsg;
@@ -131,7 +131,7 @@ impl SimpleComponent for AppModel {
         let menu = gtk::gio::Menu::new();
         menu.append(Some(&t("_Welcome Tour")), Some("win.welcome"));
         menu.append(Some(&t("_Keyboard Shortcuts")), Some("win.shortcuts"));
-        menu.append(Some(&t("_Preferences")), Some("win.preferences"));
+        menu.append(Some(&t("_Settings")), Some("win.preferences"));
         menu.append(Some(&t("_About Nix App Center")), Some("win.about"));
         let menu_btn = gtk::MenuButton::builder()
             .icon_name("open-menu-symbolic")
@@ -139,45 +139,16 @@ impl SimpleComponent for AppModel {
             .primary(true)
             .tooltip_text(t("Main Menu"))
             .build();
-        // Apply sits at the foot of the sidebar, on every page.
-        let apply = ui::action(&t("_Apply Changes"), Kind::Suggested);
-        apply.set_tooltip_text(Some(&t(
-            "Your configuration changed: rebuild it to install or remove the apps.",
-        )));
-        apply.set_visible(nix_app_center_core::apply_pending());
-        apply.set_margin_start(space::S);
-        apply.set_margin_end(space::S);
-        apply.set_margin_bottom(space::S);
-        apply.connect_clicked(crate::components::apply_dialog::apply_now);
-        crate::components::apply_dialog::guard(&apply);
-        gtk::glib::timeout_add_seconds_local(2, {
-            let apply = apply.clone();
-            move || {
-                let pending = nix_app_center_core::apply_pending();
-                let show = pending && !crate::components::apply_dialog::is_running();
-                if show && !apply.is_visible() {
-                    apply.set_tooltip_text(Some(&pending_text()));
-                }
-                apply.set_visible(show);
-                gtk::glib::ControlFlow::Continue
-            }
-        });
-        let progress = crate::components::apply_dialog::indicator();
-        progress.set_margin_start(space::XS);
-        progress.set_margin_end(space::XS);
-        progress.set_margin_bottom(space::XS);
+        let settings_page = crate::views::settings::page();
         let prefs = gtk::gio::SimpleAction::new("preferences", None);
         prefs.connect_activate({
-            let win = root.clone();
-            move |_, _| crate::views::preferences::present(&win)
+            let (sender, pages) = (sender.clone(), settings_page.pages.clone());
+            move |_, _| {
+                pages.open("app/config");
+                sender.input(AppMsg::ShowTab("settings".into()));
+            }
         });
         root.add_action(&prefs);
-        let system = gtk::gio::SimpleAction::new("system-settings", None);
-        system.connect_activate({
-            let win = root.clone();
-            move |_, _| crate::views::system_settings::present(&win)
-        });
-        root.add_action(&system);
         let welcome = gtk::gio::SimpleAction::new("welcome", None);
         welcome.connect_activate({
             let win = root.clone();
@@ -270,15 +241,7 @@ impl SimpleComponent for AppModel {
         stack.add_named(home.widget(), Some("home"));
         stack.add_named(results.widget(), Some("results"));
         stack.set_visible_child_name("home");
-        // Explore, with the configuration panel on its right.
-        let explore = adw::OverlaySplitView::builder()
-            .sidebar_position(gtk::PackType::End)
-            .sidebar(&crate::components::config_panel::build())
-            .content(&stack)
-            .min_sidebar_width(280.0)
-            .max_sidebar_width(320.0)
-            .build();
-        view_stack.add_titled(&explore, Some("explorer"), &t("Explore"));
+        view_stack.add_titled(&stack, Some("explorer"), &t("Explore"));
         view_stack.add_titled(installed.widget(), Some("installed"), &t("Installed"));
         view_stack.add_titled(updates.widget(), Some("updates"), &t("Updates"));
         view_stack.add_titled(
@@ -287,6 +250,7 @@ impl SimpleComponent for AppModel {
             &t("History"),
         );
         view_stack.add_titled(storage.widget(), Some("storage"), &t("Storage"));
+        view_stack.add_titled(&settings_page.widget, Some("settings"), &t("Settings"));
 
         #[cfg(feature = "dev-gallery")]
         view_stack.add_titled(gallery.widget(), Some("gallery"), "Gallery");
@@ -328,7 +292,11 @@ impl SimpleComponent for AppModel {
                 "applications-engineering-symbolic",
             ));
         }
-        let sidebar = crate::components::nav_sidebar::build(&view_stack, &pages);
+        let sidebar = crate::components::nav_sidebar::build(
+            &view_stack,
+            &pages,
+            ("settings", t("Settings"), "emblem-system-symbolic"),
+        );
         // What belongs to the whole app stays here, beside every page.
         let sidebar_header = adw::HeaderBar::new();
         sidebar_header.set_show_end_title_buttons(false);
@@ -342,8 +310,6 @@ impl SimpleComponent for AppModel {
         sidebar_view.add_top_bar(&sidebar_header);
         sidebar_view.add_top_bar(&search_entry);
         sidebar_view.set_content(Some(&sidebar.widget));
-        sidebar_view.add_bottom_bar(&progress);
-        sidebar_view.add_bottom_bar(&apply);
         // Pages open beside the sidebar, which stays.
         let nav = adw::NavigationView::new();
         let root_page = adw::NavigationPage::builder()
@@ -352,13 +318,6 @@ impl SimpleComponent for AppModel {
             .child(&toolbar_view)
             .build();
         nav.add(&root_page);
-        // A click on the current page leaves an open details page.
-        sidebar.list.connect_row_activated({
-            let nav = nav.clone();
-            move |_, _| {
-                nav.pop_to_tag("main");
-            }
-        });
         let split = adw::OverlaySplitView::builder()
             .sidebar(&sidebar_view)
             .content(&nav)
@@ -388,36 +347,10 @@ impl SimpleComponent for AppModel {
             }
         });
         root.add_action(&search);
-        let show_config = gtk::ToggleButton::builder()
-            .icon_name("sidebar-show-right-symbolic")
-            .tooltip_text(t("Your Configuration"))
-            .build();
-        explore
-            .bind_property("show-sidebar", &show_config, "active")
-            .sync_create()
-            .bidirectional()
-            .build();
-        header.pack_end(&show_config);
-        let config_button = {
-            let show_config = show_config.clone();
-            move |vs: &adw::ViewStack| {
-                let on_explore = vs.visible_child_name().as_deref() == Some("explorer");
-                show_config.set_visible(on_explore);
-            }
-        };
-        config_button(&view_stack);
-        view_stack.connect_visible_child_notify(config_button);
-        // One breakpoint applies at a time: the narrow one folds both.
-        let medium = adw::Breakpoint::new(
-            adw::BreakpointCondition::parse("max-width: 1060sp").expect("a valid condition"),
-        );
-        medium.add_setter(&explore, "collapsed", Some(&true.to_value()));
-        root.add_breakpoint(medium);
         let narrow = adw::Breakpoint::new(
             adw::BreakpointCondition::parse("max-width: 760sp").expect("a valid condition"),
         );
         narrow.add_setter(&split, "collapsed", Some(&true.to_value()));
-        narrow.add_setter(&explore, "collapsed", Some(&true.to_value()));
         root.add_breakpoint(narrow);
         let set_title = {
             let page_title = page_title.clone();
@@ -668,7 +601,7 @@ fn shortcuts_dialog() -> adw::Dialog {
             t("General"),
             vec![
                 item(t("Search"), "<Control>f"),
-                item(t("Preferences"), "<Control>comma"),
+                item(t("Settings"), "<Control>comma"),
                 item(t("Keyboard Shortcuts"), "<Control>question"),
                 item(t("Quit"), "<Control>q"),
             ]
@@ -716,22 +649,6 @@ fn about_dialog() -> adw::AboutDialog {
         d.set_translator_credits(&credits);
     }
     d
-}
-
-/// The Apply button's tooltip: what the next apply adds and removes.
-fn pending_text() -> String {
-    let base = t("Your configuration changed: rebuild it to install or remove the apps.");
-    let Some((added, removed)) = nix_app_center_core::pending_changes() else {
-        return base;
-    };
-    let mut lines = vec![base];
-    if !added.is_empty() {
-        lines.push(t("Adds: {}").replace("{}", &added.join(", ")));
-    }
-    if !removed.is_empty() {
-        lines.push(t("Removes: {}").replace("{}", &removed.join(", ")));
-    }
-    lines.join("\n")
 }
 
 /// Turns the dark media queries of `css` on with dark mode: GTK does it only
