@@ -83,7 +83,9 @@ pub(crate) fn nix_attr_lookup(candidates: &[String]) -> HashMap<String, Package>
     );
     let packages =
         crate::cache::cached_search(&pattern, crate::search::SEARCH_CACHE_TTL_SECS, || {
-            crate::search::raw_nix_search(std::slice::from_ref(&pattern))
+            crate::search::raw_nix_search(std::slice::from_ref(&pattern), || {
+                crate::nixos_search::named(&uniq)
+            })
         });
 
     let cand_set: std::collections::HashSet<&String> = uniq.iter().collect();
