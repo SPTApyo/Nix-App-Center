@@ -457,7 +457,7 @@ impl InstalledModel {
         let mut rows: Vec<(String, adw::ActionRow)> = Vec::new();
         let mut placed: HashSet<String> = HashSet::new();
         for a in &data.profile {
-            let Some(info) = gtk::gio::DesktopAppInfo::from_filename(&a.desktop_file)
+            let Some(info) = gio_unix::DesktopAppInfo::from_filename(&a.desktop_file)
                 .filter(|i| i.should_show())
             else {
                 continue;
@@ -775,7 +775,7 @@ fn open_button(file: PathBuf) -> gtk::Button {
     open.connect_clicked(move |_| {
         use gtk::gio::prelude::AppInfoExt;
         let context = gtk::gdk::Display::default().map(|d| d.app_launch_context());
-        if let Some(app) = gtk::gio::DesktopAppInfo::from_filename(&file) {
+        if let Some(app) = gio_unix::DesktopAppInfo::from_filename(&file) {
             let _ = app.launch(&[], context.as_ref());
         }
     });
@@ -804,7 +804,7 @@ fn item_icon(item: &Item) -> gtk::Widget {
         {
             gtk::IconTheme::for_display(&display).add_search_path(share.join("icons"));
         }
-        gtk::gio::DesktopAppInfo::from_filename(f)?.icon()
+        gio_unix::DesktopAppInfo::from_filename(f)?.icon()
     });
     match local {
         Some(icon) => ui::theme_icon(Some(&icon), icon::ROW),

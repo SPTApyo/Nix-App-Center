@@ -125,7 +125,7 @@ impl HomeTop {
         update.set_action_target_value(Some(&"updates".to_variant()));
         let cards = ui::mini_grid();
         for u in apps {
-            let info = gtk::gio::DesktopAppInfo::from_filename(&u.app.desktop_file);
+            let info = gio_unix::DesktopAppInfo::from_filename(&u.app.desktop_file);
             let icon = info.as_ref().and_then(gtk::gio::prelude::AppInfoExt::icon);
             let name = info.map_or_else(
                 || u.app.pname.clone(),
@@ -155,5 +155,5 @@ fn desktop_icon(out: &std::path::Path) -> Option<gtk::gio::Icon> {
         .filter_map(Result::ok)
         .map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|x| x == "desktop"))
-        .find_map(|p| gtk::gio::DesktopAppInfo::from_filename(p)?.icon())
+        .find_map(|p| gio_unix::DesktopAppInfo::from_filename(p)?.icon())
 }

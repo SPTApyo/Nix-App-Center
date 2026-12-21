@@ -132,7 +132,7 @@ pub fn esc(s: &str) -> String {
 /// A row for a profile app, from its desktop file; `None` when hidden.
 pub fn desktop_row(desktop_file: &std::path::Path, subtitle: &str) -> Option<adw::ActionRow> {
     use gtk::gio::prelude::AppInfoExt;
-    let info = gtk::gio::DesktopAppInfo::from_filename(desktop_file)?;
+    let info = gio_unix::DesktopAppInfo::from_filename(desktop_file)?;
     if !info.should_show() {
         return None;
     }

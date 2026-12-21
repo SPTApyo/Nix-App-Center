@@ -1571,7 +1571,7 @@ impl SimpleComponent for DetailModel {
                 let launched = self
                     .installed
                     .as_ref()
-                    .and_then(|a| gtk::gio::DesktopAppInfo::from_filename(&a.desktop_file))
+                    .and_then(|a| gio_unix::DesktopAppInfo::from_filename(&a.desktop_file))
                     .is_some_and(|app| {
                         app.launch(&[], None::<&gtk::gio::AppLaunchContext>).is_ok()
                     });

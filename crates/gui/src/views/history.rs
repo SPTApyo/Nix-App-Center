@@ -87,13 +87,13 @@ pub(crate) fn app_card(
     let name = attr.rsplit('.').next().unwrap_or(attr);
     let info = apps
         .get(&name.to_lowercase())
-        .and_then(gtk::gio::DesktopAppInfo::from_filename);
+        .and_then(gio_unix::DesktopAppInfo::from_filename);
     installed_card(info, name, detail, tone)
 }
 
 /// The card of an app with a menu entry, or of `name` without one.
 fn installed_card(
-    info: Option<gtk::gio::DesktopAppInfo>,
+    info: Option<gio_unix::DesktopAppInfo>,
     name: &str,
     detail: &str,
     tone: &str,
@@ -122,7 +122,7 @@ fn changes(
     // Apps with a menu entry, read from both generations.
     let diff = nix_app_center_core::apps_diff(&from.apps, &to.apps);
     let entry = |a: &nix_app_center_core::ProfileApp, detail: &str, tone| {
-        let info = gtk::gio::DesktopAppInfo::from_filename(&a.desktop_file);
+        let info = gio_unix::DesktopAppInfo::from_filename(&a.desktop_file);
         installed_card(info, &a.pname, detail, tone)
     };
     cards.extend(diff.added.iter().map(|a| entry(a, &t("added"), "success")));
