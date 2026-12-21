@@ -285,6 +285,11 @@ fn territory() -> Option<String> {
 /// The age to show and the descriptions at that age, worst first.
 /// `None` without any attribute.
 pub fn rating(oars: &[(String, String)]) -> Option<(String, Vec<String>)> {
+    rating_in(oars, territory().as_deref())
+}
+
+/// `rating` for the country code `territory` ("FR").
+fn rating_in(oars: &[(String, String)], territory: Option<&str>) -> Option<(String, Vec<String>)> {
     if oars.is_empty() {
         return None;
     }
@@ -314,14 +319,12 @@ pub fn rating(oars: &[(String, String)]) -> Option<(String, Vec<String>)> {
             }
         }
     }
-    Some((format_age(min_age), descs))
+    Some((format_age(min_age, territory), descs))
 }
 
 /// `age` as PEGI ("12") or IARC ("12+").
-fn format_age(age: u32) -> String {
-    let pegi = territory()
-        .map(|t| PEGI.contains(&t.as_str()))
-        .unwrap_or(false);
+fn format_age(age: u32, territory: Option<&str>) -> String {
+    let pegi = territory.is_some_and(|t| PEGI.contains(&t));
     let bucket = if age >= 18 {
         18
     } else if age >= 16 {
@@ -360,9 +363,7 @@ mod tests {
             ("social-audio", "intense"),
             ("money-purchasing", "intense"),
         ]);
-        let _g = crate::env_lock();
-        std::env::set_var("LC_ALL", "fr_FR.UTF-8");
-        let (age, descs) = rating(&o).unwrap();
+        let (age, descs) = rating_in(&o, Some("FR")).unwrap();
         assert_eq!(age, "12", "PEGI (FR): 15 falls in bucket 12");
         // Sorted by severity: the age-15 ones (money/audio) first.
         assert_eq!(descs[0], "Ability to spend real money in-app");
@@ -370,25 +371,19 @@ mod tests {
             descs[1],
             "Uncontrolled audio or video chat functionality between users"
         );
-        std::env::remove_var("LC_ALL");
     }
 
     #[test]
     fn iarc_formatting_for_non_pegi() {
         let o = oars(&[("money-purchasing", "intense")]); // age 15
-        let _g = crate::env_lock();
-        std::env::remove_var("LC_ALL");
-        std::env::set_var("LANG", "en_US.UTF-8");
-        let (age, _) = rating(&o).unwrap();
+        let (age, _) = rating_in(&o, Some("US")).unwrap();
         assert_eq!(age, "12+", "IARC (US): 15 falls in 12+");
-        std::env::remove_var("LANG");
     }
 
     #[test]
     fn none_values_ignored() {
         let o = oars(&[("violence-cartoon", "none"), ("social-chat", "none")]);
-        let _g = crate::env_lock(); // `rating` reads LC_ALL/LANG (format_age)
-        let (age, descs) = rating(&o).unwrap();
+        let (age, descs) = rating_in(&o, None).unwrap();
         assert!(descs.is_empty());
         // age 0 falls in bucket 3
         assert!(age.starts_with('3'));
