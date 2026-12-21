@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.3.0\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-11-18 01:24+0100\n"
+"POT-Creation-Date: 2026-12-21 21:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,19 +18,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: crates/core/src/config_gen.rs:621
+#: crates/core/src/config_attach.rs:148
+msgid ""
+"The file changed since the change was shown. Look at it again, then retry."
+msgstr ""
+
+#: crates/core/src/config_gen.rs:679
 msgid "The build gave an unexpected result."
 msgstr ""
 
-#: crates/core/src/config_gen.rs:709
+#: crates/core/src/config_gen.rs:769
 msgid "Building as administrator: the changes cannot be shown first."
 msgstr ""
 
-#: crates/core/src/config_gen.rs:888 crates/core/src/paths.rs:67
+#: crates/core/src/config_gen.rs:944 crates/core/src/paths.rs:71
 msgid "Authentication was cancelled."
 msgstr ""
 
-#: crates/core/src/config_gen.rs:891 crates/core/src/paths.rs:71
+#: crates/core/src/config_gen.rs:947 crates/core/src/paths.rs:75
 msgid "Administrator rights were refused."
 msgstr ""
 
@@ -38,21 +43,29 @@ msgstr ""
 msgid "Flatpak could not remove the app."
 msgstr ""
 
-#: crates/core/src/manifest.rs:130
+#: crates/core/src/manifest.rs:140
 msgid ""
 "The list of your apps (kept.json) is damaged. Fix or remove it, then try "
 "again."
 msgstr ""
 
-#: crates/core/src/manifest.rs:252 crates/core/src/manifest.rs:283
+#: crates/core/src/manifest.rs:147
+#, rust-format
+msgid ""
+"The Nix App Center files of your configuration hold apps your app list "
+"(kept.json) does not have: {}. Nothing was written, so they are kept. "
+"Restore the kept.json they come from, or delete these files to start over."
+msgstr ""
+
+#: crates/core/src/manifest.rs:298 crates/core/src/manifest.rs:329
 msgid "This option cannot be set here."
 msgstr ""
 
-#: crates/core/src/manifest.rs:412
+#: crates/core/src/manifest.rs:474
 msgid "The nixpkgs revision in use is unknown."
 msgstr ""
 
-#: crates/core/src/manifest.rs:424
+#: crates/core/src/manifest.rs:486
 msgid "This is not a nixpkgs revision."
 msgstr ""
 
@@ -352,12 +365,18 @@ msgstr ""
 msgid "Sharing physical location with other users"
 msgstr ""
 
-#: crates/core/src/paths.rs:52
+#: crates/core/src/paths.rs:56
 msgid "Writing there needs administrator rights, and pkexec is missing."
 msgstr ""
 
-#: crates/core/src/paths.rs:74
+#: crates/core/src/paths.rs:78
 msgid "Writing the configuration failed."
+msgstr ""
+
+#: crates/core/src/resolve.rs:71
+msgid ""
+"Your app mapping fixes (app-mapping.json) are damaged. Fix or remove the "
+"file, then try again."
 msgstr ""
 
 #: crates/core/src/reviews.rs:151
@@ -424,7 +443,7 @@ msgstr ""
 msgid "Your configuration changed: rebuild it to install or remove the apps."
 msgstr ""
 
-#: crates/gui/src/app.rs:168 crates/gui/src/components/apply_dialog.rs:823
+#: crates/gui/src/app.rs:168 crates/gui/src/components/apply_dialog.rs:828
 #: crates/gui/src/views/detail.rs:1956 crates/gui/src/views/installed.rs:326
 msgid "Applying Configuration"
 msgstr ""
@@ -688,47 +707,47 @@ msgstr ""
 msgid "Stopping after the current step…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:492
+#: crates/gui/src/components/apply_dialog.rs:493
 #, rust-format
 msgid ""
 "Only {} free on the disk: the build may run out of space. Storage can free "
 "some."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:501
+#: crates/gui/src/components/apply_dialog.rs:502
 msgid ""
 "Your own apply command runs as it is: the changes cannot be shown first."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:581
+#: crates/gui/src/components/apply_dialog.rs:582
 msgid "Working…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:601
+#: crates/gui/src/components/apply_dialog.rs:603
 msgid "The disk is full. Free up space in Storage, then apply again."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:608
+#: crates/gui/src/components/apply_dialog.rs:612
 msgid "Stopped"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:632
+#: crates/gui/src/components/apply_dialog.rs:636
 msgid "Done"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:633
+#: crates/gui/src/components/apply_dialog.rs:637
 msgid "finished"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:648
+#: crates/gui/src/components/apply_dialog.rs:652
 msgid "Failed"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:720
+#: crates/gui/src/components/apply_dialog.rs:725
 msgid "Logs"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:735
+#: crates/gui/src/components/apply_dialog.rs:740
 #, rust-format
 msgid ""
 "The package needs {} and nixpkgs may not download it, often because of a "
@@ -736,52 +755,52 @@ msgid ""
 "apply goes on with it."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:744
+#: crates/gui/src/components/apply_dialog.rs:749
 msgid "_Open the Download Page"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:748
+#: crates/gui/src/components/apply_dialog.rs:753
 msgid "_Choose the File…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:756
+#: crates/gui/src/components/apply_dialog.rs:761
 #, rust-format
 msgid "Choose {}"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:766
+#: crates/gui/src/components/apply_dialog.rs:771
 msgid "Adding it to the Nix store…"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:775
+#: crates/gui/src/components/apply_dialog.rs:780
 msgid "Added. Apply again to install it."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:790
+#: crates/gui/src/components/apply_dialog.rs:795
 msgid "_Undo"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:792
+#: crates/gui/src/components/apply_dialog.rs:797
 msgid "Go back to the version running before."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:840
+#: crates/gui/src/components/apply_dialog.rs:845
 msgid "Review the Changes"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:847
+#: crates/gui/src/components/apply_dialog.rs:852
 msgid "The kernel changes: restart the computer to use the new one."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:852
+#: crates/gui/src/components/apply_dialog.rs:857
 msgid "These changes apply to every user of this computer."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:892
+#: crates/gui/src/components/apply_dialog.rs:897
 #: crates/gui/src/components/cache_dialog.rs:63
 #: crates/gui/src/components/consent_dialog.rs:26
 #: crates/gui/src/components/consent_dialog.rs:40
-#: crates/gui/src/components/details/nix_editor.rs:126
+#: crates/gui/src/components/details/nix_editor.rs:132
 #: crates/gui/src/components/details/review_row.rs:113
 #: crates/gui/src/components/go_back.rs:51 crates/gui/src/views/detail.rs:1491
 #: crates/gui/src/views/detail.rs:1663 crates/gui/src/views/storage.rs:642
@@ -789,52 +808,52 @@ msgstr ""
 msgid "_Cancel"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:893
+#: crates/gui/src/components/apply_dialog.rs:898
 msgid "_Apply Changes"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:918
+#: crates/gui/src/components/apply_dialog.rs:923
 #, rust-format
 msgid "{} updated"
 msgid_plural "{} updated"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/gui/src/components/apply_dialog.rs:922
+#: crates/gui/src/components/apply_dialog.rs:927
 #, rust-format
 msgid "{} added"
 msgid_plural "{} added"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/gui/src/components/apply_dialog.rs:926
+#: crates/gui/src/components/apply_dialog.rs:931
 #, rust-format
 msgid "{} removed"
 msgid_plural "{} removed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/gui/src/components/apply_dialog.rs:930
+#: crates/gui/src/components/apply_dialog.rs:935
 #, rust-format
 msgid "{} rebuilt"
 msgid_plural "{} rebuilt"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/gui/src/components/apply_dialog.rs:938
+#: crates/gui/src/components/apply_dialog.rs:943
 msgid "No package changes, only settings."
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:951
+#: crates/gui/src/components/apply_dialog.rs:956
 #, rust-format
 msgid "Added: {}"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:952
+#: crates/gui/src/components/apply_dialog.rs:957
 msgid "Removed"
 msgstr ""
 
-#: crates/gui/src/components/apply_dialog.rs:954
+#: crates/gui/src/components/apply_dialog.rs:959
 msgid "Rebuilt"
 msgstr ""
 
@@ -1148,36 +1167,36 @@ msgstr ""
 
 #: crates/gui/src/components/details/nix_editor.rs:123
 msgid ""
-"Evaluates the whole configuration (dry-build) without applying anything. May "
-"take 1 to 2 minutes."
+"Evaluates the whole saved configuration (dry-build) without applying "
+"anything. May take 1 to 2 minutes. Save your edits first."
 msgstr ""
 
-#: crates/gui/src/components/details/nix_editor.rs:136
+#: crates/gui/src/components/details/nix_editor.rs:142
 msgid "User scope:"
 msgstr ""
 
-#: crates/gui/src/components/details/nix_editor.rs:137
+#: crates/gui/src/components/details/nix_editor.rs:143
 msgid "System scope:"
 msgstr ""
 
-#: crates/gui/src/components/details/nix_editor.rs:146
+#: crates/gui/src/components/details/nix_editor.rs:152
 msgid "✓ Valid syntax"
 msgstr ""
 
-#: crates/gui/src/components/details/nix_editor.rs:201
+#: crates/gui/src/components/details/nix_editor.rs:209
 #, rust-format
 msgid "Advanced Options: {}"
 msgstr ""
 
-#: crates/gui/src/components/details/nix_editor.rs:219
+#: crates/gui/src/components/details/nix_editor.rs:227
 msgid "⏳ Checking the configuration (dry-build)…"
 msgstr ""
 
-#: crates/gui/src/components/details/nix_editor.rs:234
+#: crates/gui/src/components/details/nix_editor.rs:243
 msgid "✓ The whole configuration evaluates, options and types included"
 msgstr ""
 
-#: crates/gui/src/components/details/nix_editor.rs:242
+#: crates/gui/src/components/details/nix_editor.rs:251
 #, rust-format
 msgid "Cannot check: {}"
 msgstr ""
@@ -1345,17 +1364,17 @@ msgstr ""
 msgid "This version no longer exists."
 msgstr ""
 
-#: crates/gui/src/components/go_back.rs:83
+#: crates/gui/src/components/go_back.rs:86
 #, rust-format
 msgid "Back to the version of {}."
 msgstr ""
 
-#: crates/gui/src/components/go_back.rs:84
+#: crates/gui/src/components/go_back.rs:87
 #, rust-format
 msgid "Back to the version of {}. Your configuration is unchanged."
 msgstr ""
 
-#: crates/gui/src/components/go_back.rs:94
+#: crates/gui/src/components/go_back.rs:97
 msgid "Going Back"
 msgstr ""
 
