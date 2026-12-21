@@ -14,7 +14,7 @@ macro_rules! scale {
 
 scale! {
     /// Gaps, margins and padding.
-    space: XXS = 2, XS = 6, S = 12, M = 18, L = 24, XL = 36, XXL = 48,
+    space: XXS = 2, XS = 6, S = 12, M = 18, L = 24, XL = 36,
 }
 
 scale! {

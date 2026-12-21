@@ -11,6 +11,6 @@ pub mod nix_editor;
 pub mod review_dialog;
 pub mod review_histogram;
 pub mod review_row;
-pub mod screenshot_carousel;
+pub mod screenshots;
 pub mod version_history_row;
 pub mod versions;

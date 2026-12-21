@@ -4,6 +4,9 @@ use gtk::glib;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 
+/// The stylesheet's --radius-card, which cannot round a drawn image.
+const CORNER: f32 = 12.0;
+
 mod imp {
     use super::*;
     use std::cell::OnceCell;
@@ -11,6 +14,7 @@ mod imp {
     #[derive(Default)]
     pub struct Photo {
         pub texture: OnceCell<gtk::gdk::Texture>,
+        pub scale: OnceCell<i32>,
     }
 
     #[glib::object_subclass]
@@ -22,13 +26,19 @@ mod imp {
 
     impl ObjectImpl for Photo {}
 
+    impl Photo {
+        fn logical(&self, side: impl Fn(&gtk::gdk::Texture) -> i32) -> i32 {
+            self.texture.get().map_or(0, side) / self.scale.get().unwrap_or(&1)
+        }
+    }
+
     impl PaintableImpl for Photo {
         fn intrinsic_width(&self) -> i32 {
-            self.texture.get().map_or(0, |t| t.width())
+            self.logical(|t| t.width())
         }
 
         fn intrinsic_height(&self) -> i32 {
-            self.texture.get().map_or(0, |t| t.height())
+            self.logical(|t| t.height())
         }
 
         fn snapshot(&self, snapshot: &gtk::gdk::Snapshot, width: f64, height: f64) {
@@ -38,7 +48,9 @@ mod imp {
                 return;
             };
             let bounds = gtk::graphene::Rect::new(0.0, 0.0, width as f32, height as f32);
+            snapshot.push_rounded_clip(&gtk::gsk::RoundedRect::from_rect(bounds, CORNER));
             snapshot.append_scaled_texture(texture, gtk::gsk::ScalingFilter::Trilinear, &bounds);
+            snapshot.pop();
         }
     }
 }
@@ -50,11 +62,12 @@ glib::wrapper! {
 }
 
 impl Photo {
-    /// The image in `data`; `None` when unreadable.
-    pub fn from_bytes(data: Vec<u8>) -> Option<Self> {
-        let texture = gtk::gdk::Texture::from_bytes(&glib::Bytes::from_owned(data)).ok()?;
+    /// `texture` at its sharpest on a screen of that scale factor: one pixel
+    /// of the image for one of the screen.
+    pub fn new(texture: gtk::gdk::Texture, scale: i32) -> Self {
         let photo: Self = glib::Object::new();
-        photo.imp().texture.set(texture).ok()?;
-        Some(photo)
+        photo.imp().texture.get_or_init(|| texture);
+        photo.imp().scale.get_or_init(|| scale.max(1));
+        photo
     }
 }

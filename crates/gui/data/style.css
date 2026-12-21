@@ -363,23 +363,24 @@ button.carousel-slide-5 { background: linear-gradient(135deg, #613583, #1b6ac9);
 window.narrow .app-title { font-size: 16pt; }
 window.narrow .app-developer { font-size: small; }
 
-/* Screenshots go edge to edge: only lines above and below. */
-.screenshot-carousel.frame {
-	border-width: 1px 0;
-	border-radius: 0;
-}
-.screenshot-carousel button.osd { margin: var(--space-s); }
-button.screenshot-button { padding: 0; }
-
-/* The dark full screen layer under an enlarged screenshot. */
-button.lightbox, button.lightbox:hover {
-	background-color: rgba(0, 0, 0, .85);
-	background-image: none;
-	border: none;
-	border-radius: 0;
-	box-shadow: none;
+/* The strip of screenshots; the plate shows under a transparent one. */
+.screenshots { border-radius: var(--radius-card); }
+.screenshots button {
 	padding: 0;
+	border: 1px solid alpha(currentColor, .1);
+	border-radius: var(--radius-card);
 }
+.screenshots button:not(.skeleton) { background-color: alpha(currentColor, .05); }
+.screenshots button.skeleton:disabled { filter: none; }
+
+/* The arrows over images; one that leads nowhere fades out. */
+button.slide-arrow {
+	min-width: 40px;
+	min-height: 40px;
+	margin: var(--space-s);
+	transition: opacity 200ms;
+}
+button.slide-arrow:disabled { opacity: 0; }
 
 /* Facts side by side in one card, with lines between them. */
 .app-context-bar .context-tile {

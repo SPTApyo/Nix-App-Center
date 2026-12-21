@@ -34,7 +34,7 @@ tokens.rs defines them once, for Rust and for the stylesheet: space::S is
 | space::S | 12 | Things side by side, cards of a grid, a title and its content, around a dialog |
 | space::M | 18 | Inside a card |
 | space::L | 24 | Between sections, around a page |
-| space::XL, XXL | 36, 48 | Around a page shown alone |
+| space::XL | 36 | Around a page shown alone |
 | icon::SYMBOL | 16 | Symbolic icons beside text |
 | icon::SMALL | 24 | Apps in the sidebar |
 | icon::ROW | 32 | Apps in a row |
@@ -82,7 +82,7 @@ question has taller buttons (22) at space::S, and takes 34.
 | Empty and loading | empty_page, loading_page, skeleton_list | Nothing to show, or not yet |
 | App icon | AppIcon | The icon of a package |
 | System icon | theme_icon | The icon of a menu entry |
-| Screenshot | Photo | An image shown smaller than it is |
+| Screenshot | Photo | An image shown smaller than it is, with the corners of a card |
 | Stars | stars, rating | A rating, to the nearest half |
 | Text | section_title, heading, dim_label | The three levels under a page title |
 
@@ -93,7 +93,7 @@ question has taller buttons (22) at space::S, and takes 34.
 - AppIcon resamples the image to the exact pixels it covers and does it again
   when the window moves to a screen with another scale. Never hand a texture
   of another size to an image.
-- Photo averages the pixels of a screenshot when it shrinks it, and the
-  details page never enlarges one past its own size.
+- Photo averages the pixels of a screenshot when it shrinks it. Show it with
+  ContentFit::ScaleDown, which never enlarges it past its own size.
 - Illustrations are SVG files in the icon theme, so GTK draws them at the size
   shown.

@@ -118,18 +118,16 @@ pub fn smooth_scroll(scroller: &gtk::ScrolledWindow) {
     scroller.add_controller(ctrl);
 }
 
-/// (physical width, scale) of the primary screen; (1920, 1) without one.
-pub(crate) fn screen_metrics() -> (i32, i32) {
+/// Width of the primary screen in pixels; 1920 without one.
+pub(crate) fn screen_width() -> i32 {
     if let Some(display) = gtk::gdk::Display::default() {
         if let Some(obj) = display.monitors().item(0) {
             if let Ok(m) = obj.downcast::<gtk::gdk::Monitor>() {
-                let scale = m.scale_factor().max(1);
-                let w = m.geometry().width().max(1);
-                return (w * scale, scale);
+                return m.geometry().width().max(1) * m.scale_factor().max(1);
             }
         }
     }
-    (1920, 1)
+    1920
 }
 
 /// `s` escaped for Pango markup.

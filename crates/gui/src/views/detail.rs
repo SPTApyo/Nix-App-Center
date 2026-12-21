@@ -8,7 +8,7 @@ use relm4::prelude::*;
 
 use crate::components::details::{
     attach_dialog, context_bar, extensions, infobox, license_tile, lozenge::Content, nix_editor,
-    review_histogram, review_row, screenshot_carousel::ScreenshotCarousel, versions,
+    review_histogram, review_row, screenshots::Screenshots, versions,
 };
 use crate::components::AppTile;
 use crate::i18n::t;
@@ -17,6 +17,8 @@ use crate::util::{esc, AppItem};
 
 /// Icon of the origin button.
 const ORIGIN_ICON: &str = "nix-snowflake";
+/// Screenshots fetched at most: each is a few megabytes once decoded.
+const MAX_SCREENSHOTS: usize = 10;
 
 pub struct DetailModel {
     package: Package,
@@ -64,17 +66,10 @@ pub struct DetailModel {
     offered_cache: Option<nix_app_center_core::Cache>,
     desc_expanded: bool,
     desc_needs_toggle: bool,
-    // Screen scale, so images never upscale.
-    scale: i32,
     // Feeds the header stars and the histogram.
     rating: Option<Rating>,
-    shots: Vec<ui::Photo>,
-    shot_widths: Vec<i32>,
-    lightbox_photo: Option<ui::Photo>,
-    lightbox_clamp: adw::Clamp,
-    lightbox_visible: bool,
     stack: gtk::Stack,
-    carousel: ScreenshotCarousel,
+    screenshots: Screenshots,
     star_box: gtk::Box,
     installs_label: gtk::Label,
     ctx_bar: gtk::Box,
@@ -110,9 +105,8 @@ pub enum DetailMsg {
     RatingLoaded(Rating),
     InstallsLoaded(u64),
     ReviewsLoaded(Vec<Review>),
-    ScreenshotLoaded(Vec<u8>, Option<String>),
-    ShowShot(usize),
-    DismissShot,
+    /// The screenshot at an index, `None` when it did not load.
+    ScreenshotLoaded(usize, Option<gtk::gdk::Texture>),
     /// Main button: run an app, open a shell for a CLI tool.
     Primary,
     /// Launches the installed copy.
@@ -258,9 +252,6 @@ impl SimpleComponent for DetailModel {
                         #[wrap(Some)]
                         #[name(scroller)]
                         set_child = &gtk::ScrolledWindow {
-                            #[watch]
-                            set_sensitive: !model.lightbox_visible,
-
                             gtk::Box {
                                 add_css_class: "details-page",
                                 set_orientation: gtk::Orientation::Vertical,
@@ -588,9 +579,11 @@ impl SimpleComponent for DetailModel {
                                     },
                                 },
 
-                                // 2. Screenshots, full width
-                                #[local_ref]
-                                carousel_widget -> gtk::Stack {},
+                                // 2. Screenshots
+                                ui::column(width::PAGE) -> adw::Clamp {
+                                    #[local_ref]
+                                    screenshots_widget -> gtk::Overlay {},
+                                },
 
                                 // 3. Summary and description
                                 ui::column(width::PAGE) -> adw::Clamp {
@@ -745,50 +738,6 @@ impl SimpleComponent for DetailModel {
                                 },
                             }
                         },
-
-                        // Screenshot lightbox
-                        add_overlay = &gtk::Revealer {
-                            #[watch]
-                            set_reveal_child: model.lightbox_visible,
-                            #[watch]
-                            set_can_target: model.lightbox_visible,
-                            set_transition_type: gtk::RevealerTransitionType::Crossfade,
-                            set_transition_duration: 200,
-                            set_halign: gtk::Align::Fill,
-                            set_valign: gtk::Align::Fill,
-
-                            gtk::Button {
-                                add_css_class: "lightbox",
-                                set_hexpand: true,
-                                set_vexpand: true,
-                                connect_clicked => DetailMsg::DismissShot,
-
-                                add_controller = gtk::EventControllerKey {
-                                    connect_key_pressed[sender] => move |_, key, _, _| {
-                                        if key == gtk::gdk::Key::Escape {
-                                            sender.input(DetailMsg::DismissShot);
-                                            gtk::glib::Propagation::Stop
-                                        } else {
-                                            gtk::glib::Propagation::Proceed
-                                        }
-                                    },
-                                },
-
-                                // Caps the image at its native width.
-                                #[local_ref]
-                                lightbox_clamp -> adw::Clamp {
-                                    set_margin_top: space::XXL,
-                                    set_margin_bottom: space::XXL,
-                                    set_margin_start: space::XXL,
-                                    set_margin_end: space::XXL,
-
-                                    gtk::Picture {
-                                        #[watch]
-                                        set_paintable: model.lightbox_photo.as_ref(),
-                                    },
-                                },
-                            },
-                        },
                     },
                 }
             }
@@ -809,8 +758,8 @@ impl SimpleComponent for DetailModel {
 
         let toast_overlay = adw::ToastOverlay::new();
         let stack = gtk::Stack::new();
-        let carousel = ScreenshotCarousel::new();
-        let carousel_widget = carousel.widget().clone();
+        let screenshots = Screenshots::new();
+        let screenshots_widget = screenshots.widget().clone();
         let star_box = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let installs_label = gtk::Label::new(None);
         let ctx_bar = context_bar::container();
@@ -846,12 +795,8 @@ impl SimpleComponent for DetailModel {
         similar_box.append(&similar_heading);
         similar_box.append(similar_tiles.widget());
 
-        let lightbox_clamp = adw::Clamp::new();
-        lightbox_clamp.set_maximum_size(i32::MAX);
-
         // Screenshot width: physical screen width, bounded.
-        let (target_dev_w, scale) = crate::util::screen_metrics();
-        let target_w = target_dev_w.clamp(1280, 3840) as u32;
+        let target_w = crate::util::screen_width().clamp(1280, 3840) as u32;
 
         // The list this app was opened from knows its icon.
         let icon = ui::AppIcon::new(&pkg, icon::HERO);
@@ -897,15 +842,9 @@ impl SimpleComponent for DetailModel {
             offered_cache: None,
             desc_expanded: false,
             desc_needs_toggle: false,
-            scale,
             rating: None,
-            shots: Vec::new(),
-            shot_widths: Vec::new(),
-            lightbox_photo: None,
-            lightbox_clamp: lightbox_clamp.clone(),
-            lightbox_visible: false,
             stack: stack.clone(),
-            carousel,
+            screenshots,
             star_box: star_box.clone(),
             installs_label: installs_label.clone(),
             ctx_bar: ctx_bar.clone(),
@@ -1160,11 +1099,6 @@ impl SimpleComponent for DetailModel {
                     }
                 });
 
-                if meta.screenshot_urls.is_empty() {
-                    self.carousel.show_fallback();
-                }
-                self.carousel.widget().set_visible(meta.app_id.is_some());
-
                 let pkg = self.package.clone();
                 let s = sender.input_sender().clone();
                 std::thread::spawn(move || {
@@ -1211,13 +1145,23 @@ impl SimpleComponent for DetailModel {
                 if let Some(url) = meta.icon_url.clone() {
                     self.icon.load(url);
                 }
-                for (i, url) in meta.screenshot_urls.iter().take(4).cloned().enumerate() {
-                    let caption = meta.screenshot_captions.get(i).cloned().flatten();
+                let urls: Vec<String> = meta
+                    .screenshot_urls
+                    .iter()
+                    .take(MAX_SCREENSHOTS)
+                    .cloned()
+                    .collect();
+                let captions = (0..urls.len())
+                    .map(|i| meta.screenshot_captions.get(i).cloned().flatten())
+                    .collect();
+                self.screenshots.expect(&meta.name, captions);
+                for (i, url) in urls.into_iter().enumerate() {
                     let s = sender.input_sender().clone();
                     std::thread::spawn(move || {
-                        if let Some(b) = nix_app_center_core::cached_fetch_bytes(&url) {
-                            let _ = s.send(DetailMsg::ScreenshotLoaded(b, caption));
-                        }
+                        let texture = nix_app_center_core::cached_fetch_bytes(&url).and_then(|b| {
+                            gtk::gdk::Texture::from_bytes(&gtk::glib::Bytes::from_owned(b)).ok()
+                        });
+                        let _ = s.send(DetailMsg::ScreenshotLoaded(i, texture));
                     });
                 }
 
@@ -1566,39 +1510,8 @@ impl SimpleComponent for DetailModel {
             DetailMsg::ReviewsLoaded(reviews) => {
                 self.rebuild_reviews(Some(&reviews));
             }
-            DetailMsg::ScreenshotLoaded(bytes, caption) => {
-                if let Some(photo) = ui::Photo::from_bytes(bytes) {
-                    let idx = self.shots.len();
-                    let max_logical = (photo.intrinsic_width() / self.scale).max(1);
-                    self.shots.push(photo.clone());
-                    self.shot_widths.push(max_logical);
-
-                    // Margins keep a gap; the clamp caps width.
-                    let pic = gtk::Picture::for_paintable(&photo);
-                    let clamp = adw::Clamp::new();
-                    clamp.set_maximum_size(max_logical);
-                    clamp.set_child(Some(&pic));
-                    let btn = gtk::Button::builder().child(&clamp).build();
-                    btn.add_css_class("flat");
-                    btn.add_css_class("screenshot-button");
-                    btn.set_margin_start(space::M);
-                    btn.set_margin_end(space::M);
-                    btn.set_margin_top(space::M);
-                    btn.set_tooltip_text(Some(&caption.unwrap_or_else(|| t("Enlarge"))));
-                    let s = sender.clone();
-                    btn.connect_clicked(move |_| s.input(DetailMsg::ShowShot(idx)));
-                    self.carousel.append(&btn);
-                }
-            }
-            DetailMsg::ShowShot(idx) => {
-                self.lightbox_photo = self.shots.get(idx).cloned();
-                if let Some(w) = self.shot_widths.get(idx) {
-                    self.lightbox_clamp.set_maximum_size(*w);
-                }
-                self.lightbox_visible = true;
-            }
-            DetailMsg::DismissShot => {
-                self.lightbox_visible = false;
+            DetailMsg::ScreenshotLoaded(index, texture) => {
+                self.screenshots.fill(index, texture);
             }
             DetailMsg::ReportMatch => {
                 let name = self
@@ -3040,15 +2953,8 @@ mod tests {
         }
         assert_eq!(stack.visible_child_name().as_deref(), Some("spinner"));
 
-        // No screenshot yet: fallback page.
-        assert_eq!(
-            ctrl.model()
-                .carousel
-                .widget()
-                .visible_child_name()
-                .as_deref(),
-            Some("fallback")
-        );
+        // No screenshot known yet.
+        assert!(!ctrl.model().screenshots.widget().get_visible());
 
         // `box_details`: gap, valign start, `.details-page` class.
         let body = widgets
@@ -3062,7 +2968,7 @@ mod tests {
         assert_eq!(body.spacing(), space::L);
         assert_eq!(body.valign(), gtk::Align::Start);
 
-        // Every section is clamped except the carousel.
+        // Every section is clamped.
         let mut clamps = 0;
         let mut child = body.first_child();
         while let Some(w) = child {
@@ -3074,6 +2980,6 @@ mod tests {
             }
             child = w.next_sibling();
         }
-        assert_eq!(clamps, 10, "10 clamped sections expected");
+        assert_eq!(clamps, 11, "11 clamped sections expected");
     }
 }
