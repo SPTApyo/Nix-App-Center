@@ -5,15 +5,15 @@ notes keep the reasons.
 
 ## Principles
 
-- **Try first.** Running a package with nix run is the primary action. Keeping
+- Try first. Running a package with nix run is the primary action. Keeping
   it is a deliberate second step.
-- **Nix App Center never overwrites anything.** It owns its generated files
+- Nix App Center never overwrites anything. It owns its generated files
   (home, system, and the system settings). Its only change to a file the user
   wrote is one import line per file, added once, after
   showing the exact diff, with explicit consent, and removable later.
-- **No silent magic.** When Nix App Center cannot tell where the configuration
+- No silent magic. When Nix App Center cannot tell where the configuration
   lives, it shows the snippet to paste and stops there.
-- **The network is optional.** Flathub, ODRS, Devbox, nixsoftware.org and
+- The network is optional. Flathub, ODRS, Devbox, nixsoftware.org and
   search.nixos.org only provide metadata (search results, icons, screenshots,
   ratings, version history). Every call has a short timeout and a silent
   fallback; running and installing always go through Nix.

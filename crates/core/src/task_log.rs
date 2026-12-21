@@ -80,13 +80,13 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("nix-app-center-logs-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         for i in 0..25u64 {
-            save_in(&dir, 1000 + i, &format!("Updating · task {i}"), "line\n").unwrap();
+            save_in(&dir, 1000 + i, &format!("Updating task {i}"), "line\n").unwrap();
         }
         save_in(&dir, 1024, "Same second", "x").unwrap();
         let logs = logs_in(&dir);
         assert_eq!(logs.len(), KEPT);
         assert_eq!(logs[0].title, "Same second");
-        assert_eq!(logs[1].title, "Updating · task 24");
+        assert_eq!(logs[1].title, "Updating task 24");
         assert_eq!(logs[0].at, 1024);
         let _ = std::fs::remove_dir_all(&dir);
     }

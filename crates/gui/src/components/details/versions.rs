@@ -9,7 +9,7 @@ use nix_app_center_core::{Release, VersionChoice};
 use super::version_history_row::{row, Version};
 use crate::i18n::{pgettext, t};
 use crate::ui::{self, Kind, Size, Tone};
-use crate::util::{long_date, long_day};
+use crate::util::{long_date, long_day, lowercase_first};
 
 /// Earlier versions on the page; the version choice has them all.
 const EARLIER: usize = 3;
@@ -42,7 +42,7 @@ pub fn origin(choice: &VersionChoice) -> String {
     } else {
         t("Builds on your computer")
     };
-    format!("{} · {source}", long_day(&choice.date))
+    format!("{}, {}", long_day(&choice.date), lowercase_first(&source))
 }
 
 /// The section; `None` when no version is known.

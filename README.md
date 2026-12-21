@@ -19,7 +19,7 @@
   <a href="https://github.com/SPTApyo/nix-app-center/commits/main"><img alt="Updated" src="https://img.shields.io/github/last-commit/SPTApyo/nix-app-center.svg?style=flat-square&label=Updated&color=7b2ff7&labelColor=333333" /></a>
 </p>
 
-**Nix App Center** is a GNOME Software style app store for NixOS and Home Manager. Launch any package from nixpkgs right away, nothing installed. When you want to keep it, Nix App Center adds it to a small Nix module it generates, your configuration imports it, and you apply the usual way. Your own files are only touched after you accept a diff, and a backup is written first.
+Nix App Center is a GNOME Software style app store for NixOS and Home Manager. Launch any package from nixpkgs right away, nothing installed. When you want to keep it, Nix App Center adds it to a small Nix module it generates, your configuration imports it, and you apply the usual way. Your own files are only touched after you accept a diff, and a backup is written first.
 
 <p align="center">
   <img src="data/screenshots/explore.png" alt="Explore, with the installed apps marked" width="720" />
@@ -37,23 +37,23 @@
 
 ## Features
 
-- **Try first**: run any app with nix run, or open a nix shell for command line tools. Unfree packages included.
-- **Keep**: the app goes into two small Nix files Nix App Center owns, imported by your configuration, in your home or for everyone, as a package or through its NixOS or Home Manager module.
-- **Knows your setup**: NixOS with or without flakes, Home Manager as a module or standalone, local and private configuration repositories. Elsewhere, it installs for your user with nix profile.
-- **Sees what is installed**: by your configuration, by Nix App Center, with nix profile or nix-env, as a Flatpak or an AppImage, and removes what it can.
-- **Versions**: hold an app at any version nixpkgs shipped, or take a newer one from unstable.
-- **Search**: packages of nixpkgs and of other flakes, NixOS and Home Manager options you can set, search by command, and results in the GNOME Shell overview.
-- **Rich pages**: Flathub metadata (screenshots, ratings, age ratings) when the app exists there, else [nixsoftware.org](https://nixsoftware.org)'s, icons and screenshots from [search.nixos.org](https://search.nixos.org) for the rest, reviews, similar apps, build options.
-- **Extensions**: choose those of VS Code, GIMP, OBS Studio, Kodi, mpv and others from the app's page, and get them on every computer using your configuration.
-- **System settings**: the options your NixOS configuration declares (my.*, custom.*…) as a settings page. Changes go to a file of Nix App Center's own, and replace what your files set without editing them.
-- **Updates and Storage**: what a nixpkgs update changes for your apps, and where the store space goes, with clean-ups.
-- **History**: the apps each generation added, removed or updated, and a way back to any of them.
-- **New NixOS release**: moves your configuration to the next one, and lists what blocks it when it cannot.
-- **Interface in English, French, Spanish, Portuguese (Brazil), Chinese (Simplified), Hindi and Arabic.** Only French is reviewed by a native speaker so far: corrections are welcome.
+- Try first: run any app with nix run, or open a nix shell for command line tools. Unfree packages included.
+- Keep: the app goes into two small Nix files Nix App Center owns, imported by your configuration, in your home or for everyone, as a package or through its NixOS or Home Manager module.
+- Knows your setup: NixOS with or without flakes, Home Manager as a module or standalone, local and private configuration repositories. Elsewhere, it installs for your user with nix profile.
+- Sees what is installed: by your configuration, by Nix App Center, with nix profile or nix-env, as a Flatpak or an AppImage, and removes what it can.
+- Versions: hold an app at any version nixpkgs shipped, or take a newer one from unstable.
+- Search: packages of nixpkgs and of other flakes, NixOS and Home Manager options you can set, search by command, and results in the GNOME Shell overview.
+- Rich pages: Flathub metadata (screenshots, ratings, age ratings) when the app exists there, else [nixsoftware.org](https://nixsoftware.org)'s, icons and screenshots from [search.nixos.org](https://search.nixos.org) for the rest, reviews, similar apps, build options.
+- Extensions: choose those of VS Code, GIMP, OBS Studio, Kodi, mpv and others from the app's page, and get them on every computer using your configuration.
+- System settings: the options your NixOS configuration declares (my.*, custom.*…) as a settings page. Changes go to a file of Nix App Center's own, and replace what your files set without editing them.
+- Updates and Storage: what a nixpkgs update changes for your apps, and where the store space goes, with clean-ups.
+- History: the apps each generation added, removed or updated, and a way back to any of them.
+- New NixOS release: moves your configuration to the next one, and lists what blocks it when it cannot.
+- Interface in English, French, Spanish, Portuguese (Brazil), Chinese (Simplified), Hindi and Arabic. Only French is reviewed by a native speaker so far: corrections are welcome.
 
 # Getting Started
 
-Nix App Center requires **Nix with flakes enabled**.
+Nix App Center requires Nix with flakes enabled.
 
 ## Installation
 
@@ -138,7 +138,7 @@ Made with ❤️ by [SPTApyo](https://github.com/SPTApyo).
 
 # License
 
-This software is distributed under the **GNU GPL-3.0-or-later**. See [LICENSE](LICENSE) for details.
+This software is distributed under the GNU GPL-3.0-or-later. See [LICENSE](LICENSE) for details.
 
 Copyright (c) 2026 SPTApyo
 

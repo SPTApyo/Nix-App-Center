@@ -175,11 +175,10 @@ fn row(
     before: &[String],
     save: &gtk::Button,
 ) -> adw::ActionRow {
-    let about = [extension.publisher().unwrap_or(""), &extension.description]
-        .into_iter()
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(" · ");
+    let about = match extension.publisher() {
+        Some(p) if !p.is_empty() => format!("{} ({p})", extension.description),
+        _ => extension.description.clone(),
+    };
     let row = adw::ActionRow::builder()
         .title(esc(extension.name()))
         .subtitle(esc(&about))

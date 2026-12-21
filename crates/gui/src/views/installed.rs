@@ -67,13 +67,13 @@ impl Data {
             .map(|e| e.name.as_str())
     }
 
-    /// " · 120 MB" for `paths`, empty when unknown.
+    /// ", 120 MB" for `paths`, empty when unknown.
     fn size_suffix<'a>(&self, paths: impl IntoIterator<Item = &'a PathBuf>) -> String {
         let total: u64 = paths.into_iter().filter_map(|p| self.sizes.get(p)).sum();
         if total == 0 {
             String::new()
         } else {
-            format!(" · {}", gtk::glib::format_size(total))
+            format!(", {}", gtk::glib::format_size(total))
         }
     }
 }

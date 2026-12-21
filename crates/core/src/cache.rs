@@ -115,7 +115,7 @@ mod tests {
             .to_string_lossy()
             .into_owned();
         assert!(fname.len() < 100, "bounded file name, got {}", fname.len());
-        // Sanitizing alone collided: "c++" and "c--" → "c__".
+        // Sanitizing alone collided: "c++" and "c--" both gave "c__".
         assert_ne!(key_path("c++"), key_path("c--"));
         assert_eq!(key_path("gimp"), key_path("gimp"));
     }

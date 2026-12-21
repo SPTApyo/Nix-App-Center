@@ -781,8 +781,8 @@ mod tests {
         );
     }
 
-    /// Store: system (sys→libc), user env (env→app→libc), an old generation
-    /// (old→oldlib), a dev shell (shell), a tried app (tried) and garbage.
+    /// Store: system (sys, libc), user env (env, app, libc), an old generation
+    /// (old, oldlib), a dev shell (shell), a tried app (tried) and garbage.
     fn graph() -> Graph {
         let info =
             |refs: &[&str], size: u64| serde_json::json!({ "references": refs, "narSize": size });

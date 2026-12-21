@@ -104,7 +104,7 @@ pub fn indicator() -> gtk::Button {
                         a.phase.label().to_string()
                     } else {
                         format!(
-                            "{} · {}",
+                            "{}, {}",
                             a.phase.label(),
                             crate::util::plural("{} waiting", "{} waiting", waiting as i64)
                         )
@@ -181,7 +181,7 @@ fn phase_text(phase: Phase) -> String {
     }
 }
 
-/// "45 % · about 2 min left", from the share done and the time spent.
+/// "45 %, about 2 min left", from the share done and the time spent.
 fn progress_text(fraction: f64, elapsed: Duration) -> String {
     let percent = format!("{:.0} %", fraction * 100.0);
     if fraction < 0.05 || elapsed < Duration::from_secs(5) {
@@ -197,7 +197,7 @@ fn progress_text(fraction: f64, elapsed: Duration) -> String {
             (left / 60.0).round() as i64,
         )
     };
-    format!("{percent} · {estimate}")
+    format!("{percent}, {estimate}")
 }
 
 pub fn present(
@@ -604,7 +604,7 @@ fn run(
                             ui::refresh_installed();
                             target.set(Some(1.0));
                             phase.set_label(&t("Done"));
-                            detail.set_label(&format!("100 % · {}", t("finished")));
+                            detail.set_label(&format!("100 %, {}", t("finished")));
                         }
                         Err(e) => {
                             let log = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
@@ -637,7 +637,7 @@ fn run(
                     notify_if_away(&dialog, &title, &message);
                     let log = buffer.text(&buffer.start_iter(), &buffer.end_iter(), false);
                     let _ = nix_app_center_core::save_task_log(
-                        &format!("{title} · {}", phase.label()),
+                        &format!("{title}: {}", phase.label()),
                         &format!("{command_text}\n\n{message}\n\n{log}"),
                     );
                     done(res);
@@ -879,7 +879,7 @@ fn fill_review(
     apply.grab_focus();
 }
 
-/// "2 updated, 1 added · +120 MB", or that nothing changes.
+/// "2 updated, 1 added, +120 MB", or that nothing changes.
 fn summary(set: &ChangeSet) -> String {
     let count = |kind: ChangeKind| set.count(&kind) as i64;
     let mut parts = Vec::new();
@@ -910,7 +910,7 @@ fn summary(set: &ChangeSet) -> String {
     }
     let mut text = parts.join(", ");
     if set.size() != 0 {
-        text.push_str(" · ");
+        text.push_str(", ");
         text.push_str(&signed_size(set.size()));
     }
     text

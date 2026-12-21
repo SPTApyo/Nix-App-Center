@@ -3,6 +3,7 @@
 Nix App Center edits Nix configurations and runs some commands as root through
 pkexec (writing files under /etc/nixos, activating a built system, garbage
 collection).
+Nix App Center itself refuses to run as root.
 Bugs there matter, so please report them privately.
 
 ## Reporting

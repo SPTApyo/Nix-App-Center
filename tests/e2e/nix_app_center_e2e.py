@@ -239,7 +239,7 @@ ATTACH_ACCEPT = "click:821,89"
 
 
 def scenario(env, s):
-    """search → details → run → keep → attach → installed → remove."""
+    """Search, details, run, keep, attach, installed, remove."""
     s.do("wait:8000")
     s.shot("welcome")
     s.do(TOUR_SKIP)

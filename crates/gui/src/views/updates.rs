@@ -643,7 +643,11 @@ fn inputs_section(
         };
         let row = adw::ActionRow::builder()
             .title(esc(&input.name))
-            .subtitle(esc(&format!("{} · {subtitle}", input.reference)))
+            .subtitle(esc(&format!(
+                "{}, {}",
+                input.reference,
+                util::lowercase_first(&subtitle)
+            )))
             .build();
         if newer.contains(input) {
             let update = ui::row_button(&t("_Update"), Kind::Plain);
@@ -699,7 +703,7 @@ fn held_list(
         let mut subtitle = t("Held {age}, gets no security updates")
             .replace("{age}", &util::format_relative(since as i64).to_lowercase());
         if let Some(app) = app {
-            subtitle = format!("{} · {subtitle}", app.version);
+            subtitle = format!("{}, {}", app.version, util::lowercase_first(&subtitle));
         }
         let row = app
             .as_ref()

@@ -202,6 +202,14 @@ fn format_relative_from(ts: i64, now: i64, offset: i64) -> String {
     }
 }
 
+/// `s` with its first letter in lower case, to follow a comma.
+pub fn lowercase_first(s: &str) -> String {
+    let mut chars = s.chars();
+    chars
+        .next()
+        .map_or_else(String::new, |c| c.to_lowercase().chain(chars).collect())
+}
+
 /// `ngettext` with the count substituted for `{}`.
 pub fn plural(one: &str, many: &str, n: i64) -> String {
     ngettext(one, many, n.clamp(0, u32::MAX as i64) as u32).replace("{}", &n.to_string())

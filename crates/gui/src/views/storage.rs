@@ -542,7 +542,7 @@ fn overview(
         });
         let name = ui::heading(&title);
         let amount = gtk::Label::new(Some(&format!(
-            "{} · {:.0} %",
+            "{} ({:.0} %)",
             size(*bytes),
             *bytes as f64 * 100.0 / total.max(1) as f64
         )));
@@ -609,11 +609,11 @@ fn home_files(
             .apps
             .iter()
             .find(|a| a.name.eq_ignore_ascii_case(&d.name))
-            .map(|a| format!(" · {}", t("used by {}").replace("{}", &a.name)))
+            .map(|a| format!(", {}", t("used by {}").replace("{}", &a.name)))
             .unwrap_or_default();
         let row = adw::ActionRow::builder()
             .title(esc(&d.name))
-            .subtitle(esc(&format!("{kind} · {}{owner}", size(d.size))))
+            .subtitle(esc(&format!("{kind}, {}{owner}", size(d.size))))
             .tooltip_text(d.path.display().to_string())
             .build();
         row.add_prefix(&gtk::Image::from_icon_name(icon));

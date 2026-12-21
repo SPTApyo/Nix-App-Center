@@ -71,7 +71,7 @@ impl Page {
             "{} pending changes",
             pending.len() as i64,
         ));
-        self.bar_detail.set_text(&titles.join(" · "));
+        self.bar_detail.set_text(&titles.join(", "));
         let root = root_of(&settings);
         for (section, dot) in self.dots.borrow().iter() {
             dot.set_visible(pending.iter().any(|n| section_of(n, &root) == *section));
@@ -358,7 +358,8 @@ fn name_option(widget: &impl IsA<gtk::Widget>, setting: &Setting) {
 /// What resetting `setting` gives back.
 fn reset_hint(setting: &Setting) -> String {
     if setting.overridden().is_empty() {
-        let default = setting.default.as_deref().unwrap_or("–");
+        let none = t("None");
+        let default = setting.default.as_deref().unwrap_or(&none);
         t("Reset to Default ({})").replace("{}", default)
     } else {
         t("Use What {} Sets").replace("{}", &setting.overridden().join(", "))
@@ -441,7 +442,7 @@ fn section_page(page: &Page, key: &str, settings: &[&Setting]) -> gtk::Widget {
         .collect();
     let mut summary = crate::util::plural("{} setting", "{} settings", settings.len() as i64);
     if !elsewhere.is_empty() {
-        summary.push_str(" · ");
+        summary.push_str(", ");
         summary.push_str(&crate::util::plural(
             "{} set in another file",
             "{} set in other files",
@@ -507,7 +508,7 @@ fn shown(value: &SettingValue) -> String {
             .map(|v| v.as_str().map_or_else(|| v.to_string(), String::from))
             .collect::<Vec<_>>()
             .join(", "),
-        SettingValue::Null => "–".to_string(),
+        SettingValue::Null => t("None"),
         other => other.to_string(),
     }
 }
