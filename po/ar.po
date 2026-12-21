@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: nix-app-center 0.2.1\n"
 "Report-Msgid-Bugs-To: https://github.com/SPTApyo/nix-app-center/issues\n"
-"POT-Creation-Date: 2026-12-21 20:23+0100\n"
+"POT-Creation-Date: 2026-12-21 20:35+0100\n"
 "PO-Revision-Date: 2026-10-14 19:30+0200\n"
 "Last-Translator: SPTApyo\n"
 "Language-Team: Arabic\n"
@@ -727,7 +727,7 @@ msgstr "فشل"
 
 #: crates/gui/src/components/apply_dialog.rs:647
 #: crates/gui/src/components/apply_dialog.rs:762
-#: crates/gui/src/views/detail.rs:1843 crates/gui/src/views/installed.rs:313
+#: crates/gui/src/views/detail.rs:1846 crates/gui/src/views/installed.rs:313
 msgid "Applying Configuration"
 msgstr "جارٍ تطبيق الإعدادات"
 
@@ -925,7 +925,7 @@ msgid "nixpkgs marks {} as insecure. Install it only if you know the risk."
 msgstr "يصف nixpkgs ‏{} بأنه غير آمن. لا تثبّته إلا إن كنت تعرف المخاطر."
 
 #: crates/gui/src/components/consent_dialog.rs:37
-#: crates/gui/src/views/detail.rs:2450
+#: crates/gui/src/views/detail.rs:2453
 #, rust-format
 msgid "Known vulnerabilities: {}"
 msgstr "ثغرات معروفة: {}"
@@ -1622,7 +1622,7 @@ msgid "Through Its Module"
 msgstr "عبر وحدته"
 
 #: crates/gui/src/components/install_options.rs:103
-#: crates/gui/src/views/detail.rs:1982
+#: crates/gui/src/views/detail.rs:1985
 msgid "_Add to Configuration"
 msgstr "أ_ضف إلى الإعدادات"
 
@@ -2324,269 +2324,269 @@ msgstr "تعذّر فتح صدفة: {}"
 msgid "Checking how this app can be installed…"
 msgstr "جارٍ التحقق من طريقة تثبيت هذا التطبيق…"
 
-#: crates/gui/src/views/detail.rs:1782
+#: crates/gui/src/views/detail.rs:1785
 msgid "Removed from your configuration. Apply it to uninstall."
 msgstr "أُزيل من إعداداتك. طبّقها لإلغاء التثبيت."
 
-#: crates/gui/src/views/detail.rs:1863
+#: crates/gui/src/views/detail.rs:1866
 #, rust-format
 msgid "{} copied."
 msgstr "نُسخ {}."
 
-#: crates/gui/src/views/detail.rs:1875
+#: crates/gui/src/views/detail.rs:1878
 msgid "Command copied."
 msgstr "نُسخ الأمر."
 
-#: crates/gui/src/views/detail.rs:1902
+#: crates/gui/src/views/detail.rs:1905
 msgid "Downloading nixpkgs to hold this version…"
 msgstr "جارٍ تنزيل nixpkgs لتثبيت هذا الإصدار…"
 
-#: crates/gui/src/views/detail.rs:1942 crates/gui/src/views/detail.rs:1964
+#: crates/gui/src/views/detail.rs:1945 crates/gui/src/views/detail.rs:1967
 msgid ""
 "Take the app out of your configuration. It is uninstalled when you apply."
 msgstr "أخرج التطبيق من إعداداتك. يُلغى تثبيته عند التطبيق."
 
-#: crates/gui/src/views/detail.rs:1944
+#: crates/gui/src/views/detail.rs:1947
 msgid "Uninstall the app from your user profile."
 msgstr "ألغِ تثبيت التطبيق من ملف المستخدم الخاص بك."
 
-#: crates/gui/src/views/detail.rs:1947
+#: crates/gui/src/views/detail.rs:1950
 msgid "Uninstall the Flatpak."
 msgstr "ألغِ تثبيت Flatpak."
 
-#: crates/gui/src/views/detail.rs:1949
+#: crates/gui/src/views/detail.rs:1952
 msgid "Delete the AppImage and its menu entry."
 msgstr "احذف ملف AppImage ومدخله في القائمة."
 
-#: crates/gui/src/views/detail.rs:1951
+#: crates/gui/src/views/detail.rs:1954
 msgid "Uninstall the app from your nix-env profile."
 msgstr "ألغِ تثبيت التطبيق من ملف nix-env الخاص بك."
 
-#: crates/gui/src/views/detail.rs:1954
+#: crates/gui/src/views/detail.rs:1957
 msgid "Delete the tried app from the store."
 msgstr "احذف التطبيق المجرَّب من المخزن."
 
-#: crates/gui/src/views/detail.rs:1960
+#: crates/gui/src/views/detail.rs:1963
 msgid ""
 "Your own configuration installs this app; Nix App Center leaves it alone."
 msgstr "إعداداتك الخاصة تثبّت هذا التطبيق؛ لا يلمسه Nix App Center."
 
-#: crates/gui/src/views/detail.rs:1967
+#: crates/gui/src/views/detail.rs:1970
 msgid "Add the app to your configuration. It is installed when you apply."
 msgstr "أضف التطبيق إلى إعداداتك. يُثبَّت عند التطبيق."
 
-#: crates/gui/src/views/detail.rs:1969
+#: crates/gui/src/views/detail.rs:1972
 msgid "Install or remove the app for your user only, with nix profile."
 msgstr "ثبّت التطبيق أو أزله لمستخدمك فقط، عبر nix profile."
 
-#: crates/gui/src/views/detail.rs:1976
+#: crates/gui/src/views/detail.rs:1979
 msgid "In Your System Configuration"
 msgstr "في إعدادات نظامك"
 
-#: crates/gui/src/views/detail.rs:1977
+#: crates/gui/src/views/detail.rs:1980
 msgid "In Your User Configuration"
 msgstr "في إعدادات المستخدم الخاصة بك"
 
-#: crates/gui/src/views/detail.rs:1981 crates/gui/src/views/installed.rs:502
+#: crates/gui/src/views/detail.rs:1984 crates/gui/src/views/installed.rs:502
 #: crates/gui/src/views/installed.rs:538
 msgid "_Remove from Configuration"
 msgstr "_أزل من الإعدادات"
 
-#: crates/gui/src/views/detail.rs:1983 crates/gui/src/views/installed.rs:508
+#: crates/gui/src/views/detail.rs:1986 crates/gui/src/views/installed.rs:508
 msgid "_Uninstall"
 msgstr "_ألغِ التثبيت"
 
-#: crates/gui/src/views/detail.rs:1984
+#: crates/gui/src/views/detail.rs:1987
 msgid "_Install for This User"
 msgstr "_ثبّت لهذا المستخدم"
 
-#: crates/gui/src/views/detail.rs:2107
+#: crates/gui/src/views/detail.rs:2110
 msgid "Loading App Details"
 msgstr "جارٍ تحميل تفاصيل التطبيق"
 
-#: crates/gui/src/views/detail.rs:2114
+#: crates/gui/src/views/detail.rs:2117
 msgid "Unable to Show App Details"
 msgstr "تعذّر عرض تفاصيل التطبيق"
 
-#: crates/gui/src/views/detail.rs:2115
+#: crates/gui/src/views/detail.rs:2118
 msgid "No metadata could be retrieved for this package."
 msgstr "تعذّر جلب أي بيانات وصفية لهذه الحزمة."
 
-#: crates/gui/src/views/detail.rs:2277
+#: crates/gui/src/views/detail.rs:2280
 msgid "Build Options"
 msgstr "خيارات البناء"
 
-#: crates/gui/src/views/detail.rs:2279
+#: crates/gui/src/views/detail.rs:2282
 msgid ""
 "Changing an option builds the app on your computer, which can take a long "
 "time."
 msgstr "تغيير خيار يبني التطبيق على حاسوبك، وقد يستغرق ذلك وقتًا طويلًا."
 
-#: crates/gui/src/views/detail.rs:2291
+#: crates/gui/src/views/detail.rs:2294
 msgid "On by default"
 msgstr "مفعَّل افتراضيًا"
 
-#: crates/gui/src/views/detail.rs:2293
+#: crates/gui/src/views/detail.rs:2296
 msgid "Off by default"
 msgstr "معطَّل افتراضيًا"
 
-#: crates/gui/src/views/detail.rs:2301
+#: crates/gui/src/views/detail.rs:2304
 msgid "_Save Build Options"
 msgstr "ا_حفظ خيارات البناء"
 
-#: crates/gui/src/views/detail.rs:2354
+#: crates/gui/src/views/detail.rs:2357
 msgid "_Write a Review"
 msgstr "ا_كتب مراجعة"
 
-#: crates/gui/src/views/detail.rs:2364
+#: crates/gui/src/views/detail.rs:2367
 msgid "Thanks, your review was sent."
 msgstr "شكرًا، أُرسلت مراجعتك."
 
-#: crates/gui/src/views/detail.rs:2375
+#: crates/gui/src/views/detail.rs:2378
 msgid "Ratings & Reviews"
 msgstr "التقييمات والمراجعات"
 
-#: crates/gui/src/views/detail.rs:2389 crates/gui/src/views/detail.rs:2406
+#: crates/gui/src/views/detail.rs:2392 crates/gui/src/views/detail.rs:2409
 msgid "All Reviews"
 msgstr "كل المراجعات"
 
-#: crates/gui/src/views/detail.rs:2418
+#: crates/gui/src/views/detail.rs:2421
 msgid "Computing size…"
 msgstr "جارٍ حساب الحجم…"
 
-#: crates/gui/src/views/detail.rs:2422
+#: crates/gui/src/views/detail.rs:2425
 msgid "Total download including dependencies"
 msgstr "إجمالي التنزيل مع الاعتماديات"
 
-#: crates/gui/src/views/detail.rs:2427
+#: crates/gui/src/views/detail.rs:2430
 msgid "Needs a local build, or its flake's binary cache"
 msgstr "يحتاج إلى بناء محلي، أو الذاكرة المؤقتة الثنائية لـ flake الخاص به"
 
-#: crates/gui/src/views/detail.rs:2430
+#: crates/gui/src/views/detail.rs:2433
 msgid "Needs a local build"
 msgstr "يحتاج بناءً محليًا"
 
-#: crates/gui/src/views/detail.rs:2435
+#: crates/gui/src/views/detail.rs:2438
 msgid "Download Size"
 msgstr "حجم التنزيل"
 
-#: crates/gui/src/views/detail.rs:2443
+#: crates/gui/src/views/detail.rs:2446
 msgid "Broken"
 msgstr "معطوب"
 
-#: crates/gui/src/views/detail.rs:2444
+#: crates/gui/src/views/detail.rs:2447
 msgid "Marked broken in nixpkgs: running it will probably fail"
 msgstr "موسوم بأنه معطوب في nixpkgs: من المرجح أن يفشل تشغيله"
 
-#: crates/gui/src/views/detail.rs:2448
+#: crates/gui/src/views/detail.rs:2451
 msgid "Marked insecure in nixpkgs"
 msgstr "موسوم بأنه غير آمن في nixpkgs"
 
-#: crates/gui/src/views/detail.rs:2455
+#: crates/gui/src/views/detail.rs:2458
 msgid "Vulnerable"
 msgstr "به ثغرات"
 
-#: crates/gui/src/views/detail.rs:2460
+#: crates/gui/src/views/detail.rs:2463
 msgid "Free software with your full user rights"
 msgstr "برمجيات حرة بكامل صلاحيات المستخدم الخاصة بك"
 
-#: crates/gui/src/views/detail.rs:2461
+#: crates/gui/src/views/detail.rs:2464
 msgid "Proprietary, with your full user rights"
 msgstr "احتكارية، بكامل صلاحيات المستخدم الخاصة بك"
 
-#: crates/gui/src/views/detail.rs:2462
+#: crates/gui/src/views/detail.rs:2465
 msgid "Runs with your full user rights"
 msgstr "يعمل بكامل صلاحيات المستخدم الخاصة بك"
 
-#: crates/gui/src/views/detail.rs:2467
+#: crates/gui/src/views/detail.rs:2470
 msgid "Not Sandboxed"
 msgstr "غير معزول"
 
-#: crates/gui/src/views/detail.rs:2475
+#: crates/gui/src/views/detail.rs:2478
 msgid "Desktop Only"
 msgstr "لسطح المكتب فقط"
 
-#: crates/gui/src/views/detail.rs:2476
+#: crates/gui/src/views/detail.rs:2479
 msgid "Works on desktops and laptops"
 msgstr "يعمل على الحواسيب المكتبية والمحمولة"
 
-#: crates/gui/src/views/detail.rs:2482
+#: crates/gui/src/views/detail.rs:2485
 msgid "No inappropriate content"
 msgstr "لا محتوى غير لائق"
 
-#: crates/gui/src/views/detail.rs:2494 crates/gui/src/views/detail.rs:2501
+#: crates/gui/src/views/detail.rs:2497 crates/gui/src/views/detail.rs:2504
 msgid "Age Rating"
 msgstr "التصنيف العمري"
 
-#: crates/gui/src/views/detail.rs:2502
+#: crates/gui/src/views/detail.rs:2505
 msgid "No age rating information"
 msgstr "لا معلومات عن التصنيف العمري"
 
-#: crates/gui/src/views/detail.rs:2532
+#: crates/gui/src/views/detail.rs:2535
 msgid "What Nix App Center Writes"
 msgstr "ما يكتبه Nix App Center"
 
-#: crates/gui/src/views/detail.rs:2564
+#: crates/gui/src/views/detail.rs:2567
 msgid "_Project Website"
 msgstr "موقع ال_مشروع"
 
-#: crates/gui/src/views/detail.rs:2568
+#: crates/gui/src/views/detail.rs:2571
 msgid "_Donate"
 msgstr "_تبرّع"
 
-#: crates/gui/src/views/detail.rs:2570
+#: crates/gui/src/views/detail.rs:2573
 msgid "Contribute _Translations"
 msgstr "ساهم في ال_ترجمات"
 
-#: crates/gui/src/views/detail.rs:2575
+#: crates/gui/src/views/detail.rs:2578
 msgid "_Report an Issue"
 msgstr "أ_بلغ عن مشكلة"
 
-#: crates/gui/src/views/detail.rs:2579
+#: crates/gui/src/views/detail.rs:2582
 msgid "_Help"
 msgstr "_مساعدة"
 
-#: crates/gui/src/views/detail.rs:2581
+#: crates/gui/src/views/detail.rs:2584
 msgid "Package _Recipe"
 msgstr "_وصفة الحزمة"
 
-#: crates/gui/src/views/detail.rs:2586
+#: crates/gui/src/views/detail.rs:2589
 msgid "Download _Page"
 msgstr "_صفحة التنزيل"
 
-#: crates/gui/src/views/detail.rs:2616
+#: crates/gui/src/views/detail.rs:2619
 msgid "Wrong App?"
 msgstr "تطبيق خاطئ؟"
 
-#: crates/gui/src/views/detail.rs:2618
+#: crates/gui/src/views/detail.rs:2621
 msgid "This page shows another app's name, icon or pictures"
 msgstr "تعرض هذه الصفحة اسم تطبيق آخر أو أيقونته أو صوره"
 
-#: crates/gui/src/views/detail.rs:2658
+#: crates/gui/src/views/detail.rs:2661
 msgid "Commands"
 msgstr "الأوامر"
 
-#: crates/gui/src/views/detail.rs:2681
+#: crates/gui/src/views/detail.rs:2684
 msgid "Video"
 msgstr "فيديو"
 
-#: crates/gui/src/views/detail.rs:2682
+#: crates/gui/src/views/detail.rs:2685
 msgid "Audio"
 msgstr "صوت"
 
-#: crates/gui/src/views/detail.rs:2683
+#: crates/gui/src/views/detail.rs:2686
 msgid "Images"
 msgstr "صور"
 
-#: crates/gui/src/views/detail.rs:2684
+#: crates/gui/src/views/detail.rs:2687
 msgid "Text"
 msgstr "نص"
 
-#: crates/gui/src/views/detail.rs:2685
+#: crates/gui/src/views/detail.rs:2688
 msgid "Other files"
 msgstr "ملفات أخرى"
 
-#: crates/gui/src/views/detail.rs:2694
+#: crates/gui/src/views/detail.rs:2697
 #, rust-format
 msgid "{} file type"
 msgid_plural "{} file types"
@@ -2597,51 +2597,51 @@ msgstr[3] "{} أنواع ملفات"
 msgstr[4] "{} نوعًا من الملفات"
 msgstr[5] "{} نوع ملف"
 
-#: crates/gui/src/views/detail.rs:2697
+#: crates/gui/src/views/detail.rs:2700
 msgid "Opens"
 msgstr "يفتح"
 
-#: crates/gui/src/views/detail.rs:2709
+#: crates/gui/src/views/detail.rs:2712
 msgid "nixpkgs Maintainers"
 msgstr "مشرفو nixpkgs"
 
-#: crates/gui/src/views/detail.rs:2711
+#: crates/gui/src/views/detail.rs:2714
 msgid "Nobody maintains this package in nixpkgs."
 msgstr "لا أحد يشرف على هذه الحزمة في nixpkgs."
 
-#: crates/gui/src/views/detail.rs:2753
+#: crates/gui/src/views/detail.rs:2756
 msgid "No description."
 msgstr "لا وصف."
 
-#: crates/gui/src/views/detail.rs:2832 crates/gui/src/views/detail.rs:2866
+#: crates/gui/src/views/detail.rs:2835 crates/gui/src/views/detail.rs:2869
 msgid "Install by Hand"
 msgstr "ثبّت يدويًا"
 
-#: crates/gui/src/views/detail.rs:2833
+#: crates/gui/src/views/detail.rs:2836
 msgid "The lines to write yourself"
 msgstr "الأسطر التي تكتبها بنفسك"
 
-#: crates/gui/src/views/detail.rs:2845
+#: crates/gui/src/views/detail.rs:2848
 msgid "NixOS Configuration"
 msgstr "إعدادات NixOS"
 
-#: crates/gui/src/views/detail.rs:2849
+#: crates/gui/src/views/detail.rs:2852
 msgid "Home Manager"
 msgstr "Home Manager"
 
-#: crates/gui/src/views/detail.rs:2852
+#: crates/gui/src/views/detail.rs:2855
 msgid "nix profile"
 msgstr "nix profile"
 
-#: crates/gui/src/views/detail.rs:2853
+#: crates/gui/src/views/detail.rs:2856
 msgid "Temporary Shell"
 msgstr "صدفة مؤقتة"
 
-#: crates/gui/src/views/detail.rs:2861
+#: crates/gui/src/views/detail.rs:2864
 msgid "Copy"
 msgstr "انسخ"
 
-#: crates/gui/src/views/detail.rs:2882
+#: crates/gui/src/views/detail.rs:2885
 msgid "NixOS _Wiki"
 msgstr "_ويكي NixOS"
 
