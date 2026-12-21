@@ -63,6 +63,20 @@
   <url type="bugtracker">https://github.com/SPTApyo/nix-app-center/issues</url>
 
   <releases>
+    <release version="0.4.0" date="2026-12-21">
+      <description>
+        <p>A new interface: pages in a sidebar, one Settings page, redesigned
+           versions, ratings and screenshots, and a drawn icon for every app
+           without one. System settings show the options your NixOS
+           configuration declares. History shows the apps each generation
+           added, removed or updated, and goes back to any of them. Changes are
+           reviewed before they are applied, and the app moves your
+           configuration to the next NixOS release. Extensions of apps such as
+           VS Code are chosen from the app page. Search also reads
+           search.nixos.org and is faster. Every language of the interface is
+           now fully translated.</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-10-17">
       <description>
         <p>Nix Software is now Nix App Center. Links from nixsoftware.org open
