@@ -237,10 +237,10 @@ impl SimpleComponent for AppList {
         let loading_content = gtk::Box::new(gtk::Orientation::Vertical, space::S);
         loading_content.append(&ui::skeleton(120, 18));
         loading_content.append(&ui::skeleton_list(7));
-        let loading = ui::column(width::PAGE);
-        loading.set_margin_top(space::L);
-        loading.set_valign(gtk::Align::Start);
-        loading.set_child(Some(&loading_content));
+        loading_content.set_valign(gtk::Align::Start);
+        // Hidden pages count in the window height.
+        let loading = gtk::ScrolledWindow::new();
+        ui::fill_page(&loading, width::PAGE, &loading_content);
 
         let empty = ui::empty_page(
             "edit-find-symbolic",

@@ -639,7 +639,6 @@ fn run(
     });
 }
 
-/// The saved logs of past tasks, newest first; each opens on demand.
 /// Applies the configuration, with its dialog over `parent`.
 pub fn apply_now(parent: &impl IsA<gtk::Widget>) {
     let Some(argv) = nix_app_center_core::apply_argv() else {
@@ -648,6 +647,7 @@ pub fn apply_now(parent: &impl IsA<gtk::Widget>) {
     present(parent, &t("Applying Configuration"), vec![argv], |_| {});
 }
 
+/// The saved logs of past tasks, newest first; each opens on demand.
 pub fn present_logs(parent: &impl IsA<gtk::Widget>) {
     let list = ui::boxed_list();
     for log in nix_app_center_core::task_logs() {
