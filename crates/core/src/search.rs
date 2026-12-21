@@ -19,8 +19,12 @@ pub(crate) struct NixPkgEntry {
 pub(crate) const SEARCH_CACHE_TTL_SECS: u64 = 3600;
 
 /// Raw `nix search` results of nixpkgs and of the configuration's other
-/// flakes, searched side by side; empty when `nix` fails.
-pub(crate) fn raw_nix_search(patterns: &[String]) -> Vec<Package> {
+/// flakes, searched side by side; empty when `nix` fails. nixpkgs comes
+/// from `index` when it answers.
+pub(crate) fn raw_nix_search(
+    patterns: &[String],
+    index: impl FnOnce() -> Option<Vec<Package>>,
+) -> Vec<Package> {
     let flakes: Vec<_> = crate::config_layout::flake_sources()
         .into_iter()
         .map(|(name, flake)| {
@@ -28,7 +32,7 @@ pub(crate) fn raw_nix_search(patterns: &[String]) -> Vec<Package> {
             std::thread::spawn(move || raw_flake_search(&flake, Some(&name), &patterns))
         })
         .collect();
-    let mut out = raw_flake_search(crate::nixpkgs_ref(), None, patterns);
+    let mut out = index().unwrap_or_else(|| raw_flake_search(crate::nixpkgs_ref(), None, patterns));
     for h in flakes {
         out.extend(h.join().unwrap_or_default());
     }
@@ -137,13 +141,15 @@ pub fn search(query: &str) -> Vec<Package> {
         return vec![];
     }
 
-    let tokens: Vec<String> = query.split_whitespace().map(regex_escape).collect();
+    let words: Vec<String> = query.split_whitespace().map(str::to_string).collect();
+    let tokens: Vec<String> = words.iter().map(|w| regex_escape(w)).collect();
 
-    let packages: Vec<Package> =
-        crate::cache::cached_search(query, SEARCH_CACHE_TTL_SECS, || raw_nix_search(&tokens))
-            .into_iter()
-            .filter(|p| !is_internal(&p.attr))
-            .collect();
+    let packages: Vec<Package> = crate::cache::cached_search(query, SEARCH_CACHE_TTL_SECS, || {
+        raw_nix_search(&tokens, || crate::nixos_search::search(&words))
+    })
+    .into_iter()
+    .filter(|p| !is_internal(&p.attr))
+    .collect();
 
     // Merge case aliases such as `superTux` and `supertux`.
     let mut canon: HashMap<String, Package> = HashMap::new();
@@ -197,13 +203,13 @@ pub struct SearchResult {
 }
 
 /// `search` results with their AppStream icon and rating, from the local
-/// database, else from one Flathub query, else from nixsoftware.org.
+/// database, else from one Flathub query, else from nixsoftware.org, else
+/// from search.nixos.org.
 pub fn search_apps(query: &str) -> Vec<SearchResult> {
     let rate_handle = std::thread::spawn(odrs_ratings);
-    let db_ready = appstream_db::is_ready();
 
-    // Fetch Flathub while `nix search` runs.
-    let icon_handle = (!db_ready).then(|| {
+    // Flathub stands in for AppStream until it loads.
+    let icon_handle = (!appstream_db::is_ready()).then(|| {
         let q = query.to_string();
         std::thread::spawn(move || flathub_icon_map(&q))
     });
@@ -214,18 +220,15 @@ pub fn search_apps(query: &str) -> Vec<SearchResult> {
         std::thread::spawn(move || crate::nixsoftware::search(&q))
     };
 
+    // Keyword matches resolve in their own `nix search`.
+    let keyword_handle = {
+        let q = query.to_string();
+        std::thread::spawn(move || keyword_candidates(&q))
+    };
+
     let pkgs = search(query);
 
-    let hits = match icon_handle {
-        Some(h) => h.join().unwrap_or_default(),
-        None if pkgs
-            .iter()
-            .any(|p| appstream_db::lookup_package(p).is_none()) =>
-        {
-            flathub_icon_map(query)
-        }
-        None => HashMap::new(),
-    };
+    let hits = icon_handle.and_then(|h| h.join().ok()).unwrap_or_default();
 
     let _ = rate_handle.join();
     let ns = ns_handle.join().unwrap_or_default();
@@ -239,7 +242,8 @@ pub fn search_apps(query: &str) -> Vec<SearchResult> {
 
     // Variants share one entry; best ranked wins.
     let mut claimed = std::collections::HashSet::new();
-    pkgs.into_iter()
+    let mut out: Vec<SearchResult> = pkgs
+        .into_iter()
         .map(|mut p| {
             if let Some(e) = appstream_db::lookup_package(&p) {
                 if !claimed.insert(e.app_id.clone()) {
@@ -289,7 +293,70 @@ pub fn search_apps(query: &str) -> Vec<SearchResult> {
                 recognized,
             }
         })
-        .collect()
+        .collect();
+    with_index_icons(&mut out);
+    let candidates = keyword_handle.join().unwrap_or_default();
+    out.extend(keyword_apps(candidates, &claimed, &out));
+    out
+}
+
+/// Gives the nixpkgs results without an icon the one search.nixos.org
+/// extracted from the package.
+fn with_index_icons(results: &mut [SearchResult]) {
+    let bare = |r: &SearchResult| r.icon_url.is_none() && r.package.source.is_none();
+    let attrs: Vec<String> = results
+        .iter()
+        .filter(|r| bare(r))
+        .map(|r| r.package.attr.clone())
+        .collect();
+    let media = crate::nixos_search::media(&attrs);
+    for r in results.iter_mut().filter(|r| bare(r)) {
+        r.icon_url = media.get(&r.package.attr).and_then(|m| m.icon_url.clone());
+    }
+}
+
+/// Apps whose AppStream keywords or categories match, as VLC for
+/// "video", with their package: `nix search` reads only names and summaries.
+fn keyword_candidates(query: &str) -> Vec<(Package, Option<String>)> {
+    appstream_db::wait_until_settled(std::time::Duration::from_secs(15));
+    let terms: Vec<String> = query.split_whitespace().map(str::to_string).collect();
+    let apps: Vec<appstream_db::DevApp> = appstream_db::search_local(&terms, 30)
+        .into_iter()
+        .map(|h| appstream_db::DevApp {
+            icon_url: appstream_db::lookup(&h.app_id).and_then(|e| e.icon_url.clone()),
+            app_id: h.app_id,
+            name: h.name,
+        })
+        .collect();
+    crate::categories::resolve_dev_apps(&apps, "")
+}
+
+/// The keyword matches not listed yet, most rated first.
+fn keyword_apps(
+    candidates: Vec<(Package, Option<String>)>,
+    claimed: &std::collections::HashSet<String>,
+    found: &[SearchResult],
+) -> Vec<SearchResult> {
+    const MORE: usize = 8;
+    let mut more: Vec<SearchResult> = candidates
+        .into_iter()
+        .filter(|(p, _)| !found.iter().any(|r| r.package.attr == p.attr))
+        .filter_map(|(package, icon_url)| {
+            let entry = appstream_db::lookup_package(&package);
+            if entry.is_some_and(|e| claimed.contains(&e.app_id)) {
+                return None;
+            }
+            Some(SearchResult {
+                rating: entry.and_then(|e| rating_for(&e.app_id)),
+                package,
+                icon_url,
+                recognized: true,
+            })
+        })
+        .collect();
+    more.sort_by_key(|r| std::cmp::Reverse(r.rating.as_ref().map_or(0, |r| r.total)));
+    more.truncate(MORE);
+    more
 }
 
 /// A secondary package of an app already listed.

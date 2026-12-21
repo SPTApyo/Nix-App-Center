@@ -13,10 +13,10 @@ notes keep the reasons.
   showing the exact diff, with explicit consent, and removable later.
 - **No silent magic.** When Nix App Center cannot tell where the configuration
   lives, it shows the snippet to paste and stops there.
-- **The network is optional.** Flathub, ODRS, Devbox and nixsoftware.org only provide
-  metadata (icons, screenshots, ratings, version history). Every call has a
-  short timeout and a silent fallback; running and installing always go
-  through Nix.
+- **The network is optional.** Flathub, ODRS, Devbox, nixsoftware.org and
+  search.nixos.org only provide metadata (search results, icons, screenshots,
+  ratings, version history). Every call has a short timeout and a silent
+  fallback; running and installing always go through Nix.
 
 ## Architecture
 
@@ -40,12 +40,12 @@ every network call has a short timeout and falls back silently.
 
 ```mermaid
 flowchart LR
-    Q[query] --> NS[nix search<br/>config nixpkgs]
+    Q[query] --> SNO[search.nixos.org<br/>index, else nix search<br/>of the config nixpkgs]
     Q --> FL[nix search<br/>flake inputs and<br/>Preferences flakes]
     Q --> FH[Flathub search<br/>if AppStream not loaded]
     Q --> NSO[nixsoftware.org<br/>search]
     Q --> OD[ODRS ratings]
-    NS --> M{one row<br/>per package}
+    SNO --> M{one row<br/>per package}
     FL --> M
     AS[(local AppStream)] --> M
     FH --> M
@@ -63,6 +63,13 @@ belongs to one package; a Flathub guess never takes an id the local data
 already gave. A package nobody recognizes stays in Other Packages under its
 attribute name. Packages that do not build for this machine are dropped.
 
+nixpkgs is searched through the package index of search.nixos.org, for the
+channel the configuration follows (unstable when it is not a NixOS release):
+a fraction of a second where nix search takes seconds. When the index does
+not answer within 3 seconds, nix search runs instead. The index also gives
+the icon a package installs, for the results no other source has one for.
+Its credentials are the public read-only ones its own web page sends.
+
 ### App page
 
 ```mermaid
@@ -72,6 +79,7 @@ flowchart LR
     AS[(local AppStream)] --> ID
     FHA[Flathub API] --> ID
     NSO[nixsoftware.org] --> ID
+    SNO[search.nixos.org:<br/>icon, screenshots] --> META
     ID --> META[name, summary, icon,<br/>screenshots, links,<br/>add-ons, developer]
     NIX --> PAGE[app page]
     META --> PAGE
@@ -85,6 +93,8 @@ AppStream data wins for what describes the app (name, description,
 screenshots, links). Nix wins for what runs: the version, whether it is
 broken or insecure, the license when AppStream has none. The version list
 follows nixpkgs, with Flathub release notes only for versions nixpkgs ships.
+When no AppStream source has an icon or screenshots, the page takes the
+package's own from search.nixos.org.
 
 ### Going back
 

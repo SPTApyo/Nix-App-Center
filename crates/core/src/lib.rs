@@ -22,6 +22,7 @@ mod launch;
 mod locate;
 mod manifest;
 mod nix_check;
+mod nixos_search;
 mod nixsoftware;
 mod oars;
 mod options;
