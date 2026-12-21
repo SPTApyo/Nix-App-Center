@@ -3698,12 +3698,12 @@ msgstr "Vérification impossible"
 #: crates/gui/src/views/updates.rs:658
 #, rust-format
 msgid "Up to date, from {}"
-msgstr "À jour, du {}"
+msgstr "À jour ({})"
 
 #: crates/gui/src/views/updates.rs:660
 #, rust-format
 msgid "New version from {new}, yours is from {old}"
-msgstr "Nouvelle version du {new}, la vôtre date du {old}"
+msgstr "Nouvelle version : {new}, la vôtre : {old}"
 
 #: crates/gui/src/views/updates.rs:691
 #, rust-format
